@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live BBQ Catering UAE: Build Your Menu, Quote in 24 Hours · Aziz Saif</title>
+<meta name="description" content="Full-service live BBQ catering in the UAE: meat, chicken, prawns, seafood, salads, drinks and desserts, chef at the grill. Pick guests, date, time and place, or just say it, and get a quote within 24 hours.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://anwarbaryil.com/live-bbq-catering/">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111;--red:#C8102E;--soft:#555;--line:#111}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.1;margin:8px 0 6px}
+h1 b{color:var(--red)}
+.sub{color:var(--soft);margin:0 0 18px}
+.card{border:2px solid var(--line);border-radius:16px;padding:20px;box-shadow:5px 5px 0 var(--line);background:#fff}
+.bar{height:8px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin:0 0 14px}
+.bar i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.stepno{font-size:13px;color:var(--soft);text-transform:uppercase;letter-spacing:.06em}
+.q{font-size:24px;font-weight:700;margin:4px 0 4px}
+.hint{color:var(--soft);font-size:15px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer}
+.chip.on{background:var(--ink);color:#fff}
+.chip.on::before{content:"✓ "}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);margin:4px 0 10px}
+label{font-weight:600;font-size:15px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:18px;flex-wrap:wrap}
+.btn{border:2px solid var(--line);border-radius:99px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--line)}
+.btn.red{background:var(--red);color:#fff}
+.btn.big{width:100%;font-size:19px;padding:16px;margin:8px 0}
+.btn:disabled{opacity:.4;cursor:default}
+.mic{border:2px solid var(--line);background:#fff;color:var(--red);border-radius:99px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;margin:0 0 12px}
+.mic.live,.btn.live{background:var(--red);color:#fff;animation:p 1s infinite}
+@keyframes p{50%{box-shadow:0 0 0 7px rgba(200,16,46,.25)}}
+.heard{border:2px dashed var(--red);border-radius:10px;padding:10px;margin:10px 0;min-height:48px;color:var(--ink)}
+.heard:empty::before{content:"Your words appear here…";color:#999}
+.sum dt{font-weight:700;margin-top:8px}
+.sum dd{margin:0 0 0 0;color:var(--ink)}
+.sum a{color:var(--red);font-size:14px;margin-left:6px}
+.ok{text-align:center}
+.ok h2{color:var(--red)}
+.or{text-align:center;color:var(--soft);margin:6px 0}
+.note{font-size:14px;color:var(--soft);margin-top:14px}
+.err{color:var(--red);font-weight:600}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stepno">Live BBQ catering · UAE</div>
+  <h1>Build your <b>live BBQ</b> menu. Quote in 24 hours.</h1>
+  <p class="sub">Full service: chef at the grill, setup, serving and clean-up. Meat, chicken, prawns, seafood, salads, drinks, desserts. No prices here: tell us what you want, we send the quote.</p>
+
+  <div class="card" id="app">
+    <!-- start screen -->
+    <div id="start">
+      <p class="q">How do you want to do it?</p>
+      <button class="btn red big" id="recBtn">🎤 Just say it, we fill the form</button>
+      <p class="hint" id="recHint">Tap, then speak naturally. Example: “BBQ for 40 people on Friday the 9th of January, evening, in Jumeirah Dubai. Lamb chops, shish tawook, jumbo prawns, hammour, fattoush, hummus, fresh juices and kunafa. My name is Sara, 050 123 4567, sara at gmail dot com.”</p>
+      <div class="heard" id="heard" aria-live="polite"></div>
+      <div id="typeBox">
+        <p class="or">or type it in one line</p>
+        <textarea id="typed" rows="3" placeholder="50 guests, Saturday 7 pm, Al Barsha Dubai, mixed grill and seafood, salads, soft drinks…"></textarea>
+        <button class="btn" id="typedGo">Fill the form from this</button>
+      </div>
+      <p class="or">or</p>
+      <button class="btn big" id="stepBtn">Answer one question at a time →</button>
+    </div>
+
+    <!-- wizard -->
+    <div id="wiz" class="hide">
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="stepno" id="stepNo"></div>
+      <div class="q" id="qText"></div>
+      <p class="hint" id="qHint"></p>
+      <button class="mic" id="stepMic" type="button">🎤 Say it</button>
+      <div id="qBody"></div>
+      <p class="err" id="err"></p>
+      <div class="nav">
+        <button class="btn" id="back" type="button">← Back</button>
+        <button class="btn red" id="next" type="button">Next →</button>
+      </div>
+    </div>
+
+    <!-- done -->
+    <div id="done" class="hide ok">
+      <h2>Thank you, request sent.</h2>
+      <p>We will email and WhatsApp your quote <b>within 24 hours</b>.</p>
+      <p class="note" id="ref"></p>
+    </div>
+  </div>
+  <p class="note">Halal meat. Prices depend on guest count, menu, date and location, so every quote is made for your event. Your details are used only to send your quote.</p>
+</div>
+
+<script>
+(function(){
+var MENU = [
+ {k:"meat", t:"Meat (lamb, beef, mutton)", items:[
+  ["Lamb chops","lamb chop|chops"],["Lamb kofta kebab","kofta|kebab"],["Lamb leg (whole roast)","lamb leg|roast lamb|leg of lamb"],
+  ["Mutton tikka","mutton"],["Beef tenderloin skewers","tenderloin|beef skewer|beef tikka"],["Beef ribs","beef rib|ribs"],
+  ["Beef burgers / sliders","burger|slider"],["Beef sausages","sausage"],["Whole lamb (ouzi) on the spit","ouzi|whole lamb|spit"]]},
+ {k:"chicken", t:"Chicken", items:[
+  ["Shish tawook","tawook|shish"],["Chicken tikka","chicken tikka"],["Malai boti","malai"],["Chicken wings","wings"],
+  ["Peri peri chicken","peri"],["Whole grilled chicken","whole chicken|grilled chicken"],["Chicken seekh kebab","seekh"]]},
+ {k:"seafood", t:"Prawns and seafood", items:[
+  ["Jumbo prawns","jumbo|prawn|shrimp"],["Tiger prawns","tiger"],["Hammour fillet","hammour|hamour"],["Salmon","salmon"],
+  ["Whole sea bream","bream|sea bream"],["Kingfish (kanaad)","kingfish|kanaad"],["Calamari / squid","calamari|squid"],
+  ["Lobster tails","lobster"],["Scallops","scallop"]]},
+ {k:"veg", t:"Veg and sides", items:[
+  ["Grilled halloumi","halloumi"],["Paneer tikka","paneer"],["Vegetable skewers","veg skewer|vegetable"],["Grilled corn","corn"],
+  ["Grilled mushrooms","mushroom"],["Baked potatoes","potato"],["Fries","fries|chips"],["Arabic rice","rice"],
+  ["Chicken / mutton biryani","biryani"],["Arabic bread","bread|khubz"],["Garlic bread","garlic bread"]]},
+ {k:"salad", t:"Salads and dips", items:[
+  ["Fattoush","fattoush"],["Tabbouleh","tabbouleh|tabouli"],["Greek salad","greek"],["Caesar salad","caesar"],
+  ["Coleslaw","coleslaw"],["Green salad","green salad"],["Hummus","hummus"],["Mutabbal","mutabbal|baba"],
+  ["Garlic toum","toum|garlic sauce"],["Mint raita","raita"],["BBQ and chilli sauces","sauce"]]},
+ {k:"drinks", t:"Drinks", items:[
+  ["Soft drinks","soft drink|soda|coke|pepsi"],["Fresh juices","juice"],["Mint lemonade","lemonade|lemon mint"],
+  ["Water","water"],["Mocktails","mocktail"],["Arabic coffee and dates","arabic coffee|gahwa|dates"],
+  ["Karak tea","karak|tea"],["Ice and cooler service","ice and cooler|cooler|ice cubes"]]},
+ {k:"dessert", t:"Desserts", items:[
+  ["Kunafa","kunafa|kunafeh"],["Umm Ali","umm ali"],["Fresh fruit platter","fruit"],["Ice cream","ice cream"],
+  ["Brownies","brownie"],["Arabic sweets","baklava|sweets"]]},
+ {k:"service", t:"Service", items:[
+  ["Chef at the grill","chef"],["Waiters / servers","waiter|server|staff"],["Grills and full setup","setup|set up|bbq grills"],
+  ["Tables and chairs","table|chair"],["Tent / shade","tent|shade|canopy"],["Plates and cutlery","plate|cutlery"],
+  ["Clean-up after","clean"],["Live music / speaker","music|speaker|dj"]]}
+];
+var SLOTS = ["Lunch 12–3 pm","Afternoon 3–6 pm","Evening 6–9 pm","Late 9 pm–12 am"];
+var EMIRATES = ["Dubai","Abu Dhabi","Sharjah","Ajman","Ras Al Khaimah","Fujairah","Umm Al Quwain","Al Ain"];
+
+var D = {guests:"",date:"",slot:"",emirate:"",area:"",picks:{},notes:"",name:"",phone:"",email:""};
+MENU.forEach(function(c){D.picks[c.k]=[];});
+
+/* ---------- steps: one line at a time ---------- */
+var STEPS = [
+ {q:"How many guests?", h:"Rough number is fine. Say “about 60 people”.", f:function(){return chips("guests",["10","20","30","50","75","100","150","200+"])+inp("guests","number","Or type the number")}, ok:function(){return +String(D.guests).replace(/\D/g,"")>0||"Please enter the number of guests."}},
+ {q:"Which date?", h:"Say “next Friday” or “9th January”.", f:function(){return inp("date","date","")}, ok:function(){return !!D.date||"Please pick a date."}},
+ {q:"What time?", h:"Say “evening” or “7 pm”.", f:function(){return chips("slot",SLOTS)}, ok:function(){return !!D.slot||"Please pick a time slot."}},
+ {q:"Where is the BBQ?", h:"Emirate, then area or address. Say “villa in Arabian Ranches, Dubai”.", f:function(){return sel("emirate",EMIRATES)+inp("area","text","Area / address / venue")}, ok:function(){return (D.emirate&&D.area)?true:"Please give the emirate and the area."}}
+].concat(MENU.map(function(c){return {q:c.t, h:"Tap all you want, or say them. Skip if none.", f:function(){return pick(c)}}}))
+.concat([
+ {q:"Anything else?", h:"Vegetarian count, allergies, kids, spice level, budget. Optional.", f:function(){return '<textarea data-k="notes" rows="4">'+esc(D.notes)+'</textarea>'}},
+ {q:"Where do we send the quote?", h:"Name, mobile and email.", f:function(){return inp("name","text","Your name")+inp("phone","tel","Mobile, e.g. 050 123 4567")+inp("email","email","Email")},
+  ok:function(){if(!D.name.trim())return "Please add your name."; if(String(D.phone).replace(/\D/g,"").length<9)return "Please add a mobile number."; if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(D.email))return "Please add a valid email."; return true;}},
+ {q:"Check and send", h:"Tap Change on anything. Quote comes within 24 hours.", f:summary, last:true}
+]);
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function chips(k,opts){return '<div class="chips">'+opts.map(function(o){return '<button type="button" class="chip'+(String(D[k])===o?' on':'')+'" data-one="'+k+'" data-v="'+esc(o)+'">'+esc(o)+'</button>'}).join("")+'</div>'}
+function inp(k,type,ph){return '<input data-k="'+k+'" type="'+type+'" placeholder="'+esc(ph)+'" value="'+esc(type==="number"?String(D[k]).replace(/\D/g,""):D[k])+'"'+(type==="date"?' min="'+iso(new Date())+'"':'')+'>'}
+function sel(k,opts){return '<select data-k="'+k+'"><option value="">Emirate…</option>'+opts.map(function(o){return '<option'+(D[k]===o?' selected':'')+'>'+o+'</option>'}).join("")+'</select>'}
+function pick(c){return '<div class="chips">'+c.items.map(function(it){return '<button type="button" class="chip'+(D.picks[c.k].indexOf(it[0])>-1?' on':'')+'" data-cat="'+c.k+'" data-v="'+esc(it[0])+'">'+esc(it[0])+'</button>'}).join("")+'</div>'}
+function summary(){
+  var rows=[["Guests",D.guests,0],["Date",prettyDate(D.date),1],["Time",D.slot,2],["Location",[D.area,D.emirate].filter(Boolean).join(", "),3]];
+  MENU.forEach(function(c,i){rows.push([c.t,D.picks[c.k].join(", ")||"None",4+i])});
+  rows.push(["Notes",D.notes||"None",4+MENU.length],["Name",D.name,5+MENU.length],["Mobile",D.phone,5+MENU.length],["Email",D.email,5+MENU.length]);
+  return '<dl class="sum">'+rows.map(function(r){return '<dt>'+esc(r[0])+' <a href="#" data-go="'+r[2]+'">Change</a></dt><dd>'+esc(r[1])+'</dd>'}).join("")+'</dl>';
+}
+
+var i=0, $=function(id){return document.getElementById(id)};
+function show(n){
+  i=Math.max(0,Math.min(n,STEPS.length-1)); var s=STEPS[i];
+  $("start").classList.add("hide"); $("wiz").classList.remove("hide");
+  $("stepNo").textContent="Step "+(i+1)+" of "+STEPS.length; $("barFill").style.width=((i+1)/STEPS.length*100)+"%";
+  $("qText").textContent=s.q; $("qHint").textContent=s.h; $("qBody").innerHTML=s.f(); $("err").textContent="";
+  $("back").disabled=i===0; $("next").textContent=s.last?"Send for quote ✓":"Next →";
+  $("stepMic").classList.toggle("hide",!SR||!!s.last);
+  var first=$("qBody").querySelector("input,textarea,select"); if(first&&!s.last&&matchMedia("(min-width:700px)").matches)first.focus();
+}
+$("qBody").addEventListener("input",function(e){var k=e.target.getAttribute("data-k"); if(k)D[k]=e.target.value;});
+$("qBody").addEventListener("change",function(e){var k=e.target.getAttribute("data-k"); if(k)D[k]=e.target.value;});
+$("qBody").addEventListener("click",function(e){
+  var b=e.target.closest(".chip"), g=e.target.closest("[data-go]");
+  if(g){e.preventDefault(); show(+g.getAttribute("data-go")); return;}
+  if(!b)return;
+  var one=b.getAttribute("data-one"), cat=b.getAttribute("data-cat"), v=b.getAttribute("data-v");
+  if(one){D[one]=v; show(i);} else {var a=D.picks[cat], x=a.indexOf(v); x>-1?a.splice(x,1):a.push(v); b.classList.toggle("on");}
+});
+$("back").onclick=function(){show(i-1)};
+$("next").onclick=function(){
+  var s=STEPS[i], r=s.ok?s.ok():true;
+  if(r!==true){$("err").textContent=r; return;}
+  if(s.last) send(); else show(i+1);
+};
+$("stepBtn").onclick=function(){show(0)};
+
+/* ---------- understanding what people say ---------- */
+var NUMW={ten:10,fifteen:15,twenty:20,"twenty five":25,thirty:30,forty:40,fifty:50,sixty:60,seventy:70,eighty:80,ninety:90,hundred:100,"a hundred":100,"one hundred":100,"two hundred":200,"three hundred":300};
+var MONTHS=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+var DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function prettyDate(s){if(!s)return "";var d=new Date(s+"T12:00");return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}
+function parse(raw, now){
+  now=now||new Date(); var t=" "+raw.toLowerCase().replace(/[,;!?]/g," ").replace(/\s+/g," ")+" ", out={picks:{}}, m;
+  Object.keys(NUMW).sort(function(a,b){return b.length-a.length}).forEach(function(w){t=t.replace(new RegExp(" "+w+" (?=(people|persons|guests|pax|adults))","g")," "+NUMW[w]+" ")});
+  // email first, then drop it so its digits don't leak
+  m=t.match(/([a-z0-9._-]+)\s*(?:@|at the rate|at)\s*([a-z0-9-]+)\s*(?:\.|dot)\s*(com|ae|net|org|co|in)(?:\s*(?:\.|dot)\s*(ae|uk|in))?/);
+  if(m){out.email=(m[1]+"@"+m[2]+"."+m[3]+(m[4]?"."+m[4]:"")); t=t.replace(m[0]," ");}
+  m=t.match(/(\+?\d[\d -]{7,}\d)/); if(m&&m[1].replace(/\D/g,"").length>=9){out.phone=m[1].replace(/[ -]/g,""); t=t.replace(m[0]," ");}
+  m=t.match(/(\d{1,4})\s*(?:people|persons|guests|pax|adults|person)/)||t.match(/\bfor (?:about |around )?(\d{1,4})\b(?! ?(?:am|pm|o'?clock|p\.m|a\.m))/);
+  if(m)out.guests=m[1];
+  // date
+  var d=null;
+  if(/ day after tomorrow /.test(t)){d=new Date(now);d.setDate(d.getDate()+2)}
+  else if(/ tomorrow /.test(t)){d=new Date(now);d.setDate(d.getDate()+1)}
+  else if(/ today | tonight /.test(t)){d=new Date(now)}
+  m=t.match(/(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*/)||null;
+  var m2=t.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})(?:st|nd|rd|th)?\b/);
+  if(m||m2){var day=+(m?m[1]:m2[2]), mon=MONTHS.indexOf(m?m[2]:m2[1]); d=new Date(now.getFullYear(),mon,day); if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate()))d.setFullYear(d.getFullYear()+1);}
+  if(!d){for(var k=0;k<7;k++){if(t.indexOf(" "+DAYS[k])>-1){d=new Date(now);var add=(k-d.getDay()+7)%7||7;d.setDate(d.getDate()+add);break;}}}
+  if(d)out.date=iso(d);
+  // time slot
+  m=t.match(/\b(\d{1,2})(?::\d\d)?\s*(am|pm|a\.m|p\.m)/);
+  if(m){var h=+m[1]%12+(/p/.test(m[2])?12:0); out.slot=h<15?SLOTS[0]:h<18?SLOTS[1]:h<21?SLOTS[2]:SLOTS[3];}
+  else if(/ lunch | noon /.test(t))out.slot=SLOTS[0]; else if(/ afternoon /.test(t))out.slot=SLOTS[1];
+  else if(/ late | midnight /.test(t))out.slot=SLOTS[3]; else if(/ evening | dinner | night /.test(t))out.slot=SLOTS[2];
+  // place
+  EMIRATES.slice().sort(function(a,b){return b.length-a.length}).some(function(e){var r=e.toLowerCase(); if(t.indexOf(" "+r+" ")>-1||(r==="ras al khaimah"&&/ rak /.test(t))||(r==="umm al quwain"&&/ uaq /.test(t))){out.emirate=e;return true}});
+  m=t.match(/ (?:in|at) (?:the |a |my )?((?:villa |house |farm |beach |park )?(?:[a-z']+ ){0,3}?(?:[a-z']+))(?= dubai | abu dhabi | sharjah | ajman | ras al khaimah | rak | fujairah | umm al quwain | al ain | on | for | at \d| around | lamb | with | menu | we | i | my )/);
+  if(m&&!/^(the|evening|night|morning|afternoon|\d)/.test(m[1]))out.area=m[1].replace(/\b\w/g,function(c){return c.toUpperCase()});
+  // menu items
+  MENU.forEach(function(c){
+    var got=c.items.filter(function(it){return it[1].split("|").some(function(a){return new RegExp("\\b"+a).test(t)})}).map(function(it){return it[0]});
+    if(!got.length&&new RegExp(" (all |full |mixed )?("+{meat:"meat|mixed grill",chicken:"chicken",seafood:"seafood|sea food|fish",veg:"sides|veg",salad:"salads?",drinks:"drinks|beverages",dessert:"desserts?|sweets",service:"full service"}[c.k]+") ").test(t))
+      got=c.items.slice(0,/ (all|full) /.test(t)?99:3).map(function(it){return it[0]});
+    if(got.length)out.picks[c.k]=got;
+  });
+  m=t.match(/(?:my name is|this is|i am|i'm) ([a-z]+(?: [a-z]+)?)(?= and | my | phone | mobile | number | email | \d|  | $)/)||t.match(/(?:my name is|this is) ([a-z]+(?: [a-z]+)?)/);
+  if(m&&!/^(looking|planning|having|from|in)$/.test(m[1].split(" ")[0]))out.name=m[1].replace(/\b\w/g,function(c){return c.toUpperCase()});
+  return out;
+}
+function apply(o){
+  ["guests","date","slot","emirate","area","name","phone","email"].forEach(function(k){if(o[k])D[k]=o[k]});
+  Object.keys(o.picks).forEach(function(k){o.picks[k].forEach(function(v){if(D.picks[k].indexOf(v)<0)D.picks[k].push(v)})});
+}
+function firstGap(){for(var n=0;n<STEPS.length;n++){var s=STEPS[n];if(s.ok&&s.ok()!==true)return n}return STEPS.length-1}
+
+/* ---------- voice (Google speech in Chrome / Android) ---------- */
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null;
+if(!SR){$("recBtn").classList.add("hide");$("recHint").textContent="Voice needs Chrome, Edge or Safari. Type it below instead.";}
+function startRec(btn,continuous,onFinal){
+  if(rec){rec.stop();return}
+  rec=new SR(); rec.lang="en-AE"; rec.interimResults=true; rec.continuous=continuous;
+  var finalText="", idle;
+  btn.classList.add("live"); var label=btn.textContent; btn.textContent="⏹ Listening… tap to finish";
+  rec.onresult=function(e){var interim="";for(var r=e.resultIndex;r<e.results.length;r++){if(e.results[r].isFinal)finalText+=e.results[r][0].transcript+" ";else interim+=e.results[r][0].transcript}
+    $("heard").textContent=finalText+interim; clearTimeout(idle); idle=setTimeout(function(){rec&&rec.stop()},continuous?6000:2500);};
+  rec.onerror=function(e){if(e.error==="not-allowed")$("heard").textContent="Microphone blocked. Allow the mic in the address bar, or type below.";};
+  rec.onend=function(){clearTimeout(idle);rec=null;btn.classList.remove("live");btn.textContent=label;if(finalText.trim())onFinal(finalText.trim());};
+  try{rec.start()}catch(e){rec=null}
+}
+$("recBtn").onclick=function(){startRec(this,true,function(t){apply(parse(t));show(firstGap())})};
+$("typedGo").onclick=function(){var t=$("typed").value.trim();if(!t)return;$("heard").textContent=t;apply(parse(t));show(firstGap())};
+$("stepMic").onclick=function(){
+  var b=this, s=STEPS[i];
+  startRec(b,false,function(t){
+    var o=parse(t);
+    if(s.q==="How many guests?"&&!o.guests){var n=t.match(/\d+/);if(n)o.guests=n[0]}
+    if(s.q==="Where is the BBQ?"&&!o.area)o.area=t.replace(new RegExp(EMIRATES.join("|"),"ig"),"").replace(/^\s*(in|at)\s+/i,"").trim();
+    if(s.q==="Anything else?")D.notes=(D.notes?D.notes+" ":"")+t;
+    if(s.q==="Where do we send the quote?"&&!o.name&&!o.phone&&!o.email){var f=document.activeElement;if(f&&f.getAttribute("data-k")==="name")o.name=t}
+    apply(o); show(i);
+  });
+};
+
+/* ---------- send: email to Aziz via FormSubmit, WhatsApp fallback ---------- */
+function text(){
+  var L=["Live BBQ quote request","Guests: "+D.guests,"Date: "+prettyDate(D.date),"Time: "+D.slot,"Location: "+D.area+", "+D.emirate];
+  MENU.forEach(function(c){if(D.picks[c.k].length)L.push(c.t+": "+D.picks[c.k].join(", "))});
+  if(D.notes)L.push("Notes: "+D.notes); L.push("Name: "+D.name,"Mobile: "+D.phone,"Email: "+D.email); return L.join("\n");
+}
+function send(){
+  var b=$("next"); b.disabled=true; b.textContent="Sending…";
+  var body={_subject:"Live BBQ quote · "+D.guests+" guests · "+prettyDate(D.date)+" · "+D.area+", "+D.emirate,_template:"box",_replyto:D.email,
+    name:D.name,phone:D.phone,email:D.email,guests:D.guests,date:prettyDate(D.date),time:D.slot,location:D.area+", "+D.emirate,notes:D.notes,page:location.href};
+  MENU.forEach(function(c){body[c.t]=D.picks[c.k].join(", ")||"None"});
+  fetch("https://formsubmit.co/ajax/aziz@azizsaif.com",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body)})
+   .then(function(r){return r.json()}).then(function(j){if(String(j.success)!=="true")throw 0;done()})
+   .catch(function(){b.disabled=false;b.textContent="Send for quote ✓";
+     $("err").innerHTML='Could not send by email. <a href="https://wa.me/971556492370?text='+encodeURIComponent(text())+'" data-direct target="_blank" rel="noopener">Send it on WhatsApp instead</a>.';});
+}
+function done(){$("wiz").classList.add("hide");$("done").classList.remove("hide");$("ref").textContent="Sent to our team for "+D.guests+" guests on "+prettyDate(D.date)+". Check your email "+D.email+".";}
+
+window.__bbqParse=parse; // used by the self-check
+})();
+</script>
+</body>
+</html>
