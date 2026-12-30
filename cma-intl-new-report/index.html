@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CMA International — SEO / AEO / GEO daily report</title>
+<meta name="theme-color" content="#14120E">
+<link rel="icon" href="../cma-intl-new/images/atcl-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14120E; --ink-2:#2B261E; --ink-3:#4A4237;
+  --bone:#F5F2EB; --bone-2:#EBE6DA; --line:#D8D1C1; --line-dk:rgba(245,242,235,.16);
+  --rust:#B0522A; --rust-2:#D2743E; --sand:#877F70; --white:#FFFDF8;
+  --ok:#2F7D5B; --warn:#B07C2A; --bad:#B03A2A;
+  --f-display:"Instrument Serif",Georgia,serif;
+  --f-sans:"Inter Tight",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --pad:clamp(1.1rem,4vw,3rem); --max:1240px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bone);color:var(--ink);font-family:var(--f-sans);
+  font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+.spec{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--sand)}
+a{color:var(--rust)}
+
+/* masthead */
+.top{background:var(--ink);color:var(--bone);padding-block:clamp(2rem,5vw,3.5rem)}
+.top h1{font-family:var(--f-display);font-weight:400;font-size:clamp(2rem,5vw,3.4rem);
+  line-height:1.05;margin:.6rem 0 0;letter-spacing:-.01em}
+.top h1 em{font-style:italic;color:var(--rust-2)}
+.top .sub{margin:1rem 0 0;max-width:62ch;color:rgba(245,242,235,.7);font-size:.98rem}
+.stamp{display:flex;flex-wrap:wrap;gap:1.25rem;margin-top:1.5rem;padding-top:1.25rem;
+  border-top:1px solid var(--line-dk)}
+.stamp div{display:grid;gap:.2rem}
+.stamp b{font-family:var(--f-mono);font-size:.95rem;color:var(--bone);font-weight:500}
+
+/* score dials */
+.scores{display:grid;gap:1px;background:var(--line-dk);border:1px solid var(--line-dk);margin-top:1.75rem}
+@media(min-width:680px){.scores{grid-template-columns:repeat(4,1fr)}}
+.sc{background:var(--ink);padding:1.35rem 1.25rem;display:grid;gap:.35rem}
+.sc .v{font-family:var(--f-display);font-size:clamp(2.2rem,5vw,3rem);line-height:1;color:var(--bone)}
+.sc .v small{font-size:.85rem;font-family:var(--f-mono);color:var(--sand);margin-left:.3rem}
+.sc .d{font-family:var(--f-mono);font-size:.78rem}
+.sc .d.up{color:#7FCBA4}.sc .d.dn{color:#E38E7E}.sc .d.fl{color:var(--sand)}
+.bar{height:3px;background:var(--line-dk);margin-top:.5rem}
+.bar i{display:block;height:100%;background:var(--rust-2)}
+.sc.total{background:var(--rust)}
+.sc.total .v,.sc.total .l{color:var(--white)}
+.sc.total .bar i{background:var(--white)}
+
+/* sections */
+section{padding-block:clamp(2.25rem,5vw,3.75rem)}
+section.alt{background:var(--bone-2)}
+h2{font-family:var(--f-display);font-weight:400;font-size:clamp(1.5rem,3.2vw,2.25rem);
+  margin:.5rem 0 1.25rem;line-height:1.15}
+
+/* status tiles */
+.tiles{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+@media(min-width:640px){.tiles{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1000px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--bone);padding:1.1rem 1.15rem;display:grid;gap:.3rem}
+.tile b{font-family:var(--f-mono);font-size:1.15rem;font-weight:500}
+.tile .st{font-size:.82rem;color:var(--ink-3)}
+.pass{color:var(--ok)}.fail{color:var(--bad)}.warnc{color:var(--warn)}
+
+/* table */
+.scroll{overflow-x:auto;border:1px solid var(--line);background:var(--bone)}
+table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:820px}
+th,td{text-align:left;padding:.65rem .8rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--sand);background:var(--bone-2);position:sticky;top:0;white-space:nowrap}
+tbody tr:hover{background:var(--white)}
+td.num{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+td a{text-decoration:none;border-bottom:1px solid rgba(176,82,42,.35)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:.45rem}
+.dot.g{background:var(--ok)}.dot.r{background:var(--bad)}.dot.y{background:var(--warn)}
+.chip{display:inline-block;font-family:var(--f-mono);font-size:.66rem;letter-spacing:.06em;
+  padding:.12rem .4rem;border:1px solid var(--line);margin:0 .2rem .2rem 0;color:var(--ink-3)}
+
+ul.todo{list-style:none;margin:0;padding:0;display:grid;gap:0;border:1px solid var(--line)}
+ul.todo li{background:var(--bone);padding:.85rem 1rem;border-bottom:1px solid var(--line);
+  font-size:.92rem;display:flex;gap:.75rem}
+ul.todo li:last-child{border-bottom:0}
+ul.todo li::before{content:"—";color:var(--rust);flex:none}
+
+.empty{padding:1.1rem;border:1px dashed var(--line);color:var(--sand);font-size:.9rem}
+.ftr{background:var(--ink);color:rgba(245,242,235,.55);padding-block:2rem;font-size:.82rem}
+.ftr a{color:var(--rust-2)}
+@media print{.top{background:#fff;color:#000}.top h1,.stamp b{color:#000}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="spec">Internal report · not indexed</span>
+    <h1>CMA International —<br><em>discovery scorecard.</em></h1>
+    <p class="sub">Machine-checked SEO, AEO and GEO status of every page under
+      <a href="/cma-intl-new/" style="color:var(--rust-2)">anwarbaryil.com/cma-intl-new/</a>,
+      regenerated daily from the live source and live HTTP checks.</p>
+    <div class="stamp">
+      <div><span class="spec">Generated</span><b id="s-gen">—</b></div>
+      <div><span class="spec">Run</span><b id="s-run">—</b></div>
+      <div><span class="spec">Pages audited</span><b id="s-pages">—</b></div>
+      <div><span class="spec">Open issues</span><b id="s-issues">—</b></div>
+      <div><span class="spec">Auto-fixed today</span><b id="s-fixed">—</b></div>
+      <div><span class="spec">Live errors</span><b id="s-live">—</b></div>
+    </div>
+    <div class="scores" id="scores"></div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <span class="spec">01 · Site-level</span>
+    <h2>Discovery plumbing</h2>
+    <div class="tiles" id="tiles"></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <span class="spec">02 · Self-repair</span>
+    <h2>What the job fixed by itself</h2>
+    <div id="fixed"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="spec">03 · Open issues</span>
+    <h2>What is failing right now</h2>
+    <div id="issues"></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <span class="spec">04 · Page by page</span>
+    <h2>Every CMA page, every check</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th>Page</th><th>Live</th><th class="num">Title</th><th class="num">Desc</th>
+          <th class="num">H1</th><th class="num">H2</th><th class="num">Words</th>
+          <th class="num">FAQ</th><th class="num">Img alt</th><th class="num">Links</th>
+          <th class="num">Checks</th><th>Schema</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="spec">05 · Needs a human</span>
+    <h2>What we cannot invent</h2>
+    <ul class="todo" id="todo"></ul>
+  </div>
+</section>
+
+<footer class="ftr">
+  <div class="wrap">
+    Generated by <code>~/bin/cma-intl-report.py</code> ·
+    source <a href="/cma-intl-new/">anwarbaryil.com/cma-intl-new/</a> ·
+    data <a href="report-data.json">report-data.json</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  var LABEL = {
+    indexable: 'Indexable (no noindex)', canonical_self: 'Self-referential canonical',
+    title_len_ok: 'Title 30–65 chars', desc_len_ok: 'Description 120–165 chars',
+    single_h1: 'Exactly one H1', has_h2: 'At least two H2s',
+    ld_valid: 'Valid JSON-LD', has_faq: 'FAQ schema (3+ Q&A)',
+    has_speakable: 'Speakable schema', has_breadcrumb: 'BreadcrumbList schema',
+    og_complete: 'Complete Open Graph', twitter_card: 'Twitter card',
+    img_alt_all: 'Every image has alt', depth_ok: '350+ words',
+    internal_links: '5+ internal links',
+    cma_pages_disallowed: 'robots.txt blocks CMA pages',
+    urls_missing: 'URLs missing from sitemap.xml'
+  };
+
+  fetch('report-data.json?v=' + Date.now()).then(function (r) { return r.json(); }).then(render)
+    .catch(function () {
+      document.body.insertAdjacentHTML('afterbegin',
+        '<p style="padding:1.5rem;color:#B03A2A">report-data.json could not be loaded.</p>');
+    });
+
+  function render(d) {
+    $('s-gen').textContent = d.generatedAt || d.generated;
+    $('s-run').textContent = '#' + d.run;
+    $('s-pages').textContent = d.pageCount + ' (' + d.cityCount + ' cities, ' +
+      (d.contractPages || 0) + ' contract)';
+    $('s-fixed').textContent = d.fixCount || 0;
+    $('s-issues').textContent = d.issueCount;
+    $('s-live').textContent = (d.liveErrors || []).length;
+
+    // scores
+    var order = [['seo', 'SEO', 10], ['aeo', 'AEO', 10], ['geo', 'GEO', 10], ['total', 'Total', 30]];
+    $('scores').innerHTML = order.map(function (o) {
+      var k = o[0], v = d.scores[k], max = o[2];
+      var dl = d.delta ? d.delta[k] : null;
+      var cls = dl == null ? 'fl' : (dl > 0 ? 'up' : (dl < 0 ? 'dn' : 'fl'));
+      var txt = dl == null ? 'first run' : (dl > 0 ? '▲ +' + dl : (dl < 0 ? '▼ ' + dl : '– no change'));
+      return '<div class="sc' + (k === 'total' ? ' total' : '') + '">' +
+        '<span class="spec l">' + o[1] + '</span>' +
+        '<span class="v">' + v + '<small>/ ' + max + '</small></span>' +
+        '<span class="d ' + cls + '">' + txt + ' vs yesterday</span>' +
+        '<span class="bar"><i style="width:' + (v / max * 100) + '%"></i></span></div>';
+    }).join('');
+
+    // site tiles
+    var c = d.siteChecks, t = [
+      ['robots.txt', !c.robotsBlocksCma, c.robotsBlocksCma ? 'BLOCKS CMA pages' : 'does not block CMA pages'],
+      ['sitemap.xml', c.sitemapHasAll, c.sitemapHasAll ? 'all ' + d.pageCount + ' pages listed of ' + c.sitemapUrlCount + ' site URLs' : (c.sitemapMissing || []).length + ' page(s) missing'],
+      ['llms.txt', c.llmsHasCma, c.llmsHasCma ? c.llmsCmaMentions + ' CMA references for AI engines' : 'no CMA section'],
+      ['sitemap referenced', c.robotsRefsSitemap, c.robotsRefsSitemap ? 'robots.txt points at sitemap.xml' : 'robots.txt does not reference sitemap']
+    ];
+    if (c.robotsHttpStatus !== undefined) {
+      t.push(['robots.txt live', c.robotsHttpStatus === 200, 'HTTP ' + c.robotsHttpStatus]);
+      t.push(['sitemap.xml live', c.sitemapHttpStatus === 200, 'HTTP ' + c.sitemapHttpStatus]);
+      t.push(['llms.txt live', c.llmsHttpStatus === 200, 'HTTP ' + c.llmsHttpStatus]);
+      t.push(['all pages live', (d.liveErrors || []).length === 0,
+              (d.liveErrors || []).length === 0 ? 'every page returns 200' : (d.liveErrors.length + ' page(s) not 200')]);
+    }
+    $('tiles').innerHTML = t.map(function (x) {
+      return '<div class="tile"><span class="spec">' + esc(x[0]) + '</span>' +
+        '<b class="' + (x[1] ? 'pass' : 'fail') + '">' + (x[1] ? 'PASS' : 'FAIL') + '</b>' +
+        '<span class="st">' + esc(x[2]) + '</span></div>';
+    }).join('');
+
+    // self-repair log
+    $('fixed').innerHTML = (d.fixed && d.fixed.length)
+      ? '<div class="scroll"><table style="min-width:520px"><thead><tr><th>Page</th><th>Repair applied</th></tr></thead><tbody>' +
+        d.fixed.map(function (f) {
+          return '<tr><td>' + esc(f.page) + '</td><td class="pass">' + esc(f.fix) + '</td></tr>';
+        }).join('') + '</tbody></table></div>'
+      : '<div class="empty">Nothing needed repairing today. The job checks metadata, canonicals, Open Graph, Twitter cards, sitemap coverage and llms.txt listing on every run, and repairs what it can before reporting.</div>';
+
+    // issues
+    $('issues').innerHTML = (d.issues && d.issues.length)
+      ? '<div class="scroll"><table style="min-width:520px"><thead><tr><th>Page</th><th>Failing check</th></tr></thead><tbody>' +
+        d.issues.map(function (i) {
+          return '<tr><td><a href="/' + esc(i.page) + '">' + esc(i.page) + '</a></td><td>' +
+            esc(LABEL[i.check] || i.check) + '</td></tr>';
+        }).join('') + '</tbody></table></div>'
+      : '<div class="empty">No failing checks. All ' + d.pageCount + ' pages pass every SEO, AEO and GEO test in this suite.</div>';
+
+    // page rows
+    $('rows').innerHTML = d.pages.map(function (p) {
+      var live = p.httpStatus === undefined ? '<span class="dot y"></span>n/a'
+        : (p.httpStatus === 200 ? '<span class="dot g"></span>200'
+                                : '<span class="dot r"></span>' + (p.httpStatus || 'ERR'));
+      var full = p.passed === p.total;
+      return '<tr>' +
+        '<td><a href="/' + esc(p.path) + '">' + esc(p.path.replace('cma-intl-new/', '')) + '</a></td>' +
+        '<td class="num">' + live + '</td>' +
+        '<td class="num ' + (p.checks.title_len_ok ? '' : 'fail') + '">' + p.titleLen + '</td>' +
+        '<td class="num ' + (p.checks.desc_len_ok ? '' : 'fail') + '">' + p.descLen + '</td>' +
+        '<td class="num ' + (p.h1Count === 1 ? '' : 'fail') + '">' + p.h1Count + '</td>' +
+        '<td class="num">' + p.h2Count + '</td>' +
+        '<td class="num">' + p.words + '</td>' +
+        '<td class="num">' + p.faqCount + '</td>' +
+        '<td class="num ' + (p.checks.img_alt_all ? '' : 'fail') + '">' + p.imagesWithAlt + '/' + p.images + '</td>' +
+        '<td class="num">' + p.internalLinks + '</td>' +
+        '<td class="num ' + (full ? 'pass' : 'warnc') + '">' + p.passed + '/' + p.total + '</td>' +
+        '<td>' + p.schemaTypes.map(function (s) { return '<span class="chip">' + esc(s) + '</span>'; }).join('') + '</td>' +
+        '</tr>';
+    }).join('');
+
+    $('todo').innerHTML = (d.humanTodo || []).map(function (x) {
+      return '<li><span>' + esc(x) + '</span></li>'; }).join('');
+  }
+})();
+</script>
+</body>
+</html>
