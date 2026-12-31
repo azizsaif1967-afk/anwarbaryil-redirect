@@ -1,4 +1,5 @@
-// Elegance Limit: every WhatsApp tap gets a ref tag, is logged to nsd-leads-api, then shows a welcome panel.
+// Elegance Limit: every WhatsApp and Call tap is logged to nsd-leads-api (seen at azizsaif.com/elegance-admin/).
+// WhatsApp taps also carry a ref tag and show a welcome panel. data-text sets the message (used by the Arabic page).
 // Load with <script src="/assets/elegance-wa.js" data-area="MUW" data-place="Muwaileh" defer></script>
 (() => {
   const me = document.currentScript;
@@ -13,7 +14,7 @@
     ref = 'EL-' + AREA + '-' + Array.from(crypto.getRandomValues(new Uint8Array(4)), b => abc[b % abc.length]).join('');
     try { sessionStorage.setItem('el_ref', ref); } catch (e) {}
   }
-  const text = `Hi Elegance Limit, I found you online (${PLACE}). I'd like to book a visit. [${ref}]`;
+  const text = (me.dataset.text || `Hi Elegance Limit, I found you online (${PLACE}). I'd like to book a visit.`) + ` [${ref}]`;
   const panel = document.createElement('div');
   panel.id = 'el-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Shop details');
   panel.innerHTML = '<div class="el-box"><button type="button" class="el-x" aria-label="Close">×</button>'
@@ -35,12 +36,15 @@
     document.querySelectorAll('a[href^="https://wa.me/' + NUM + '"]').forEach(a => {
       a.href = 'https://wa.me/' + NUM + '?text=' + encodeURIComponent(text);
       a.target = '_blank'; a.rel = 'noopener';
-      a.addEventListener('click', () => {
-        fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain'}, keepalive: true, body: JSON.stringify({
-          t: 'wa', ref, page: location.pathname, button: PLACE, referrer: document.referrer || 'direct',
-          utm_source: q.get('utm_source') || '', utm_campaign: q.get('utm_campaign') || '', ua: navigator.userAgent})}).catch(() => {});
-        panel.hidden = false;
-      });
+    });
+    document.addEventListener('click', e => {
+      const href = e.target.closest?.('a')?.href || '';
+      const t = href.startsWith('https://wa.me/' + NUM) ? 'wa' : href.startsWith('tel:') ? 'call' : '';
+      if (!t) return;
+      fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain'}, keepalive: true, body: JSON.stringify({
+        t, ref, page: location.pathname, button: PLACE, referrer: document.referrer || 'direct',
+        utm_source: q.get('utm_source') || '', utm_campaign: q.get('utm_campaign') || '', ua: navigator.userAgent})}).catch(() => {});
+      if (t === 'wa') panel.hidden = false;
     });
   };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', ready) : ready();
