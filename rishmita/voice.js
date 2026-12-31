@@ -20,8 +20,7 @@
   var API = cfg('api') || 'https://azizsaif-voice-api.vercel.app/api/token';
   // shortcut: pre-call label assumes the server's 120 s cap; the live countdown uses the server's real maxSec
   var CAP = +cfg('maxSec') || 120, LBL = cfg('label') || 'Talk to us · تحدث معنا';
-  var AGENT = cfg('agent'), WA = cfg('wa') || '971556492370';
-  var WA_TXT = '+91 99303 22759';
+  var AGENT = cfg('agent');
   var REC = 'Automated assistant, up to <b class="azv-cap-t"></b> minutes. Google Gemini processes the audio. This website does not keep it.';
   var CALL = cfg('ui') === 'call', VOICES = 'Zephyr Kore Leda Aoede Callirrhoe Autonoe Despina Erinome Laomedeia Achernar Gacrux Pulcherrima Vindemiatrix Sulafat Puck Charon Fenrir Orus Enceladus Iapetus Umbriel Algieba Algenib Rasalgethi Alnilam Schedar Achird Zubenelgenubi Sadachbia Sadaltager'.split(' ');
   root.innerHTML = CALL ?
@@ -46,9 +45,9 @@
     '.azv-rec{margin:12px 0 0;font-size:13.5px;font-weight:600;color:#b00}.azv-rd{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d00;margin-right:7px;vertical-align:1px}' +
     '.azv-st{margin:12px 0 0;font-size:15px;color:var(--ink-soft,#444)}.azv-cap{margin-top:12px;max-height:220px;overflow:auto;font-size:15.5px;line-height:1.55}' +
     '.azv-cap p{margin:0 0 8px}.azv-cap .u{color:var(--ink-soft,#555)}.azv-cap .a{font-weight:600}' +
-    '.azv-fab{position:fixed;right:20px;bottom:var(--azv-b,96px);z-index:2147482000;width:60px;height:60px;border-radius:50%;border:0;background:var(--azv-c,#1f5b47);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}' +
+    '.azv-fab{position:fixed;right:20px;bottom:var(--azv-b,96px);z-index:30;width:60px;height:60px;border-radius:50%;border:0;background:var(--azv-c,#1f5b47);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}' +
     '.azv-fab svg{width:32px;height:32px;fill:#fff}.azv-fab:focus-visible,.azv-x:focus-visible{outline:3px solid #223035;outline-offset:3px}' +
-    '.azv-pop{position:fixed;right:20px;bottom:calc(var(--azv-b,96px) + 72px);z-index:2147482000;width:min(380px,calc(100vw - 40px));font-family:inherit;color:#111}' +
+    '.azv-pop{position:fixed;right:20px;bottom:calc(var(--azv-b,96px) + 72px);z-index:30;width:min(380px,calc(100vw - 40px));font-family:inherit;color:#111}' +
     '.azv-pop .azv{margin:0;padding:18px;border-radius:14px;border:2px solid #223035;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#fff}' +
     '.azv-pop .azv-btn{background:var(--azv-c,#1f5b47);border-color:var(--azv-c,#1f5b47);font-size:16px;padding:12px 18px}.azv-pop .azv-btn[aria-pressed=true]{background:#223035}' +
     '@media(max-width:600px){.azv-fab,.azv-pop{--azv-b:var(--azv-bm,96px)}}' +
@@ -98,7 +97,7 @@
     try {
       mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       var tr = await fetch(API + '?agent=' + encodeURIComponent(AGENT) + (pick ? '&voice=' + pick.value : '') + (cfg('speak') ? '&speak=' + cfg('speak') : ''), { method: 'POST' });
-      if (tr.status === 429) { mic.getTracks().forEach(function (x) { x.stop(); }); return stop('Voice chats are full for today. Please use the form or WhatsApp ' + WA_TXT + '.'); }
+      if (tr.status === 429) { mic.getTracks().forEach(function (x) { x.stop(); }); return stop('Voice chats are full for today. Please use the form on this page.'); }
       var t = await tr.json(); if (!t.token) throw new Error('token');
       var maxMs = (t.maxSec || CAP) * 1000;
       inCtx = new AudioContext({ sampleRate: 16000 }); outCtx = new AudioContext({ sampleRate: 24000 });
@@ -115,7 +114,7 @@
           src.connect(node); st.textContent = 'Listening. Please say hello, or namaste.';
           ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: t.greet }] }], turnComplete: true } }));
           endAt = Date.now() + maxMs;
-          timer = setTimeout(function () { stop('Time is up (' + fmt(maxMs) + '). Thank you. For more, use the form or WhatsApp ' + WA_TXT + '.', true); }, maxMs);
+          timer = setTimeout(function () { stop('Time is up (' + fmt(maxMs) + '). Thank you. For more, use the form on this page.', true); }, maxMs);
           var nudged = maxMs <= 120000; // longer calls: 30 s before the end, in a quiet moment, ask the bot to close politely
           { tEl.textContent = fmt(maxMs); tick = setInterval(function () { tEl.textContent = fmt(endAt - Date.now());
             if (!nudged && !closing && endAt - Date.now() < 30000 && !playing.length) { nudged = true; ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text: '(System note, not from the caller: the call ends in 20 seconds. In one short sentence, say the team will call back to finish, thank them and say goodbye.)' }] }], turnComplete: true } })); } root.classList.toggle('azv-spk', playing.length > 0); }, 250); }
@@ -147,9 +146,9 @@
         if (m.goAway) stop('Session ending. Press Talk to continue.');
       };
       ws.onclose = function () { if (live) stop('Call ended. Press Talk to start again.'); };
-      ws.onerror = function () { stop('Connection problem. Please use the form or WhatsApp ' + WA_TXT + '.'); };
+      ws.onerror = function () { stop('Connection problem. Please use the form on this page.'); };
     } catch (e) {
-      stop(e && e.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in your browser, or use the form.' : 'Voice is not available right now. Please use the form or WhatsApp ' + WA_TXT + '.');
+      stop(e && e.name === 'NotAllowedError' ? 'Microphone blocked. Allow it in your browser, or use the form.' : 'Voice is not available right now. Please use the form on this page.');
     }
   }
   function stop(msg, timeUp) {

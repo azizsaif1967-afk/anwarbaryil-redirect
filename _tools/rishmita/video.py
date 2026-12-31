@@ -11,13 +11,15 @@ os.makedirs(W, exist_ok=True); os.makedirs(OUT, exist_ok=True)
 S = [
     ('home', 'Dear Rishmita, this is a new look for your website. Your words, your pictures and your logo, in a calmer and clearer layout.'),
     ('services', 'Your services and your three Mumbai clinics are on one page, and each service has its own button to ask for an appointment.'),
-    ('search', 'Visitors can search the whole website. They type one word, such as sleep, and the right page appears.'),
+    ('search', 'On every page there is an Ask A I bar. Visitors type a question, or one word such as anxiety, and the right page appears. It can also fill in the appointment form.'),
     ('talk', 'They can also talk. The assistant speaks English, Hindi, Marathi or Gujarati, asks five short questions, and fills in the form for them.'),
-    ('ready', 'At the end, one tap opens WhatsApp with the message ready for you. The website itself does not keep anything.'),
+    ('slot', 'They choose the day and the time they prefer, in India time. You confirm it with them.'),
+    ('ready', 'The green WhatsApp button is there from the start. Your number appears only when the form is complete, and one tap opens WhatsApp with the message ready. The website itself does not keep anything.'),
     ('interview', 'Your interview on Indian parenting has its own page, with a link to the ten chapters.'),
     ('groups', 'Group sessions have a page too. People can leave their name, even before you fix the dates.'),
     ('blog', 'There are twenty new article drafts from published research, each with its source, for you to check, change or remove.'),
     ('meditation', 'And there is a two minute breathing circle, for anyone who needs a quiet moment.'),
+    ('foot', 'At the bottom of every page is a full site map, with a small picture for each page.'),
     ('end', 'Please open it, try everything, and tell me what you would like to change. With love, Aziz Mamu.'),
 ]
 
@@ -34,26 +36,30 @@ async def shots():
 
         async def tall(name, path):
             g = await tab(path)
-            await g.add_style_tag(content='.top{position:static!important}.azv-fab{display:none!important}')
+            await g.add_style_tag(content='.top{position:static!important}.azv-fab,.wa-f,.float{display:none!important}')
             h = min(2300, await g.evaluate('document.body.scrollHeight'))
             await g.screenshot(path=f'{W}/{name}.png', full_page=True, clip={'x': 0, 'y': 0, 'width': 1280, 'height': h})
 
         async def search():
-            g = await tab(''); await g.click('[data-search]'); await g.fill('#q', 'anxiety'); await g.wait_for_selector('#hits a'); await g.screenshot(path=W + '/search.png')
+            g = await tab(''); await g.click('.askb'); await g.fill('#q', 'anxiety'); await g.wait_for_selector('#hits>a'); await g.screenshot(path=W + '/search.png')
 
         async def talk():
             g = await tab(''); await g.evaluate("document.documentElement.style.scrollBehavior='auto';document.querySelector('#book').scrollIntoView()")
             await g.locator('#book [data-talk]').click(); await g.wait_for_timeout(300); await g.screenshot(path=W + '/talk.png')
             await g.keyboard.press('Escape')
-            await g.evaluate("azvForm.fill({name:'Asha (sample)',mobile:'98200 00000',service:'Inner child work',place:'Khar West clinic',when:'Saturday 4 PM'})")
+            await g.evaluate("azvForm.fill({name:'Asha (sample)',mobile:'98200 00000',service:'Inner child work',place:'Khar West clinic'})")
+            await g.locator('#days button').nth(3).click(); await g.locator('#slots button').nth(12).click(); await g.evaluate("document.activeElement.blur();document.querySelector('#book-form').scrollIntoView()"); await g.wait_for_timeout(300); await g.screenshot(path=W + '/slot.png'); await g.click('#f-next'); await g.evaluate("document.querySelector('#book-form').scrollIntoView()")
             await g.wait_for_timeout(300); await g.screenshot(path=W + '/ready.png')
+
+        async def foot():
+            g = await tab(''); await g.add_style_tag(content='.top,.azv-fab,.wa-f,.float{display:none!important}'); await g.locator('footer').screenshot(path=W + '/foot.png')
 
         async def med():
             g = await tab('meditation/'); await g.click('#breathe button'); await g.wait_for_timeout(3600); await g.screenshot(path=W + '/meditation.png')
 
         async def end():
             g = await tab(''); await g.screenshot(path=W + '/end.png')
-        await asyncio.gather(*[tall(n, '' if n == 'home' else n + '/') for n in ('home', 'services', 'interview', 'groups', 'blog')], search(), talk(), med(), end())
+        await asyncio.gather(*[tall(n, '' if n == 'home' else n + '/') for n in ('home', 'services', 'interview', 'groups', 'blog')], search(), talk(), med(), foot(), end())
         await b.close()
 
 
