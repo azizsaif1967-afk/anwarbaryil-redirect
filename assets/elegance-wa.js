@@ -19,15 +19,19 @@
   panel.id = 'el-panel'; panel.hidden = true; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Shop details');
   panel.innerHTML = '<div class="el-box"><button type="button" class="el-x" aria-label="Close">×</button>'
     + '<h3>Welcome to the shop for a wonderful experience</h3>'
-    + '<p><strong>Elegance Limit Gents Saloon</strong><br>Ground Floor, 5176 Sheikh Khalifa Bin Zayed Al Nahyan Street, Muwaileh Commercial, Sharjah, near Umm Ayman Mosque</p>'
+    + '<p><strong>Elegance Limit Gents Saloon</strong><br>Ground Floor, 5176 Sheikh Khalifa Bin Zayed Al Nahyan Street, Muwaileh Commercial, Sharjah, behind City Centre Al Zahia, near Umm Ayman Mosque</p>'
     + '<p><a href="https://www.google.com/maps/dir/?api=1&amp;destination=25.305705,55.454985" target="_blank" rel="noopener">Open map and directions</a></p>'
     + '<p><strong>Timings:</strong> Saturday to Thursday 10 AM to 12 AM. Friday 2 PM to 12 AM.</p>'
-    + '<p><strong>Call or WhatsApp:</strong> <a href="tel:+971525003482">+971 52 500 3482</a></p>'
+    + '<p><strong>Contact person:</strong> Azeem, <a href="tel:+971525003482">+971 52 500 3482</a></p>'
+    + '<div lang="ar" dir="rtl"><h3>أهلاً وسهلاً بكم في صالون إليجانس ليمت للرجال</h3>'
+    + '<p><strong>الموقع:</strong> خلف سيتي سنتر الزاهية، شارع الشيخ خليفة بن زايد آل نهيان، مويلح التجارية، الشارقة، بالقرب من مسجد أم أيمن</p>'
+    + '<p><strong>المواعيد:</strong> السبت إلى الخميس من 10 صباحاً حتى 12 منتصف الليل. الجمعة من 2 ظهراً حتى 12 منتصف الليل.</p>'
+    + '<p><strong>للتواصل:</strong> عظيم، <a href="tel:+971525003482" dir="ltr">+971 52 500 3482</a></p></div>'
     + '<p class="el-ref">Your booking ref: ' + ref + '</p></div>';
   const css = document.createElement('style');
   css.textContent = '#el-panel{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}'
-    + '#el-panel[hidden]{display:none}.el-box{background:#fff;color:#111;max-width:440px;width:100%;border-radius:14px;padding:22px;position:relative}'
-    + '.el-box h3{color:#C62828;margin:0 0 10px}.el-box p{margin:8px 0}.el-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:28px;cursor:pointer}.el-ref{font-size:13px;color:#444}';
+    + '#el-panel[hidden]{display:none}.el-box{background:#fff;color:#111;max-width:440px;width:100%;max-height:90vh;overflow:auto;border-radius:14px;padding:22px;position:relative}'
+    + '.el-box h3{color:#C62828;margin:0 0 10px;padding-right:24px}.el-box p{margin:8px 0}.el-x{position:absolute;top:8px;right:12px;border:0;background:none;font-size:28px;cursor:pointer}.el-ref{font-size:13px;color:#444}';
   document.head.append(css);
   const ready = () => {
     document.body.append(panel);
