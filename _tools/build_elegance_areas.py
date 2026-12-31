@@ -130,9 +130,9 @@ def page(a, src, salon):
       <p class="answer"><strong>Quick answer:</strong> the nearest Elegance Limit Gents Saloon is in Muwaileh Commercial, {e(dist)}. Haircut AED 40, beard AED 30, kids AED 25. Open until midnight every day.</p>
       <p>{e(intro)}</p>
       <div class="cta">
-        <a class="btn" href="https://wa.me/971525003482">Book on WhatsApp</a>
+        <a class="btn" href="https://wa.me/971525003482">WhatsApp Azeem: +971 52 500 3482</a>
         <a class="btn alt" href="{dirs}" target="_blank" rel="noopener">Directions from {e(name)}</a>
-        <a class="btn alt" href="tel:+971525003482">Call +971 52 500 3482</a>
+        <a class="btn alt" href="tel:+971525003482">Call Azeem</a>
       </div>
     </div>
   </div>
@@ -193,8 +193,8 @@ def service_page(s, src, salon):
       <h1>{e(name)} in Muwaileh, Sharjah</h1>
       <p class="answer"><strong>Quick answer:</strong> {e(answer)}</p>
       <div class="cta">
-        <a class="btn" href="https://wa.me/971525003482">Book on WhatsApp</a>
-        <a class="btn alt" href="tel:+971525003482">Call +971 52 500 3482</a>
+        <a class="btn" href="https://wa.me/971525003482">WhatsApp Azeem: +971 52 500 3482</a>
+        <a class="btn alt" href="tel:+971525003482">Call Azeem</a>
         <a class="btn alt" href="https://www.google.com/maps/dir/?api=1&amp;destination={SHOP}" target="_blank" rel="noopener">Get directions</a>
       </div>
     </div>
@@ -260,8 +260,8 @@ def arabic_page(src, salon):
       <h1>صالون رجالي في مويلح، الشارقة، خلف سيتي سنتر الزاهية</h1>
       <p class="answer">صالون إليجانس ليمت للرجال: حلاقة شعر 40 درهماً، لحية 30 درهماً، أطفال 25 درهماً. مفتوح يومياً حتى منتصف الليل، ولا حاجة لموعد مسبق.</p>
       <div class="cta">
-        <a class="btn" href="https://wa.me/971525003482">احجز عبر واتساب</a>
-        <a class="btn alt" href="tel:+971525003482">اتصل <span dir="ltr">+971 52 500 3482</span></a>
+        <a class="btn" href="https://wa.me/971525003482">راسل الحلاق عظيم: <span dir="ltr">+971 52 500 3482</span></a>
+        <a class="btn alt" href="tel:+971525003482">اتصل بعظيم</a>
         <a class="btn alt" href="https://www.google.com/maps/dir/?api=1&amp;destination={SHOP}" target="_blank" rel="noopener">الاتجاهات</a>
       </div>
     </div>
@@ -271,8 +271,8 @@ def arabic_page(src, salon):
   <section><h2>أسئلة شائعة</h2>{''.join(f'<details open><summary>{q}</summary><p>{t}</p></details>' for q, t in faq)}</section>
   <section><h2>الموقع</h2>{grab(src, r'<iframe class="map".*?</iframe>').replace('Map to Elegance Limit Gents Saloon', 'خريطة صالون إليجانس ليمت')}</section>
 </main>
-<a class="call-float" href="tel:+971525003482">📞 اتصل الآن</a>
-<a class="wa-float" href="https://wa.me/971525003482">💬 واتساب</a>
+<a class="call-float" href="tel:+971525003482">📞 اتصل بعظيم</a>
+<a class="wa-float" href="https://wa.me/971525003482">💬 واتساب عظيم</a>
 <script src="/assets/elegance-wa.js" data-area="ARB" data-place="Arabic page" data-text="مرحباً إليجانس ليمت، وجدتكم عبر الإنترنت وأرغب في الحجز." defer></script>
 </body>
 </html>
