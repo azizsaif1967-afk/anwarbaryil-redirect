@@ -60,17 +60,19 @@
 
   /* ---------------- SVG charts ---------------- */
   const NS = 'http://www.w3.org/2000/svg';
-  const svg = (w, h) => `<svg viewBox="0 0 ${w} ${h}" role="img" xmlns="${NS}">`;
+  const svg = (w, h, label = 'Chart') => `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}" xmlns="${NS}">`;
   const fmtK = v => Math.abs(v) >= 1000 ? (v / 1000).toFixed(Math.abs(v) >= 100000 ? 0 : 1).replace('.0', '') + 'k' : String(Math.round(v));
+  const nice = x => { const p = 10 ** Math.floor(Math.log10(x || 1)), f = x / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; };
   function barChart({labels, series, line, w = 560, h = 300, stacked = false, title}) {
     const pad = {l: 48, r: 12, t: 14, b: 34};
     const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
     const totals = labels.map((_, i) => stacked ? series.reduce((a, s) => a + Math.max(0, s.values[i]), 0) : Math.max(...series.map(s => s.values[i])));
     const mins = labels.map((_, i) => Math.min(0, ...series.map(s => s.values[i]), ...(line ? [line.values[i]] : [])));
-    let max = Math.max(...totals, ...(line ? line.values : [0])) * 1.12, min = Math.min(...mins) * 1.12;
+    let max = Math.max(...totals, ...(line ? line.values : [0])), min = Math.min(...mins);
+    const step = nice((max - min) / 5); max = Math.ceil(max * 1.05 / step) * step; min = Math.floor(min / step) * step;
     const y = v => pad.t + ih - (v - min) / (max - min) * ih;
-    let out = svg(w, h);
-    for (let k = 0; k <= 4; k++) { const v = min + (max - min) * k / 4; out += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e9f0"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7280">${fmtK(v)}</text>`; }
+    let out = svg(w, h, title);
+    for (let v = min; v <= max + 1e-6; v += step) { out += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e9f0"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7280">${fmtK(v)}</text>`; }
     const gw = iw / labels.length, bw = stacked ? gw * .5 : gw * .7 / series.length;
     labels.forEach((lb, i) => {
       let acc = 0;
@@ -188,13 +190,13 @@
       const dso = Math.round(sum(ar) / PL.Revenue[last] * 31);
       return head('AR & AP Ageing', 'Sample Client Co. · as at 31 December · USD')
         + `<div class="kpis">${kpi('Receivables', money(sum(ar)))}${kpi('Over 60 days (AR)', money(ar[3] + ar[4]), pct((ar[3] + ar[4]) / sum(ar) * 100) + ' of AR', 'down')}${kpi('Payables', money(sum(ap)))}${kpi('Days sales outstanding', dso + ' days')}</div>`
-        + `<div class="dash-body"><div class="tscroll"><table class="fin"><thead><tr><th>Customer</th>${B.map(b => `<th>${b}</th>`).join('')}<th>Total</th><th>Action</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total AR</td>${ar.map(v => `<td>${money(v)}</td>`).join('')}<td>${money(sum(ar))}</td><td></td></tr></tbody></table></div>`
+        + `<div class="dash-body wide"><div class="tscroll"><table class="fin"><thead><tr><th>Customer</th>${B.map(b => `<th>${b}</th>`).join('')}<th>Total</th><th>Action</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total AR</td>${ar.map(v => `<td>${money(v)}</td>`).join('')}<td>${money(sum(ar))}</td><td></td></tr></tbody></table></div>`
         + `<div>${barChart({labels: B, series: [{name: 'Receivables', color: '#2a9d96', values: ar}, {name: 'Payables', color: '#0f172a', values: ap}], title: 'Ageing buckets, receivables vs payables'})}</div></div>`;
     },
     bankrec() {
       const bank = 151630, dit = [['29 Dec', 'Deposit: Client B', 3120], ['31 Dec', 'Card settlement', 1700]], unp = [['27 Dec', 'Cheque 100482', 5400], ['30 Dec', 'Cheque 100485', 2800]];
       const adj = bank + sum(dit.map(x => x[2])) - sum(unp.map(x => x[2])), ledger = 148250;
-      const items = [['02 Dec', 'Card gateway payout', 12480, 'Matched'], ['05 Dec', 'Supplier payment: Vendor 14', -8600, 'Matched'], ['11 Dec', 'Bank charges', -45, 'Matched'], ['18 Dec', 'Unidentified receipt', 1250, 'Investigating'], ['22 Dec', 'Payroll transfer', -32400, 'Matched'], ['29 Dec', 'Deposit: Client B', 3120, 'In transit']];
+      const items = [['02 Dec', 'Card gateway payout', 12480, 'Matched'], ['05 Dec', 'Supplier payment: Vendor 14', -8600, 'Matched'], ['11 Dec', 'Bank charges', -45, 'Matched'], ['18 Dec', 'Unidentified receipt (in suspense)', 1250, 'Investigating'], ['22 Dec', 'Payroll transfer', -32400, 'Matched'], ['30 Dec', 'Customer receipt: Client A', 6200, 'Matched']];
       const st = s => `<span class="status ${s === 'Matched' ? 's-ok' : s === 'Investigating' ? 's-bad' : 's-warn'}">${s}</span>`;
       const rec = `<tr><td>Balance per bank statement</td><td>${money(bank)}</td></tr>` + dit.map(d => `<tr><td class="ind">Add: ${d[0]} ${d[1]}</td><td>${money(d[2])}</td></tr>`).join('')
         + unp.map(d => `<tr><td class="ind">Less: ${d[0]} ${d[1]}</td><td>${money(-d[2])}</td></tr>`).join('')
@@ -252,6 +254,7 @@
   }));
 
   /* ---------------- voice input ---------------- */
+  let guided = false;
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const voiceOk = !!SR;
   const norm = {
@@ -283,7 +286,7 @@
     rec = new SR(); rec.lang = document.documentElement.lang === 'en' ? (navigator.language || 'en-US') : 'en-US'; rec.interimResults = true; rec.maxAlternatives = 1;
     let final = '';
     rec.onresult = e => { let interim = ''; for (const r of e.results) { if (r.isFinal) final = r[0].transcript; else interim = r[0].transcript; } onText(final || interim, !!final); };
-    rec.onerror = e => { toast(e.error === 'not-allowed' ? 'Microphone access was blocked. Allow the microphone in your browser to use voice.' : e.error === 'no-speech' ? 'I did not hear anything. Tap the mic and try again.' : 'Voice input stopped (' + e.error + ').', 4500); };
+    rec.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { guided = false; $$('[data-voice-fill]').forEach(b => { b.classList.remove('on'); b.lastChild.textContent = ' Fill the form by voice'; }); $$('.heard').forEach(h => h.textContent = ''); } toast(e.error === 'not-allowed' ? 'Microphone access was blocked. Allow the microphone in your browser to use voice.' : e.error === 'no-speech' ? 'I did not hear anything. Tap the mic and try again.' : 'Voice input stopped (' + e.error + ').', 4500); };
     rec.onend = () => onEnd && onEnd(!!final, final);
     rec.start(); return rec;
   };
@@ -296,10 +299,9 @@
   }));
   // guided voice fill: asks each question aloud, listens, fills, moves on
   const speak = t => new Promise(res => { if (!('speechSynthesis' in window)) return res(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.02; u.onend = res; u.onerror = res; speechSynthesis.cancel(); speechSynthesis.speak(u); setTimeout(res, 6000); });
-  let guided = false;
   const runGuided = async (form, btn) => {
     if (!voiceOk) { toast('Voice form filling works in Chrome, Edge and Safari. Please type instead.', 4500); return; }
-    if (guided) { guided = false; rec && rec.abort(); speechSynthesis && speechSynthesis.cancel(); btn.classList.remove('on'); btn.lastChild.textContent = ' Fill the form by voice'; return; }
+    if (guided) { guided = false; rec && rec.abort(); speechSynthesis && speechSynthesis.cancel(); btn.classList.remove('on'); btn.lastChild.textContent = ' Fill the form by voice'; $('.heard', form).textContent = ''; return; }
     guided = true; btn.classList.add('on'); btn.lastChild.textContent = ' Stop voice filling';
     const heard = $('.heard', form);
     for (const el of $$('[data-ask]', form)) {
@@ -330,7 +332,7 @@
     });
     return ok;
   };
-  const buildMsg = (d, r) => `Hello MOH Services, I'd like to discuss a white-label accounting partnership.\n\nRef: ${r}\nName: ${d.name}\nCompany: ${d.company || '-'}\nEmail: ${d.email}\nPhone/WhatsApp: ${d.phone || '-'}\nCountry: ${d.country || '-'}\nI am a: ${d.type || '-'}\nService: ${d.service || '-'}\nEngagement model: ${d.model || '-'}\nMessage: ${d.message || '-'}\n\n(Sent from ${location.href.split('#')[0]})`;
+  const buildMsg = (d, r) => `Hello MOH Services, I'd like to discuss a white-label accounting partnership.\n\nRef: ${r}\nName: ${d.name}\nCompany: ${d.company || '-'}\nEmail: ${d.email}\nPhone/WhatsApp: ${d.phone || '-'}\nCountry: ${d.country || '-'}\nI am a: ${d.type || '-'}\nService: ${d.service || '-'}\nEngagement model: ${d.model || '-'}\nMessage: ${d.message || '-'}\n\n(Sent from ${location.origin + location.pathname})`;
   const form = $('#enquiry');
   if (form) {
     form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f && f.classList.contains('bad')) { f.classList.remove('bad'); $('.err', f).textContent = ''; } });
@@ -341,7 +343,7 @@
       const d = Object.fromEntries(new FormData(form)); const r = ref(); const msg = buildMsg(d, r);
       try { const all = JSON.parse(localStorage.getItem('moh_enquiries') || '[]'); all.push({ref: r, at: new Date().toISOString(), ...d}); localStorage.setItem('moh_enquiries', JSON.stringify(all.slice(-20))); } catch (e) {}
       const res = $('#result');
-      res.innerHTML = `<b>Thank you, ${esc(d.name.split(' ')[0])}. Your enquiry is ready. Reference ${r}.</b><br>Choose how to send it to MOH Services. Both open with your details already filled in.
+      res.innerHTML = `<b>Thank you, ${esc(d.name.split(' ')[0])}. Your enquiry is ready. Reference <span class="ref">${r}</span>.</b><br>Choose how to send it to MOH Services. Both open with your details already filled in.
         <div class="row"><a class="btn btn-wa" id="send-wa" target="_blank" rel="noopener" href="https://wa.me/${C.wa}?text=${encodeURIComponent(msg)}">${C.waIcon} Send on WhatsApp</a>
         <a class="btn btn-dark" id="send-mail" href="mailto:${C.email}?subject=${encodeURIComponent('White-label partnership enquiry ' + r)}&body=${encodeURIComponent(msg)}">Send by email</a>
         <button type="button" class="btn btn-line" id="copy-msg">Copy details</button></div>`;
