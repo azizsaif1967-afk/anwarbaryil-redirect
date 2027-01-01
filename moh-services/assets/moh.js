@@ -28,7 +28,9 @@
     const s = (C.services || []).find(x => x.id === id); if (!s) return;
     $('#svc-body').innerHTML = `<div class="ic">${s.iconSvg}</div><span class="eyebrow">White-label service</span>
       <h2 id="svc-title" style="font-size:1.8rem">${esc(s.title)}</h2><p class="lead" style="font-size:1.05rem">${esc(s.lead)}</p>
-      <h3 style="font-size:1.05rem">What's included</h3><ul class="ticks">${s.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
+      <h3 style="font-size:1.05rem">What's included</h3><ul class="ticks" style="columns:2;column-gap:28px">${s.items.map(i => `<li style="break-inside:avoid">${esc(i)}</li>`).join('')}</ul>
+      <h3 style="font-size:1.05rem;margin-top:22px">How it runs</h3>
+      <div class="sflow">${($('#flow-' + s.id + ' .sflow') || {}).innerHTML || ''}</div>
       <p class="note-s" style="margin-top:14px">${esc(C.serviceNote)}</p>
       <div class="form-actions" style="margin-top:18px">
         <button class="btn btn-pri" data-enquire="${s.id}">Enquire about this service</button>
@@ -227,6 +229,12 @@
   const showDash = k => { tabs.forEach(t => t.setAttribute('aria-selected', t.dataset.d === k)); $('#dash').innerHTML = DASH[k](); };
   tabs.forEach(t => t.addEventListener('click', () => showDash(t.dataset.d)));
   if ($('#dash')) showDash('pl');
+
+  /* ---------------- service flow tabs ---------------- */
+  $$('.ftab').forEach(t => t.addEventListener('click', () => {
+    $$('.ftab').forEach(x => x.setAttribute('aria-selected', x === t));
+    $$('.flow-card').forEach(p => p.hidden = p.id !== 'flow-' + t.dataset.f);
+  }));
 
   /* ---------------- templates (CSV, built in the browser) ---------------- */
   const csv = rows => rows.map(r => r.map(c => /[",\n]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
