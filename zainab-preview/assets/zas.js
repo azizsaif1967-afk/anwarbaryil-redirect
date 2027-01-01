@@ -388,7 +388,7 @@
     });
     return ok;
   };
-  const buildMsg = (d, r) => `Assalamu Alaikum / Hello Zainab Accounting Services, please send me a quote.\n\nRef: ${r}\nName: ${d.name}\nCompany: ${d.company || '-'}\nEmail: ${d.email}\nPhone/WhatsApp: ${d.phone || '-'}\nCountry: ${d.country || '-'}\nState/Province: ${d.state || '-'}\nI am a: ${d.type || '-'}\nSoftware: ${d.software || '-'}\nMain service: ${d.service || '-'}\nMonthly transactions: ${d.volume || '-'}\n\nCart:\n${cartText()}\n\nMessage: ${d.message || '-'}\n\n(Sent from ${location.origin + location.pathname})`;
+  const buildMsg = (d, r) => `Hello Zainab Accounting Services, please send me a quote.\n\nRef: ${r}\nName: ${d.name}\nCompany: ${d.company || '-'}\nEmail: ${d.email}\nPhone/WhatsApp: ${d.phone || '-'}\nCountry: ${d.country || '-'}\nState/Province: ${d.state || '-'}\nI am a: ${d.type || '-'}\nSoftware: ${d.software || '-'}\nMain service: ${d.service || '-'}\nMonthly transactions: ${d.volume || '-'}\n\nCart:\n${cartText()}\n\nMessage: ${d.message || '-'}\n\n(Sent from ${location.origin + location.pathname})`;
   const form = $('#enquiry');
   if (form) {
     form.addEventListener('input', e => { const f = e.target.closest('.field'); if (f && f.classList.contains('bad')) { f.classList.remove('bad'); $('.err', f).textContent = ''; } });
