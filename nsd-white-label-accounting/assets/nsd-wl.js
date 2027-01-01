@@ -150,7 +150,7 @@
       return head('Profit & Loss Statement', 'Sample Client Co. · December and 6 months year to date · USD')
         + `<div class="kpis">${kpi('Revenue (Dec)', money(rev), '▲ ' + pct((rev - PL.Revenue[4]) / PL.Revenue[4] * 100) + ' vs Nov', 'up')}${kpi('Gross margin', pct(GP[last] / rev * 100), 'of revenue')}${kpi('Net profit (Dec)', money(NP[last]), (chg >= 0 ? '▲ ' : '▼ ') + pct(Math.abs(chg)) + ' vs Nov', chg >= 0 ? 'up' : 'down')}${kpi('Net margin YTD', pct(sum(NP) / ytdRev * 100), 'of revenue')}</div>`
         + `<div class="dash-body"><div class="tscroll"><table class="fin"><thead><tr><th>Account</th><th>Dec</th><th>% of rev</th><th>YTD</th><th>% of rev</th></tr></thead><tbody>${rows}</tbody></table></div>`
-        + `<div>${barChart({labels: M, series: [{name: 'Revenue', color: '#2a9d96', values: PL.Revenue}, {name: 'Total costs', color: '#94a3b8', values: PL.Revenue.map((v, i) => v - NP[i])}], line: {name: 'Net profit', color: '#c62828', values: NP}, title: 'Revenue, costs and net profit by month'})}</div></div>`;
+        + `<div>${barChart({labels: M, series: [{name: 'Revenue', color: '#38b6ff', values: PL.Revenue}, {name: 'Total costs', color: '#5b6b7a', values: PL.Revenue.map((v, i) => v - NP[i])}], line: {name: 'Net profit', color: '#1755a7', values: NP}, title: 'Revenue, costs and net profit by month'})}</div></div>`;
     },
     bs() {
       const A = [['Cash at bank', 148250], ['Accounts receivable', 96430], ['Inventory', 61200], ['Prepayments', 8400]];
@@ -165,7 +165,7 @@
       return head('Balance Sheet', 'Sample Client Co. · as at 31 December · USD')
         + `<div class="kpis">${kpi('Total assets', money(ta))}${kpi('Current ratio', (ca / cl).toFixed(2) + 'x', 'healthy above 1.5x', 'up')}${kpi('Working capital', money(ca - cl))}${kpi('Debt to equity', (tl / (cap + re)).toFixed(2) + 'x')}</div>`
         + `<div class="dash-body"><div class="tscroll"><table class="fin"><thead><tr><th>Line</th><th>Amount</th><th>% of total assets</th></tr></thead><tbody>${rows}</tbody></table></div>`
-        + `<div>${donut({title: 'Asset mix', parts: [{name: 'Cash', value: 148250, color: '#2a9d96'}, {name: 'Receivables', value: 96430, color: '#0f172a'}, {name: 'Inventory', value: 61200, color: '#94a3b8'}, {name: 'Prepayments', value: 8400, color: '#fbbf24'}, {name: 'Fixed assets (net)', value: fa, color: '#c62828'}]})}</div></div>`;
+        + `<div>${donut({title: 'Asset mix', parts: [{name: 'Cash', value: 148250, color: '#38b6ff'}, {name: 'Receivables', value: 96430, color: '#0f172a'}, {name: 'Inventory', value: 61200, color: '#5b6b7a'}, {name: 'Prepayments', value: 8400, color: '#fbbf24'}, {name: 'Fixed assets (net)', value: fa, color: '#1755a7'}]})}</div></div>`;
     },
     cf() {
       const op = [['Net profit', NP[last]], ['Add back depreciation', 1900], ['Increase in receivables', -8240], ['Increase in inventory', -2100], ['Increase in payables', 5380], ['Increase in accruals', 1150]];
@@ -180,7 +180,7 @@
       return head('Cash Flow Statement', 'Sample Client Co. · December · indirect method · USD')
         + `<div class="kpis">${kpi('Operating cash flow', money(o), 'December', o >= 0 ? 'up' : 'down')}${kpi('Free cash flow', money(o + iv))}${kpi('Closing cash', money(close))}${kpi('Cash conversion', pct(o / NP[last] * 100), 'of net profit')}</div>`
         + `<div class="dash-body"><div class="tscroll"><table class="fin"><thead><tr><th>Line</th><th>December</th></tr></thead><tbody>${rows}</tbody></table></div>`
-        + `<div>${barChart({labels: M, series: [{name: 'Operating cash flow', color: '#2a9d96', values: opM}], line: {name: 'Net profit', color: '#0f172a', values: NP}, title: 'Operating cash flow vs net profit'})}</div></div>`;
+        + `<div>${barChart({labels: M, series: [{name: 'Operating cash flow', color: '#38b6ff', values: opM}], line: {name: 'Net profit', color: '#0f172a', values: NP}, title: 'Operating cash flow vs net profit'})}</div></div>`;
     },
     ageing() {
       const B = ['Current', '1-30', '31-60', '61-90', '90+'];
@@ -191,7 +191,7 @@
       return head('AR & AP Ageing', 'Sample Client Co. · as at 31 December · USD')
         + `<div class="kpis">${kpi('Receivables', money(sum(ar)))}${kpi('Over 60 days (AR)', money(ar[3] + ar[4]), pct((ar[3] + ar[4]) / sum(ar) * 100) + ' of AR', 'down')}${kpi('Payables', money(sum(ap)))}${kpi('Days sales outstanding', dso + ' days')}</div>`
         + `<div class="dash-body wide"><div class="tscroll"><table class="fin"><thead><tr><th>Customer</th>${B.map(b => `<th>${b}</th>`).join('')}<th>Total</th><th>Action</th></tr></thead><tbody>${rows}<tr class="tot"><td>Total AR</td>${ar.map(v => `<td>${money(v)}</td>`).join('')}<td>${money(sum(ar))}</td><td></td></tr></tbody></table></div>`
-        + `<div>${barChart({labels: B, series: [{name: 'Receivables', color: '#2a9d96', values: ar}, {name: 'Payables', color: '#0f172a', values: ap}], title: 'Ageing buckets, receivables vs payables'})}</div></div>`;
+        + `<div>${barChart({labels: B, series: [{name: 'Receivables', color: '#38b6ff', values: ar}, {name: 'Payables', color: '#0f172a', values: ap}], title: 'Ageing buckets, receivables vs payables'})}</div></div>`;
     },
     bankrec() {
       const bank = 151630, dit = [['29 Dec', 'Deposit: Client B', 3120], ['31 Dec', 'Card settlement', 1700]], unp = [['27 Dec', 'Cheque 100482', 5400], ['30 Dec', 'Cheque 100485', 2800]];
@@ -224,7 +224,7 @@
       return head('Month-End Close Tracker', 'Sample client portfolio · December close · working day 4 of 5')
         + `<div class="kpis">${kpi('Tasks complete', done + ' / ' + tasks.length)}${kpi('Close progress', ring + '%')}${kpi('In review', '1')}${kpi('Target delivery', 'WD5')}</div>`
         + `<div class="dash-body"><div class="tscroll"><table class="fin"><thead><tr><th>Task</th><th>Status</th></tr></thead><tbody>${tasks.map(t => `<tr><td>${t[0]}</td><td><span class="status ${cls(t[1])}">${t[1]}</span></td></tr>`).join('')}</tbody></table></div>`
-        + `<div class="chart"><h4>Close progress</h4>${svg(300, 220)}<circle cx="150" cy="110" r="70" fill="none" stroke="#e5e9f0" stroke-width="22"/><circle cx="150" cy="110" r="70" fill="none" stroke="#2a9d96" stroke-width="22" stroke-dasharray="${c * ring / 100} ${c}" transform="rotate(-90 150 110)" stroke-linecap="round"/><text x="150" y="118" text-anchor="middle" font-size="30" font-weight="700" fill="#0f172a">${ring}%</text></svg></div></div>`;
+        + `<div class="chart"><h4>Close progress</h4>${svg(300, 220)}<circle cx="150" cy="110" r="70" fill="none" stroke="#e5e9f0" stroke-width="22"/><circle cx="150" cy="110" r="70" fill="none" stroke="#38b6ff" stroke-width="22" stroke-dasharray="${c * ring / 100} ${c}" transform="rotate(-90 150 110)" stroke-linecap="round"/><text x="150" y="118" text-anchor="middle" font-size="30" font-weight="700" fill="#0f172a">${ring}%</text></svg></div></div>`;
     }
   };
   const tabs = $$('.tab');
