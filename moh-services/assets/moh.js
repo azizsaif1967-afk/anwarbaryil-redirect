@@ -69,7 +69,7 @@
     const totals = labels.map((_, i) => stacked ? series.reduce((a, s) => a + Math.max(0, s.values[i]), 0) : Math.max(...series.map(s => s.values[i])));
     const mins = labels.map((_, i) => Math.min(0, ...series.map(s => s.values[i]), ...(line ? [line.values[i]] : [])));
     let max = Math.max(...totals, ...(line ? line.values : [0])), min = Math.min(...mins);
-    const step = nice((max - min) / 4); max = Math.ceil(max * 1.05 / step) * step; min = Math.floor(min / step) * step;
+    const step = nice((max - min) / 5); max = Math.ceil(max * 1.05 / step) * step; min = Math.floor(min / step) * step;
     const y = v => pad.t + ih - (v - min) / (max - min) * ih;
     let out = svg(w, h, title);
     for (let v = min; v <= max + 1e-6; v += step) { out += `<line x1="${pad.l}" x2="${w - pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e5e9f0"/><text x="${pad.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#6b7280">${fmtK(v)}</text>`; }
