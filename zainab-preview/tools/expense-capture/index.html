@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Expenses Capture Tool: Receipts to Tally, Zoho, QuickBooks</title>
+<meta name="description" content="Free expenses tool for US and Canadian accountants. Import bank statements, scan receipts and handwritten bills, then export to Tally, Zoho Books, QuickBooks or Xero.">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.0/dist/tesseract.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<style>
+:root{
+  --cream:#ffffff; --cream-soft:#f3f6fb; --cream-deep:#e4e9f5; --paper:#FFFFFF;
+  --terracotta:#1A4F3A; --terracotta-d:#123829; --terracotta-l:#2A6B50;
+  --sage:#7A8C5C; --sage-d:#5C6E42; --gold:#426ca2; --gold-l:#E0A662; --gold-d:#9A5C14;
+  --charcoal:#1e232e; --ink:#0e1015; --mute:#6E665C; --mute-l:#8B8275;
+  --line:#c9d3eb; --line-2:#dae1f1;
+  --ff-display:"Playfair Display",Georgia,serif;
+  --ff-body:"Lato",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+  --ff-grotesk:"Lato",-apple-system,"Segoe UI",sans-serif;
+  --ff-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --r-sm:8px;--r-md:16px;--r-lg:24px; --maxw:1240px;
+  --dr:#123829; --cr:#5C6E42;
+}
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Lato:wght@300;400;700;900&family=Space+Grotesk:wght@500;600;700&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--ff-body);background:var(--cream);color:var(--charcoal);line-height:1.6;font-size:15px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--terracotta);text-decoration:none}
+h1,h2,h3{font-family:var(--ff-display);line-height:1.15;letter-spacing:-.01em}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+/* header */
+header{background:linear-gradient(160deg,var(--ink) 0%,#171a23 60%,#1c202b 100%);color:var(--cream);padding:34px 0 30px;border-bottom:3px solid var(--terracotta)}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--ff-grotesk);font-weight:700;letter-spacing:.5px;font-size:13px;color:var(--gold-l);text-transform:uppercase}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--terracotta)}
+header h1{font-size:40px;font-weight:800;margin:14px 0 8px;color:#fff}
+header h1 .amp{color:var(--terracotta-l)}
+header p{color:#d9cfc0;max-width:660px;font-size:16px}
+.privacy{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:rgba(122,140,92,.18);border:1px solid rgba(122,140,92,.5);color:#cfe0b4;padding:7px 14px;border-radius:100px;font-size:12.5px;font-weight:600}
+.privacy b{color:#e6f0d6}
+
+/* tabs */
+nav.tabbar{position:sticky;top:0;z-index:50;background:var(--cream-soft);border-bottom:1px solid var(--line);display:flex;gap:0;overflow-x:auto}
+nav.tabbar .wrap{display:flex;gap:4px;padding:0 24px}
+.tab{padding:15px 18px;font-weight:600;font-size:13.5px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;font-family:var(--ff-grotesk)}
+.tab.active{color:var(--terracotta-d);border-bottom-color:var(--terracotta)}
+.tab:hover{color:var(--charcoal)}
+
+section.panel{display:none;padding:36px 0 60px}
+section.panel.active{display:block}
+
+.eyebrow{font-family:var(--ff-grotesk);font-size:11.5px;font-weight:700;letter-spacing:2px;color:var(--terracotta);text-transform:uppercase;margin-bottom:8px}
+h2.sec{font-size:28px;font-weight:800;margin-bottom:6px}
+.sub{color:var(--mute);max-width:660px;margin-bottom:26px}
+
+/* cards */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:22px 24px;box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.dropgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}.dropgrid{grid-template-columns:1fr}}
+
+/* dropzone */
+}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.drop{display:block;border:2px dashed var(--gold);border-radius:var(--r-md);background:var(--cream-soft);padding:28px;text-align:center;cursor:pointer;transition:.15s;animation:blinkBox 1.7s ease-in-out infinite}
+.drop:hover,.drop.over{background:var(--cream-deep);border-color:var(--terracotta);animation:none}
+.drop .big{font-size:34px}
+.drop h3{font-family:var(--ff-grotesk);font-size:16px;margin:8px 0 4px}
+.drop .hint{font-size:12.5px;color:var(--mute)}
+.files{margin-top:14px;display:flex;flex-direction:column;gap:6px}
+.filechip{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 12px;font-size:13px}
+.filechip .x{cursor:pointer;color:var(--terracotta);font-weight:700;padding:0 4px}
+.filechip .meta{color:var(--mute);font-size:11.5px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;font-family:var(--ff-grotesk);font-weight:600;font-size:13.5px;border:none;border-radius:100px;padding:11px 20px;cursor:pointer;transition:.15s;white-space:nowrap}
+.btn.primary{background:var(--terracotta);color:#fff}
+.btn.primary:hover{background:var(--terracotta-d)}
+.btn.dark{background:var(--ink);color:var(--cream)}
+.btn.dark:hover{background:#000}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--charcoal)}
+.btn.ghost:hover{border-color:var(--terracotta);color:var(--terracotta-d)}
+.btn.sage{background:var(--sage);color:#fff}.btn.sage:hover{background:var(--sage-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+/* ERP picker */
+.erprow{display:flex;flex-wrap:wrap;gap:10px}
+.erp{font-family:var(--ff-grotesk);font-size:14px;font-weight:600;padding:11px 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;transition:.15s}
+.erp:hover{border-color:var(--gold);background:var(--cream-soft)}
+.erp.on{border-color:var(--terracotta);background:var(--terracotta);color:#fff;box-shadow:0 4px 14px rgba(75,103,182,.28)}
+/* daily sales grid */
+.dsrow{display:grid;grid-template-columns:1fr 140px 40px;gap:8px;margin-bottom:8px}
+.dsrow input{padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:14px;font-family:inherit;background:#fff}
+.dsrow .dsdel{padding:0;font-size:15px;line-height:1}
+.recon{font-family:var(--ff-grotesk);font-size:15px;background:var(--cream-soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.recon .ok{color:var(--sage-d);font-weight:700}
+.recon .bad{color:var(--terracotta);font-weight:700}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-md);padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px}
+.kpi.dr::before{background:var(--dr)}.kpi.cr::before{background:var(--cr)}.kpi.net::before{background:var(--gold-d)}.kpi.cnt::before{background:var(--terracotta)}
+.kpi .lab{font-size:11.5px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--mute);font-family:var(--ff-grotesk)}
+.kpi .val{font-size:26px;font-weight:800;font-family:var(--ff-grotesk);margin-top:4px}
+.kpi.dr .val{color:var(--dr)}.kpi.cr .val{color:var(--cr)}
+
+/* dashboard tree */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+select,input[type=text],input[type=number],input[type=date],input[type=month]{font-family:var(--ff-body);font-size:13.5px;border:1.5px solid var(--line);border-radius:var(--r-sm);padding:9px 11px;background:var(--paper);color:var(--charcoal)}
+select:focus,input:focus{outline:none;border-color:var(--terracotta)}
+label.fld{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:600;color:var(--mute);font-family:var(--ff-grotesk)}
+
+.tree{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;background:var(--paper)}
+.trow{display:grid;grid-template-columns:1fr 130px 130px 130px 70px;align-items:center;border-bottom:1px solid var(--line-2);font-size:13.5px}
+.trow:last-child{border-bottom:none}
+.trow .c-lab{padding:11px 14px;display:flex;align-items:center;gap:8px;font-weight:600}
+.trow .num{padding:11px 14px;text-align:right;font-family:var(--ff-mono);font-size:12.5px}
+.trow .dr{color:var(--dr)}.trow .cr{color:var(--cr)}
+.trow .cnt{padding:11px 14px;text-align:right;color:var(--mute);font-size:12px}
+.trow.head{background:var(--ink);color:var(--cream);font-family:var(--ff-grotesk);font-weight:700;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase}
+.trow.head .num,.trow.head .cnt{color:#cfc4b4}
+.trow.yr{background:var(--cream-deep);font-weight:800}
+.trow.mo{background:var(--cream-soft)}
+.trow.dy{background:var(--paper)}
+.trow.tx{background:#fff;font-weight:400}
+.trow.tx .c-lab{font-weight:400;color:var(--mute);font-size:12.5px}
+.caret{display:inline-block;width:14px;transition:transform .15s;color:var(--terracotta);font-size:11px}
+.caret.open{transform:rotate(90deg)}
+.clk{cursor:pointer;user-select:none}
+.indent1{padding-left:30px}.indent2{padding-left:50px}.indent3{padding-left:74px}
+.hidden{display:none}
+
+/* monthly bars */
+.bars{display:flex;flex-direction:column;gap:9px;margin-top:6px}
+.bar{display:grid;grid-template-columns:78px 1fr 1fr;gap:8px;align-items:center;font-size:12px}
+.bar .mlab{font-family:var(--ff-mono);color:var(--mute);font-size:11.5px}
+.track{background:var(--cream-deep);border-radius:100px;height:16px;position:relative;overflow:hidden}
+.track .fill{height:100%;border-radius:100px}
+.track.dr .fill{background:linear-gradient(90deg,var(--terracotta-l),var(--terracotta-d))}
+.track.cr .fill{background:linear-gradient(90deg,#9fb47a,var(--sage-d))}
+.track .t{position:absolute;right:8px;top:0;line-height:16px;font-size:10.5px;font-family:var(--ff-mono);color:#242a38}
+
+/* manual form */
+.formgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:820px){.formgrid{grid-template-columns:1fr 1fr}}
+
+/* code / connect */
+pre.code{background:#141019;color:#d2daee;border-radius:var(--r-md);padding:18px 20px;overflow-x:auto;font-family:var(--ff-mono);font-size:12.5px;line-height:1.7}
+pre.code .cm{color:#8a9a6a}.pre .k{color:#244ec2}
+.step{display:grid;grid-template-columns:38px 1fr;gap:14px;margin-bottom:14px}
+.step .n{width:38px;height:38px;border-radius:50%;background:var(--terracotta);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--ff-grotesk);font-weight:700}
+.step h4{font-family:var(--ff-grotesk);font-size:15px;margin-bottom:2px}
+.step p{font-size:13.5px;color:var(--mute)}
+.filelist a{display:inline-block;background:var(--cream-soft);border:1px solid var(--line);border-radius:100px;padding:5px 13px;margin:3px;font-size:12.5px;font-family:var(--ff-mono);color:var(--charcoal)}
+.filelist a:hover{border-color:var(--terracotta);color:var(--terracotta-d)}
+
+.note{font-size:12.5px;color:var(--mute);margin-top:10px}
+.empty{text-align:center;padding:46px 20px;color:var(--mute)}
+.empty .big{font-size:40px;margin-bottom:8px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--cream);padding:12px 20px;border-radius:100px;font-size:13.5px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+footer{background:var(--ink);color:#9b9081;padding:26px 0;font-size:12.5px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer b{color:var(--gold-l)}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;font-family:var(--ff-grotesk);letter-spacing:.5px;padding:3px 9px;border-radius:100px;text-transform:uppercase}
+.tag.tc{background:rgba(75,103,182,.12);color:var(--terracotta-d)}
+@keyframes blink3{0%,100%{opacity:1}50%{opacity:.12}}
+.privacy-note{display:inline-block;margin-top:0;padding:9px 16px;border-radius:100px;background:#fff;border:1.5px solid #1A4F3A;color:#1A4F3A;font-size:13px;font-weight:800;line-height:1.35;animation:blink3 .55s ease-in-out 3;box-shadow:0 6px 18px -8px rgba(26,79,58,.5)}
+.exp-report-bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.exp-report-bar .eyebrow{margin:0 6px 0 0}
+table.bulkt{width:100%;border-collapse:collapse;font-size:13px}
+table.bulkt th{background:var(--cream-soft);color:var(--mute);font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:7px 8px;font-weight:700;white-space:nowrap}
+table.bulkt td{padding:3px 5px;border-bottom:1px solid var(--line-2)}
+table.bulkt input,table.bulkt select{width:100%;border:1px solid var(--line);border-radius:7px;padding:8px 9px;font-family:var(--ff-body);font-size:13px;background:#fff}
+table.bulkt input:focus,table.bulkt select:focus{outline:none;border-color:var(--terracotta)}
+table.bulkt .bx{padding:6px 10px;font-size:12px;line-height:1}
+.catgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}@media(max-width:720px){.catgrid{grid-template-columns:1fr}}
+#entTable{overflow-x:auto}#entTable .tree{min-width:760px}
+/* --- neat infographic dashboard --- */
+h2.sec{font-family:var(--ff-display);font-weight:800}
+.card{box-shadow:0 16px 44px -30px rgba(74,0,0,.38)}
+.card h3{font-family:var(--ff-display)!important;font-weight:700;font-size:17px!important;margin-bottom:12px}
+.infog h3 .tot{color:var(--mute);font-weight:400;font-size:13px}
+.kpis{gap:16px;margin-bottom:22px}
+.kpi{padding:16px 18px;border-radius:14px;box-shadow:0 12px 34px -26px rgba(74,0,0,.35)}
+.kpi::before{height:4px}
+.kpi .lab{font-family:var(--ff-body);font-size:11px;letter-spacing:1.2px}
+.kpi .val{font-family:var(--ff-display)!important;font-size:30px;font-weight:800;margin-top:6px}
+.kpi.net .val{color:var(--terracotta-d)}
+.bars{gap:11px}
+.bar{font-size:12.5px;align-items:center}
+.bar .mlab.nm{font-family:var(--ff-body);color:var(--ink);font-size:12.5px;font-weight:600}
+.bar .mlab.amt{font-family:var(--ff-body);color:var(--mute);text-align:right;white-space:nowrap;font-size:12.5px}
+.bar .mlab.amt .pct{display:inline-block;min-width:36px;color:var(--gold-d);font-weight:800}
+.track{height:14px;background:#e2e7f4}
+.track.dr .fill{background:linear-gradient(90deg,#2A6B50,var(--terracotta-d))}
+.track.cr .fill{background:linear-gradient(90deg,#7fae86,var(--sage-d))}
+</style>
+<link rel="canonical" href="https://zainabaccountingservices.com/tools/expense-capture/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231A4F3A'/%3E%3Ctext x='50' y='72' font-size='50' text-anchor='middle' fill='%23426ca2'%3E%F0%9F%A7%BE%3C/text%3E%3C/svg%3E">
+  <script src="../assets/upload-active.js" defer></script>
+<!-- ca-seo:head:start -->
+<meta property="og:title" content="Free Expenses Capture Tool: Receipts to Tally, Zoho, QuickBooks">
+<meta property="og:description" content="Free expenses tool for US and Canadian accountants. Import bank statements, scan receipts and handwritten bills, then export to Tally, Zoho Books, QuickBooks or Xero.">
+<meta property="og:url" content="https://zainabaccountingservices.com/tools/expense-capture/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zainab Accounting Services">
+<meta property="og:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/expenses.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Expenses Capture Tool: Receipts to Tally, Zoho, QuickBooks">
+<meta name="twitter:description" content="Free expenses tool for US and Canadian accountants. Import bank statements, scan receipts and handwritten bills, then export to Tally, Zoho Books, QuickBooks or Xero.">
+<meta name="twitter:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/expenses.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://zainabaccountingservices.com/tools/expense-capture/#webpage", "url": "https://zainabaccountingservices.com/tools/expense-capture/", "name": "Free Expenses Capture Tool: Receipts to Tally, Zoho, QuickBooks", "description": "Free expenses tool for US and Canadian accountants. Import bank statements, scan receipts and handwritten bills, then export to Tally, Zoho Books, QuickBooks or Xero.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "url": "https://zainabaccountingservices.com/tools/", "name": "Zainab Accounting Services"}, "author": {"@type": "Person", "name": "Zainab Accounting Services", "url": "https://zainabaccountingservices.com/tools/"}, "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".cax-answer", ".cax-facts"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://zainabaccountingservices.com/tools/"}, {"@type": "ListItem", "position": 2, "name": "Free AI tools for accountants", "item": "https://zainabaccountingservices.com/tools/ai-tools-ca/"}, {"@type": "ListItem", "position": 3, "name": "Expenses capture", "item": "https://zainabaccountingservices.com/tools/expense-capture/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What can I import into expenses capture?", "acceptedAnswer": {"@type": "Answer", "text": "Tally or ledger day book exports, bank statements in PDF, Excel, CSV or HTML, receipt photos and handwritten bills. You can also type rows by hand."}}, {"@type": "Question", "name": "Which ERPs can it export to?", "acceptedAnswer": {"@type": "Answer", "text": "It exports Excel, CSV, PDF, Word and HTML, and it can push entries into Tally, Zoho Books, QuickBooks or Xero."}}, {"@type": "Question", "name": "Is my financial data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. Files are read in your browser and kept on your computer. Use Clear all data to remove them."}}]}, {"@type": "SoftwareApplication", "name": "Expenses Capture", "url": "https://zainabaccountingservices.com/tools/expense-capture/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "isAccessibleForFree": true, "description": "Free expenses tool for US and Canadian accountants. Import bank statements, scan receipts and handwritten bills, then export to Tally, Zoho Books, QuickBooks or Xero.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Zainab Accounting Services", "url": "https://zainabaccountingservices.com/tools/"}, "areaServed": [{"@type": "Country", "name": "United Arab Emirates", "identifier": "AE"}, {"@type": "Country", "name": "Saudi Arabia", "identifier": "SA"}, {"@type": "Country", "name": "Oman", "identifier": "OM"}, {"@type": "Country", "name": "Bahrain", "identifier": "BH"}, {"@type": "Country", "name": "Kuwait", "identifier": "KW"}, {"@type": "Country", "name": "Canada", "identifier": "CA"}, {"@type": "Country", "name": "United States", "identifier": "US"}]}]}</script>
+<!-- ca-seo:head:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/zas-tools.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="zt-bar"><div class="zt-wrap"><a class="zt-logo" href="../../"><img src="../../assets/zas-logo.svg" alt="Zainab Accounting Services" width="220" height="50"></a>
+<nav><a href="../">All free tools</a><a href="../../#shop" class="zt-btn">Shop services</a></nav></div></div>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> Zainab · Expenses · Receipts · Petty Cash</div>
+    <h1>Expenses <span class="amp">—</span> Capture all here</h1>
+    <p>Capture everything in one place — upload bank statements &amp; ledgers (many files or a whole folder), scan receipts, read handwritten bills, or type rows Zoho-style — and get <b>one consolidated report</b> (Excel · CSV · PDF · Word · HTML), auto-categorised. It all runs in your browser.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px">
+      <div class="privacy-note">🔒 No data is stored anywhere except on your own computer — everything is read and kept locally in this browser; clear it anytime.</div>
+      <button id="clearTop" class="btn ghost" style="border-color:rgba(255,255,255,.28);color:#d6ddef;padding:8px 16px">🗑 Clear all my data</button>
+      <a href="../" class="btn ghost" style="border-color:rgba(36,80,200,.6);color:#f0d9b3;padding:8px 16px;text-decoration:none">← All AI tools</a>
+    </div>
+  </div>
+</header>
+
+<nav class="tabbar">
+  <div class="wrap">
+    <div class="tab active" data-t="upload">① Bring in data</div>
+    <div class="tab" data-t="dash">② Review dashboard</div>
+    <div class="tab" data-t="entries">③ Entries</div>
+    <div class="tab" data-t="export">④ Export to ERP</div>
+    <div class="tab" data-t="connect">⑤ Push live (bridge)</div>
+  </div>
+</nav>
+
+<!-- ================= UPLOAD ================= -->
+<section class="panel active" id="p-upload">
+  <div class="wrap">
+    <div class="eyebrow">Step 1 · Bring in data</div>
+    <h2 class="sec">Bring in your data</h2>
+    <p class="sub">Three ways in — a Tally / ledger file, a bank statement, or a photo of a receipt. Everything is read on your device and lands in the same ledger below. Password-protected PDFs are supported; the password never leaves your browser.</p>
+
+    <div class="dropgrid">
+      <div>
+        <label class="drop" id="dropTally" for="inpTally">
+          <div class="big">📄</div>
+          <h3>Tally / Ledger file</h3>
+          <div class="hint">Day Book or ledger export · <b>many files or a whole folder — auto-detected (.csv .xlsx .xls .html .pdf .txt …)</b></div>
+          <div class="hint" style="margin-top:4px">Columns like Date · Particulars · Debit · Credit</div>
+        </label>
+        <input type="file" id="inpTally" accept="*/*" multiple class="vh">
+        <input type="file" id="dirTally" webkitdirectory directory multiple class="vh">
+        <div style="margin-top:8px"><button type="button" class="btn ghost" style="font-size:12.5px;padding:7px 14px" onclick="event.stopPropagation();document.getElementById('dirTally').click()">📁 Bulk: use a whole folder</button></div>
+      </div>
+      <div>
+        <label class="drop" id="dropBank" for="inpBank">
+          <div class="big">🏦</div>
+          <h3>Bank statement</h3>
+          <div class="hint">Any bank · <b>many files or a whole folder — auto-detected (.pdf .csv .xlsx .xls .html .txt …)</b></div>
+          <div class="hint" style="margin-top:4px">🔑 Password-protected PDF? We'll ask on screen.</div>
+        </label>
+        <input type="file" id="inpBank" accept="*/*" multiple class="vh">
+        <input type="file" id="dirBank" webkitdirectory directory multiple class="vh">
+        <div style="margin-top:8px"><button type="button" class="btn ghost" style="font-size:12.5px;padding:7px 14px" onclick="event.stopPropagation();document.getElementById('dirBank').click()">📁 Bulk: use a whole folder</button></div>
+      </div>
+      <div>
+        <label class="drop" id="dropRcpt" for="inpRcpt">
+          <div class="big">📸</div>
+          <h3>Scan a receipt</h3>
+          <div class="hint">Photo · <b>.jpg .png .webp .heic</b></div>
+          <div class="hint" style="margin-top:4px">OCR reads date · amount · category · vendor</div>
+        </label>
+        <input type="file" id="inpRcpt" accept="image/*" capture="environment" multiple class="vh">
+      </div>
+    </div>
+
+    <div class="note" id="ocrStatus" style="margin-top:12px"></div>
+    <div id="rcptResults" style="margin-top:14px"></div>
+    <div class="files" id="fileList" style="margin-top:14px"></div>
+
+
+    <div class="card" style="margin-top:22px">
+      <div class="eyebrow">Zoho-style bulk entry · type many rows, post at once</div>
+      <h3 style="font-family:var(--ff-grotesk);font-size:16px;margin-bottom:8px">Bulk expenses &amp; income</h3>
+      <p class="note" style="margin-top:0;margin-bottom:12px">Type each expense or income on its own row — a new row appears as you go, so just keep typing — or <b>paste rows straight from Excel</b> (up to 1,000 at once). Fill at least <b>Date</b> and <b>Amount</b>, then <b>Post all rows</b>. Category auto-fills the ledger; VAT auto-fills at 5% (editable).</p>
+      <div style="overflow-x:auto">
+        <table class="bulkt" id="bulkTable"><thead><tr>
+          <th style="min-width:140px">Date</th><th style="min-width:110px">Type</th><th style="min-width:160px">Category / account</th>
+          <th style="min-width:110px">Amount</th><th style="min-width:90px">VAT</th><th style="min-width:140px">Paid via</th>
+          <th style="min-width:110px">Reference</th><th style="min-width:150px">Narration</th><th></th>
+        </tr></thead><tbody id="bulkBody"></tbody></table>
+      </div>
+      <datalist id="ledgersDL">
+        <option>House Expenses</option><option>Office Expenses</option><option>Rent</option>
+        <option>Utilities (DEWA / SEWA)</option><option>Telephone &amp; Internet</option><option>Salaries &amp; Wages</option>
+        <option>Travel</option><option>Fuel &amp; Transport</option><option>Groceries</option>
+        <option>Meals &amp; Entertainment</option><option>Medical</option><option>Education</option>
+        <option>Repairs &amp; Maintenance</option><option>Insurance</option><option>Bank Charges</option>
+        <option>Government Fees</option><option>Zakat</option><option>Charity / Sadaqah</option><option>Gifts Given</option>
+        <option>Professional Fees Paid</option><option>Subscriptions &amp; Software</option><option>Marketing &amp; Advertising</option>
+        <option>Printing &amp; Stationery</option><option>Miscellaneous Expenses</option>
+        <option>Input VAT</option><option>Output VAT</option>
+        <option>ADCB Current A/c</option><option>Emirates NBD A/c</option><option>Mashreq A/c</option><option>Cash</option>
+        <option>Salary</option><option>Business Profit</option><option>Professional Fees</option><option>Dividend Income</option>
+        <option>Interest Income</option><option>Rental Income</option><option>Capital Gains</option><option>Bonus</option>
+        <option>Commission</option><option>Pension</option><option>Gift Received</option><option>Sales</option>
+        <option>Capital Account</option><option>Drawings</option>
+      </datalist>
+      <div class="btnrow">
+        <button class="btn primary" id="bulkPost">＋ Post all rows to ledger</button>
+        <button class="btn ghost" id="bulkAdd">＋ Add 50 rows</button>
+        <button class="btn ghost" id="bulkClearRows">Clear rows</button>
+        <button class="btn ghost" id="loadSample">Load sample data</button>
+        <button class="btn ghost" id="clearAll">Clear everything</button>
+      </div>
+    </div>
+    <div class="note">Bank rows become double-entry vouchers using the ledgers you set in <b>Export</b> (bank ledger + a default counter ledger). You can edit any of it before export.</div>
+
+    <div id="liveWrap"></div>
+  </div>
+</section>
+
+<!-- ================= DASHBOARD ================= -->
+<section class="panel" id="p-dash">
+  <div class="wrap">
+    <div class="eyebrow">Step 2 · Overview</div>
+    <h2 class="sec">Debit &amp; Credit dashboard</h2>
+    <p class="sub">QuickBooks-style. Totals roll up by <b>year → month → date → transaction</b>. Click any row to drill in.</p>
+
+    <div id="dashBody">
+      <div class="empty"><div class="big">📊</div>No data yet. Import a file or add an entry in <b>Step 1</b>.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= NET WORTH ================= -->
+<section class="panel" id="p-networth">
+  <div class="wrap">
+    <div class="eyebrow">Financial position</div>
+    <h2 class="sec">Net Worth statement</h2>
+    <p class="sub">Income by source and expenses by category come straight from your ledger. Add what you <b>own</b> and <b>owe</b> below to complete a real net-worth statement — saved only in this browser.</p>
+
+    <div id="nwSummary"></div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="card">
+        <h3 style="font-family:var(--ff-grotesk);font-size:16px;margin-bottom:12px">🟢 Assets — what you own</h3>
+        <div class="formgrid" style="grid-template-columns:1.3fr 1fr 1fr">
+          <label class="fld">Name<input type="text" id="aName" placeholder="ADCB balance"></label>
+          <label class="fld">Type<select id="aType"></select></label>
+          <label class="fld">Value (AED)<input type="number" id="aVal" step="0.01" placeholder="0.00"></label>
+        </div>
+        <div class="btnrow"><button class="btn sage" id="addAsset">＋ Add asset</button></div>
+        <div id="assetList" style="margin-top:12px"></div>
+      </div>
+      <div class="card">
+        <h3 style="font-family:var(--ff-grotesk);font-size:16px;margin-bottom:12px">🔴 Liabilities — what you owe</h3>
+        <div class="formgrid" style="grid-template-columns:1.3fr 1fr 1fr">
+          <label class="fld">Name<input type="text" id="lName" placeholder="Car loan"></label>
+          <label class="fld">Type<select id="lType"></select></label>
+          <label class="fld">Value (AED)<input type="number" id="lVal" step="0.01" placeholder="0.00"></label>
+        </div>
+        <div class="btnrow"><button class="btn primary" id="addLiab">＋ Add liability</button></div>
+        <div id="liabList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <div id="nwBreakdown" style="margin-top:24px"></div>
+  </div>
+</section>
+
+<!-- ================= ENTRIES ================= -->
+<section class="panel" id="p-entries">
+  <div class="wrap">
+    <div class="eyebrow">Step 3 · Ledger</div>
+    <h2 class="sec">All entries</h2>
+    <p class="sub">Search &amp; filter every expense and income — by <b>type, category, payee, month, year or amount</b>. The summary and list below update instantly. Export the current selection from Step 4.</p>
+    <div class="toolbar">
+      <input type="text" id="fSearch" placeholder="🔎 Search payee / category / reference…" style="min-width:220px">
+      <select id="fType"><option value="">All types</option></select>
+      <select id="fCat"><option value="">All categories</option></select>
+      <select id="fYear"><option value="">All years</option></select>
+      <select id="fMonth"><option value="">All months</option></select>
+      <input type="number" id="fMin" placeholder="Min AED" style="width:108px">
+      <input type="number" id="fMax" placeholder="Max AED" style="width:108px">
+      <button class="btn ghost" id="fClear" style="padding:8px 16px">Clear filters</button>
+      <span id="entCount" class="note" style="margin:0"></span>
+    </div>
+    <div id="entDash"></div>
+    <div id="entTable"></div>
+  </div>
+</section>
+
+<!-- ================= EXPORT ================= -->
+<section class="panel" id="p-export">
+  <div class="wrap">
+    <div class="eyebrow">Step 4 · Output</div>
+    <h2 class="sec">Export to your ERP</h2>
+    <p class="sub">Every input row (uploaded, scanned or manual) comes back out in <b>your ERP's own import format</b>. Pick the ERP, set the ledgers used to build bank vouchers, then download.</p>
+
+    <div class="card">
+      <h3 style="font-family:var(--ff-grotesk);font-size:15px;margin-bottom:12px">Choose your ERP</h3>
+      <div class="erprow" id="erpPicker">
+        <button class="erp on" data-erp="tally">📘 Tally</button>
+        <button class="erp" data-erp="zoho">📗 Zoho Books</button>
+        <button class="erp" data-erp="qbo">📙 QuickBooks</button>
+        <button class="erp" data-erp="xero">📕 Xero</button>
+        <button class="erp" data-erp="generic">📄 Generic ERP</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-family:var(--ff-grotesk);font-size:15px;margin-bottom:12px">Ledger / account mapping for bank rows</h3>
+      <div class="formgrid">
+        <label class="fld">Bank ledger / account<input type="text" id="cfgBank" value="Bank Current A/c"></label>
+        <label class="fld">Default expense (money out)<input type="text" id="cfgExp" value="Suspense / To Classify"></label>
+        <label class="fld">Default income (money in)<input type="text" id="cfgInc" value="Sales / Fees"></label>
+        <label class="fld">Company name<input type="text" id="cfgCo" value="My Company"></label>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;background:var(--cream-soft)">
+      <div class="eyebrow" style="margin-bottom:8px"><span id="erpName">Tally Day Book</span> · import format preview</div>
+      <pre class="code" id="erpPreview" style="background:#141019;font-size:11.5px;margin:0;overflow:auto"></pre>
+    </div>
+
+    <div class="btnrow" style="margin-top:20px">
+      <button class="btn primary" id="dlErp">⬇ Download <span id="dlErpLabel">Tally</span> import file</button>
+      <button class="btn sage" id="dlXml">⬇ Tally import XML (ENVELOPE)</button>
+      <button class="btn ghost" id="dlRaw">⬇ Normalised CSV (all columns)</button>
+    </div>
+    <div class="note" id="erpNote"></div>
+  </div>
+</section>
+
+<!-- ================= CONNECT ================= -->
+<section class="panel" id="p-connect">
+  <div class="wrap">
+    <div class="eyebrow">Step 5 · Live bridge</div>
+    <h2 class="sec">Push straight into Tally — with buttons</h2>
+    <p class="sub"><b>Tally</b> has a live bridge: push directly from this page into TallyPrime running on your PC (Port 9000), or import the Step-4 CSV/XML manually. <b>Zoho Books, QuickBooks, Xero &amp; other ERPs</b> import the file you downloaded in Step 4 (each has a one-line import path — see the note under its download button).</p>
+
+    <div class="grid2">
+      <div class="card">
+        <span class="tag tc">One-click</span>
+        <h3 style="font-family:var(--ff-grotesk);font-size:16px;margin:10px 0 6px">Push from this page</h3>
+        <p style="font-size:13.5px;color:var(--mute);margin-bottom:14px">TallyPrime must be running with the gateway on Port 9000 (F1 → Settings → Connectivity → “Both”). For the direct button, run the tiny local bridge once.</p>
+        <div class="btnrow">
+          <button class="btn dark" id="pushBridge">▶ Push via local bridge :5000</button>
+          <button class="btn ghost" id="pushDirect">▶ Push direct to Tally :9000</button>
+          <button class="btn ghost" id="pingTally">Test connection</button>
+        </div>
+        <div class="note" id="pushStatus">Idle.</div>
+      </div>
+      <div class="card">
+        <span class="tag tc">Setup once</span>
+        <h3 style="font-family:var(--ff-grotesk);font-size:16px;margin:10px 0 6px">Enable Tally gateway</h3>
+        <div class="step"><div class="n">1</div><div><h4>Open Connectivity</h4><p>TallyPrime → F1 → Settings → Connectivity (or F12 → Advanced).</p></div></div>
+        <div class="step"><div class="n">2</div><div><h4>Act as “Both”, Port 9000</h4><p>Enable “Allow Server to use ODBC”. Accept &amp; restart Tally.</p></div></div>
+        <div class="step"><div class="n">3</div><div><h4>Test</h4><p>Open <code>http://localhost:9000</code> — you should see a Tally response.</p></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px">
+      <h3 style="font-family:var(--ff-grotesk);font-size:16px;margin-bottom:6px">The Python program (runs locally, ~$10/mo)</h3>
+      <p style="font-size:13.5px;color:var(--mute);margin-bottom:12px">Same pipeline as the buttons above, scriptable for batches. Extract → Claude classify → build XML → push. Files:</p>
+      <div class="filelist">
+        README.md
+        config.py
+        main.py
+        requirements.txt
+        api_server.py
+        extract/tally_reader.py
+        ai/claude_processor.py
+        ai/prompts.py
+        builder/xml_generator.py
+        builder/validator.py
+        push/tally_importer.py
+      </div>
+      <pre class="code" style="margin-top:14px"><span class="cm"># 1 · install</span>
+pip install -r requirements.txt
+<span class="cm"># 2 · set your key</span>
+export ANTHROPIC_API_KEY="sk-ant-…"
+<span class="cm"># 3 · run the bridge so this page's buttons work</span>
+python api_server.py
+<span class="cm"># …or run a whole CSV batch straight into Tally</span>
+python main.py entries.csv</pre>
+      <div class="btnrow"><button class="btn ghost" id="copyCmds">⧉ Copy commands</button></div>
+    </div>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<!-- ca-seo:start -->
+<style>.cax{max-width:1080px;margin:40px auto;padding:28px 26px;background:#ffffff;color:#121a2e;border:2px solid #121a2e;border-radius:16px;font:16px/1.6 'Schibsted Grotesk',system-ui,sans-serif;text-align:left}.cax h2{font-size:24px;line-height:1.2;margin:0 0 10px;color:#121a2e}.cax h3,.cax h2+p+h2,.cax ul+h2{font-size:18px;margin:22px 0 8px;color:#121a2e}.cax p,.cax li{color:#3d342a}.cax ul{margin:0 0 0 20px;padding:0}.cax details{border-top:1px solid #d9e0f0;padding:10px 0}.cax summary{cursor:pointer;font-weight:700;color:#121a2e}.cax a{color:#2046ae;font-weight:600}.cax .cax-rel{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}@media(max-width:640px){.cax{margin:24px 12px;padding:20px 16px}}</style>
+<section class="cax" aria-label="Quick answers">
+<h2>Expenses Capture: the short answer</h2>
+<p class="cax-answer">Expenses capture is a free browser tool that puts bank statements, receipt photos, handwritten bills and petty cash into one ledger. It categorises each entry and builds one consolidated report. Accountants in the UAE, Saudi Arabia, Oman, Bahrain, Kuwait, Canada and the USA can export it to their ERP.</p>
+<h2>Key facts</h2><ul class="cax-facts"><li>Three ways in: a Tally or ledger file, a bank statement, or a photo of a receipt.</li><li>Reads .csv, .xlsx, .xls, .html, .pdf and .txt. Password-protected PDFs are supported.</li><li>Exports Excel, CSV, PDF, Word and HTML, or pushes into Tally, Zoho Books, QuickBooks or Xero.</li><li>Everything is read on the device and can be cleared at any time.</li></ul>
+<h2>Questions people ask</h2>
+<details><summary>What can I import into expenses capture?</summary><p>Tally or ledger day book exports, bank statements in PDF, Excel, CSV or HTML, receipt photos and handwritten bills. You can also type rows by hand.</p></details>
+<details><summary>Which ERPs can it export to?</summary><p>It exports Excel, CSV, PDF, Word and HTML, and it can push entries into Tally, Zoho Books, QuickBooks or Xero.</p></details>
+<details><summary>Is my financial data uploaded?</summary><p>No. Files are read in your browser and kept on your computer. Use Clear all data to remove them.</p></details>
+<div class="cax-rel"><a href="../../#contact">All free tools for accountants</a><a href="../bank-reconciliation/">Bank reconciliation</a><a href="../bank-statement-report/">Auditor-style report</a><a href="../expense-capture/">Expenses capture</a><a href="../../#contact">Systems I build</a><a href="../../#contact">Book a call</a></div>
+</section>
+<!-- ca-seo:end -->
+
+<!-- Zainab tool band: answer, consult CTA, sibling tools -->
+<style>@media print{.al-band{display:none!important}}.al-band a.al-link{color:#c8102e;font-weight:700}</style>
+<aside class="al-band" aria-label="About this tool and booking a consultation" style="background:#f3f5fa;color:#111;border-top:3px solid #111;padding:30px 18px;margin:36px 0 0;font:16px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:left">
+<div style="max-width:1000px;margin:0 auto">
+<h2 style="font-size:22px;margin:0 0 8px;color:#111">What is the free expenses capture tool?</h2>
+<p style="margin:0 0 6px;max-width:75ch;color:#111">The Zainab expenses tool is a free browser tool for US and Canadian accountants. It imports bank statements, scans receipts and handwritten bills, then exports the entries to Tally, Zoho Books, QuickBooks or Xero.</p>
+<div style="border:3px solid #111;background:#fff;padding:20px;margin:26px 0 0;border-radius:6px"><h2 style="font-size:22px;margin:0 0 6px;color:#111">Want this built around your firm's own template?</h2><p style="margin:0 0 14px;max-width:70ch;color:#111">This tool is free and works for most firms as it is. If you need your own columns, ledger names or report layout, Zainab Accounting Services builds that version. Book a free 30-minute consultation on WhatsApp.</p><a href="../../#contact" style="display:inline-block;background:#111;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none">Book a consultation on WhatsApp</a> <span style="margin-left:10px;color:#111">or call <a class="al-link" href="../../#contact">our request form</a></span></div>
+<p style="margin:18px 0 0;color:#111"><b>More free tools:</b> <a class="al-link" href="../">All free Zainab tools</a> · <a class="al-link" href="../bank-reconciliation/">Bank reconciliation tool</a> · <a class="al-link" href="../compare-quotations/">Quotation comparison tool</a> · <a class="al-link" href="../tb-to-statements/">Trial balance to IFRS converter</a></p>
+</div></aside>
+<footer>
+  <div class="wrap">
+    <div>Zainab · Zainab Accounting Services — USA &amp; Canada · <a href="../" style="color:inherit">zainabaccountingservices.com/tools</a></div>
+    <div>Expenses capture · 100% client-side · <b>Nothing stored on any server</b></div>
+  </div>
+</footer>
+
+<script>
+/* ============ state ============ */
+let ENTRIES = [];   // {id,date:'YYYY-MM-DD',particulars,voucherType,debit,credit,drLedger,crLedger,category,vat,ref,source}
+let ASSETS = [], LIABS = [];   // {id,name,type,value}
+let UID = 1, NWID = 1;
+let DASH_OPEN = new Set(), DASH_PARENT = {};
+const $ = s => document.querySelector(s);
+const money = n => (Number(n)||0).toLocaleString('en-AE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600); };
+
+/* ============ tabs ============ */
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active'); $('#p-'+t.dataset.t).classList.add('active');
+  if(t.dataset.t==='dash') renderDash();
+  if(t.dataset.t==='entries') renderEntries();
+  if(t.dataset.t==='networth') renderNetworth();
+});
+
+/* ============ date parsing ============ */
+const MON={jan:'01',feb:'02',mar:'03',apr:'04',may:'05',jun:'06',jul:'07',aug:'08',sep:'09',oct:'10',nov:'11',dec:'12'};
+function parseDate(v,dayFirst){
+  if(v==null) return '';
+  if(v instanceof Date && !isNaN(v)) return v.toISOString().slice(0,10);
+  let s=String(v).trim(); if(!s) return '';
+  // 20250630
+  let m=s.match(/^(\d{4})(\d{2})(\d{2})$/); if(m) return `${m[1]}-${m[2]}-${m[3]}`;
+  // 2025-06-30 / 2025/06/30
+  m=s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/); if(m) return `${m[1]}-${p2(m[2])}-${p2(m[3])}`;
+  // 30/06/2025 or 30-06-25  (DD MM YYYY — US default)
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);
+  if(m){ let d=+m[1],mo=+m[2],y=m[3]; if(y.length===2)y='20'+y;
+    if(dayFirst===false){ if(d<=12){[d,mo]=[mo,d];} }        // column proved to be M/D/Y
+    else if(mo>12&&d<=12){[d,mo]=[mo,d];}                    // this row can only read one way
+    if(mo>12||mo<1||d>31||d<1) return '';
+    return `${y}-${p2(mo)}-${p2(d)}`; }
+  // 30-Jun-2025 / 30 Jun 25
+  m=s.match(/^(\d{1,2})[\s\-]?([A-Za-z]{3})[a-z]*[\s\-]?(\d{2,4})/);
+  if(m){ let mo=MON[m[2].toLowerCase()]; let y=m[3]; if(y.length===2)y='20'+y; if(mo) return `${y}-${mo}-${p2(m[1])}`; }
+  const d=new Date(s); return isNaN(d)?'' : d.toISOString().slice(0,10);
+}
+const p2=n=>String(n).padStart(2,'0');
+const num=v=>{
+  if(v==null) return 0;
+  if(typeof v==='number') return isFinite(v)?v:0;          // xlsx hands us real numbers
+  const raw=String(v).trim(); if(!raw) return 0;
+  const neg=/^\(.*\)$/.test(raw) || /^[^0-9]*-/.test(raw) || /-\s*$/.test(raw);  // (100)  -100  100-
+  let s=raw.replace(/[^0-9.,]/g,''); if(!s) return 0;
+  const d=s.lastIndexOf('.'), c=s.lastIndexOf(',');
+  if(d>=0&&c>=0)      s = c>d ? s.replace(/\./g,'').replace(',','.')   // 1.234,56
+                             : s.replace(/,/g,'');                     // 1,234.56
+  else if(c>=0)       s = /^\d+,\d{2}$/.test(s) ? s.replace(',','.')   // 12,50
+                                                : s.replace(/,/g,'');  // 35,407
+  const n=parseFloat(s);
+  return isNaN(n)?0:(neg?-Math.abs(n):n);
+};
+
+/* ============ file handling ============ */
+function wireDrop(dropId,inpId,kind){
+  const d=$('#'+dropId), i=$('#'+inpId);
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over');};
+  d.ondragleave=()=>d.classList.remove('over');
+  const go=fs=>{ if(kind==='receipt') handleReceipts(fs); else handleFiles(fs,kind); };
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');go([...e.dataTransfer.files]);};
+  // snapshot the live FileList before clearing the input — handleFiles is async
+  i.onchange=()=>{go([...i.files]);i.value='';};
+}
+wireDrop('dropTally','inpTally','tally');
+wireDrop('dropBank','inpBank','bank');
+(function(){ var dt=document.getElementById('dirTally'); if(dt) dt.onchange=()=>{ handleFiles([...dt.files],'tally'); dt.value=''; };
+  var db=document.getElementById('dirBank'); if(db) db.onchange=()=>{ handleFiles([...db.files],'bank'); db.value=''; }; })();
+
+async function handleFiles(fileList,kind){
+  for(const f of fileList){
+    try{
+      addFileChip(f.name,'parsing…');
+      // Dropping the same file twice used to double every total in silence. Re-importing
+      // a file now refreshes it instead.
+      const prev=ENTRIES.length;
+      delete UNDATED[f.name]; delete SKIPPED[f.name];
+      for(let i=ENTRIES.length-1;i>=0;i--){ const src=ENTRIES[i].source||'';
+        if(src===f.name||src.indexOf(f.name+' › ')===0) ENTRIES.splice(i,1); }
+      const replaced=prev-ENTRIES.length;
+      const ext=f.name.split('.').pop().toLowerCase();
+      const rows=await parseFile(f);
+      let added;
+      if(rows&&rows.__sheets){
+        const slices=[];
+        for(const sh of rows.__sheets){
+          const label=rows.__sheets.length>1?f.name+' › '+sh.name:f.name;
+          const start=ENTRIES.length;
+          try{ normalize(sh.rows,label,kind); }catch(_){ }
+          if(ENTRIES.length>start) slices.push({name:sh.name,start,end:ENTRIES.length});
+        }
+        const skipped=dropRedundantSheets(slices);
+        added=slices.reduce((n,s)=>n+(s.dropped?0:s.end-s.start),0);
+        if(!added) throw new Error(`Couldn't find dated transactions in any sheet of "${f.name}".`);
+        if(skipped.length) SKIPPED[f.name]=skipped;
+      } else if(ext==='pdf'||ext==='txt'){
+        // Bank statements: line-based parser first (robust), then fall back to table detection
+        added=normalizeStatement(rows.map(r=>r.join(' ')),f.name);
+        if(!added){ try{ added=normalize(rows,f.name,kind); }catch(_){ } }
+        if(!added) throw new Error(`Couldn't find dated transactions in "${f.name}". If it's a scanned/image PDF, use the bank's CSV/Excel export, or drop it in Scan a receipt.`);
+      } else if(ext==='html'||ext==='htm'){
+        // HTML export: try the table first, then fall back to the line-based statement parser
+        try{ added=normalize(rows,f.name,kind); }catch(_){ added=0; }
+        if(!added) added=normalizeStatement(rows.map(r=>r.join(' ')),f.name);
+        if(!added) throw new Error(`Couldn't find dated transactions in "${f.name}".`);
+      } else {
+        added=normalize(rows,f.name,kind);
+      }
+      updateFileChip(f.name, added+' entries'
+        +(UNDATED[f.name]?' · ⚠ '+UNDATED[f.name]+' need a date':'')
+        +(SKIPPED[f.name]?' · skipped duplicate sheet '+SKIPPED[f.name].map(n=>'"'+n+'"').join(', '):'')
+        +(replaced?' · replaced earlier import':''));
+      toast(`${f.name}: +${added} entries`);
+    }catch(e){ updateFileChip(f.name,'⚠ '+e.message); toast(e.message); }
+  }
+  commit();
+}
+
+function askPassword(name,retry){
+  return prompt((retry?'Incorrect password. Try again for':'This PDF is password-protected.\nEnter the password to open')+` "${name}":`)||'';
+}
+
+async function parseFile(file){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const buf=await file.arrayBuffer();
+  if(ext==='csv') return csvToAoa(new TextDecoder('utf-8').decode(buf));
+  if(ext==='html'||ext==='htm') return htmlToAoa(new TextDecoder('utf-8').decode(buf));
+  if(ext==='txt') return new TextDecoder('utf-8').decode(buf).split(/\r?\n/).map(l=>[l]);
+  if(ext==='xlsx'||ext==='xls'){
+    if(typeof XLSX==='undefined') throw new Error('Spreadsheet engine still loading — try again.');
+    const wb=XLSX.read(buf,{type:'array',cellDates:true});
+    // Return every sheet — workbooks often keep the real ledger next to summary tabs
+    return {__sheets: wb.SheetNames.map(sn=>({name:sn,rows:XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''})})).filter(s=>s.rows.length)};
+  }
+  if(ext==='pdf'){
+    if(typeof pdfjsLib==='undefined') throw new Error('PDF engine still loading — try again.');
+    pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    const task=pdfjsLib.getDocument({data:buf});
+    task.onPassword=(update,reason)=>{ const first=reason===pdfjsLib.PasswordResponses.NEED_PASSWORD; const pw=askPassword(file.name,!first); update(pw); };
+    let doc; try{ doc=await task.promise; }catch(e){ if(e&&(e.name==='PasswordException'||/password/i.test(e.message||''))) throw new Error(`"${file.name}" is locked and no valid password was entered.`); throw e; }
+    return await pdfToRows(doc);
+  }
+  throw new Error('Unsupported file type: .'+ext);
+}
+
+/* HTML: pull the largest <table> into rows; if no table, fall back to text lines */
+function htmlToAoa(text){
+  try{
+    const doc=new DOMParser().parseFromString(text,'text/html');
+    let best=[],n=0;
+    doc.querySelectorAll('table').forEach(t=>{
+      const rows=[...t.querySelectorAll('tr')].map(tr=>[...tr.querySelectorAll('th,td')].map(td=>td.textContent.replace(/\s+/g,' ').trim()))
+                  .filter(r=>r.some(c=>c!==''));
+      if(rows.length>n){n=rows.length;best=rows;}
+    });
+    if(best.length) return best;
+    const body=(doc.body?doc.body.textContent:text)||'';
+    return body.split(/\r?\n/).map(l=>[l.replace(/\s+/g,' ').trim()]).filter(r=>r[0]);
+  }catch(e){ return text.split(/\r?\n/).map(l=>[l]); }
+}
+function csvToAoa(text){
+  const rows=[]; let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(cur);cur='';} else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(c!=='\r')cur+=c; }
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows.filter(r=>r.some(x=>String(x).trim()!==''));
+}
+
+/* PDF: reconstruct rows by y-position, then split into columns by gaps */
+async function pdfToRows(doc){
+  const lines=[];
+  for(let p=1;p<=doc.numPages;p++){
+    const page=await doc.getPage(p); const tc=await page.getTextContent();
+    const byY={};
+    tc.items.forEach(it=>{ if(!it.str.trim())return; const y=Math.round(it.transform[5]); (byY[y]=byY[y]||[]).push({x:it.transform[4],s:it.str}); });
+    Object.keys(byY).map(Number).sort((a,b)=>b-a).forEach(y=>{
+      const parts=byY[y].sort((a,b)=>a.x-b.x);
+      // split into cells where horizontal gap is large
+      const cells=[]; let cell=parts[0].s, lastX=parts[0].x+parts[0].s.length;
+      for(let k=1;k<parts.length;k++){ const gap=parts[k].x-lastX; if(gap>2.2){cells.push(cell);cell=parts[k].s;} else cell+=' '+parts[k].s; lastX=parts[k].x+parts[k].s.length*0.5; }
+      cells.push(cell); lines.push(cells.map(c=>c.trim()));
+    });
+  }
+  return lines;
+}
+
+/* ============ normalise any table into entries ============ */
+const UNDATED={};   // file → rows imported without a readable date
+const SKIPPED={};   // file → sheets skipped as duplicates of the detail sheets
+
+/* Workbooks often keep an "All entries" tab alongside the per-account tabs. Importing
+   both double-counts, so drop any sheet that is only the other sheets repeated back.
+   `slices` are ENTRIES index ranges, one per sheet, in the order they were added. */
+function dropRedundantSheets(slices){
+  if(slices.length<2) return [];
+  // Key on the money only. A summary tab usually labels its rows differently from the
+  // detail tabs (or the detail tabs carry no description at all), so text never matches.
+  const keyOf=e=>e.date+'|'+e.debit+'|'+e.credit;
+  const keys=slices.map(s=>{ const k=new Set(); for(let i=s.start;i<s.end;i++) k.add(keyOf(ENTRIES[i])); return k; });
+  const share=(a,b)=>{ if(!a.size) return 0; let n=0; a.forEach(x=>{ if(b.has(x)) n++; }); return n/a.size; };
+  const skipped=[];
+  for(let i=0;i<slices.length;i++){
+    if(keys[i].size<3) continue;                       // too small to judge
+    const others=new Set();
+    keys.forEach((k,j)=>{ if(j!==i && !slices[j].dropped) k.forEach(x=>others.add(x)); });
+    if(!others.size) continue;
+    // it repeats the others, and the others already hold everything it has
+    if(share(others,keys[i])>=0.9 && share(keys[i],others)>=0.9){
+      slices[i].dropped=true; skipped.push(slices[i].name);
+    }
+  }
+  // splice from the end so the earlier ranges stay valid
+  for(let i=slices.length-1;i>=0;i--) if(slices[i].dropped) ENTRIES.splice(slices[i].start,slices[i].end-slices[i].start);
+  return skipped;
+}
+function findHeader(rows){
+  for(let i=0;i<Math.min(rows.length,15);i++){
+    const j=rows[i].join(' ').toLowerCase();
+    if(/date/.test(j)&&/(debit|credit|amount|withdraw|deposit|dr|cr|\b(omr|aed|sar|usd|eur|gbp|inr|pkr|qar|kwd|bhd)\b|value|total)/.test(j)) return i;
+  }
+  return -1;
+}
+function colMap(hdr){
+  const map={};
+  hdr.forEach((h,i)=>{ const s=String(h).toLowerCase().trim();
+    if(map.date==null && /(^|\b)(date|txn date|value date|tran date|posting date)\b/.test(s)) map.date=i;
+    else if(map.debit==null && /(debit|withdraw|paid out|dr amount|\bdr\b|\bout\b)/.test(s)) map.debit=i;
+    else if(map.credit==null && /(credit|deposit|paid in|cr amount|\bcr\b|\bin\b)/.test(s)) map.credit=i;
+    else if(map.amount==null && /(amount|amt)/.test(s)) map.amount=i;
+    else if(map.amount==null && /^(omr|aed|sar|usd|eur|gbp|inr|pkr|qar|kwd|bhd|rs\.?|value)$/.test(s)) map.amount=i;
+    else if(map.category==null && /categor/.test(s)) map.category=i;
+    else if(map.month==null && /^month$/.test(s)) map.month=i;
+    else if(map.type==null && /(voucher|vch type|txn type|transaction type|\btype\b)/.test(s)) map.type=i;
+    else if(map.particulars==null && /(particular|desc|narration|details|remark|naration|transaction)/.test(s)) map.particulars=i;
+    else if(map.dr==null && /(debit ledger|dr ledger|debit a\/c)/.test(s)) map.dr=i;
+    else if(map.cr==null && /(credit ledger|cr ledger|credit a\/c)/.test(s)) map.cr=i;
+    else if(map.ref==null && /(ref|cheque|chq|instrument|voucher no|utr)/.test(s)) map.ref=i;
+    else if(map.vat==null && /vat|tax/.test(s)) map.vat=i;
+    else if(map.balance==null && /balance/.test(s)) map.balance=i;
+  });
+  // Description: a real narration column beats a payee or a "Transaction type" column.
+  // (Rank 2 also catches the common "Descirption" typo.)
+  const RANK=[/particular|narration/,/desc/,/details|remark|naration/,/payee|favou?ring|beneficiary|vendor|supplier|name/,/transaction/];
+  const taken=i=>[map.date,map.debit,map.credit,map.amount,map.type,map.ref,map.vat,map.balance,map.category,map.month].indexOf(i)>=0;
+  let best=99;
+  hdr.forEach((h,i)=>{ if(taken(i)) return; const t=String(h).toLowerCase().trim();
+    const r=RANK.findIndex(re=>re.test(t)); if(r<0||r>=best) return; best=r; map.particulars=i; });
+  // A payee/vendor column alongside the narration is worth keeping too.
+  hdr.forEach((h,i)=>{ if(taken(i)||i===map.particulars||map.payee!=null) return;
+    if(/payee|favou?ring|beneficiary|vendor|supplier name|paid to/.test(String(h).toLowerCase())) map.payee=i; });
+  return map;
+}
+function normalize(rows,fname,kind){
+  if(!rows.length) return 0;
+  const hi=findHeader(rows);
+  if(hi<0) throw new Error(`Couldn't find a Date + Debit/Credit header in "${fname}".`);
+  const map=colMap(rows[hi]); if(map.date==null) throw new Error(`No date column in "${fname}".`);
+  // Payment/expense listings with no Debit/Credit split: a positive amount is money
+  // spent, not income. Signals — a Category column, "expense" in the file name, a
+  // cheque-register layout, or a Transaction-type column dominated by expense types.
+  let typeIsExpense=false;
+  if(map.type!=null){
+    const EXP=/(expense|bill|purchase|payment|paid|withdraw|cheque|check|charge|debit)/i;
+    const INC=/(deposit|income|sales|invoice|receipt|received|credit|refund|inward)/i;
+    let e=0,c=0;
+    for(let i=hi+1;i<rows.length;i++){ const v=rows[i]&&rows[i][map.type]; if(v==null||v==='')continue;
+      const t=String(v); if(INC.test(t))c++; else if(EXP.test(t))e++; }
+    typeIsExpense = e>0 && e>c;
+  }
+  const chequeRegister = map.ref!=null && /cheque|chq|check/i.test(String(rows[hi][map.ref]||''));
+  const positiveIsDebit = map.debit==null && map.credit==null &&
+    (map.category!=null || /expense|petty|spend|cheque|payment/i.test(fname) || chequeRegister || typeIsExpense);
+  // Settle D/M/Y vs M/D/Y once for the whole column, from whichever row can only read one way.
+  let dayFirst=null;
+  for(let i=hi+1;i<rows.length;i++){
+    const m=String(rows[i]&&rows[i][map.date]!=null?rows[i][map.date]:'').trim()
+              .match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if(!m) continue;
+    const a=+m[1], b=+m[2];
+    if(a>12&&b<=12){ dayFirst=true; break; }
+    if(b>12&&a<=12){ dayFirst=false; break; }
+  }
+  let count=0, undated=0;
+  for(let i=hi+1;i<rows.length;i++){
+    const r=rows[i]; if(!r||!r.length) continue;
+    // never let a totals line double-count
+    if(r.some(c=>/^\s*(grand\s+)?(total|sub-?total|closing balance|opening balance)\b/i.test(String(c||'')))) continue;
+    // A row we cannot date is still money — keep it (blank date) instead of dropping it.
+    let date=parseDate(r[map.date],dayFirst);
+    if(map.month!=null&&r[map.month]){ // a named Month column settles D/M vs M/D ambiguity
+      const mo=MON[String(r[map.month]).trim().slice(0,3).toLowerCase()];
+      if(mo&&date.slice(5,7)!==mo&&+date.slice(8,10)<=12) date=date.slice(0,4)+'-'+mo+'-'+date.slice(5,7);
+    }
+    let debit = map.debit!=null?num(r[map.debit]):0;
+    let credit= map.credit!=null?num(r[map.credit]):0;
+    if(!debit && !credit && map.amount!=null){ const a=num(r[map.amount]);
+      // In a payments listing a negative is money coming back (credit); in a bank
+      // statement column a negative is a withdrawal (debit).
+      if(positiveIsDebit){ if(a<0) credit=-a; else debit=a; }
+      else { if(a<0) debit=-a; else credit=a; }
+    }
+    if(!debit && !credit) continue;
+    if(!date) undated++;
+    let particulars=(map.particulars!=null?r[map.particulars]:'') || '';
+    if(map.payee!=null && r[map.payee]){ const pay=String(r[map.payee]).trim();
+      if(pay && String(particulars).indexOf(pay)<0) particulars = particulars? particulars+' — '+pay : pay; }
+    particulars = particulars || '(no description)';
+    const vt = map.type!=null&&r[map.type]?String(r[map.type]).trim() : (debit?'Payment':'Receipt');
+    ENTRIES.push({
+      id:UID++, date, particulars:String(particulars).trim(),
+      voucherType:vt, debit:round2(debit), credit:round2(credit),
+      drLedger: map.dr!=null?String(r[map.dr]||'').trim():'',
+      crLedger: map.cr!=null?String(r[map.cr]||'').trim():'',
+      category: map.category!=null?String(r[map.category]||'').trim():'',
+      vat: map.vat!=null?round2(num(r[map.vat])):0,
+      ref: map.ref!=null?String(r[map.ref]||'').trim():'',
+      source:fname
+    });
+    count++;
+  }
+  if(!count) throw new Error(`No usable rows in "${fname}".`);
+  if(undated) UNDATED[fname.split(' › ')[0]]=(UNDATED[fname.split(' › ')[0]]||0)+undated;
+  return count;
+}
+
+/* Bank-statement line parser — tolerant of any layout.
+   Reads a date + money amounts per line; infers debit/credit from an explicit
+   Dr/Cr tag, else from running-balance movement, else from keywords. */
+function normalizeStatement(lines,fname){
+  const amtRe=/\(?-?\d[\d,]*\.\d{2}\)?/g;
+  const dateRe=/(\d{1,2}[\/\-.](?:\d{1,2}|[A-Za-z]{3,9})[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}|\d{1,2}[ \-][A-Za-z]{3,9}[ \-]\d{2,4})/;
+  let prevBal=null, count=0;
+  for(const raw of lines){
+    const line=String(raw).replace(/\s+/g,' ').trim(); if(!line) continue;
+    const dm=line.match(dateRe); if(!dm) continue;
+    const date=parseDate(dm[1]); if(!date) continue;
+    const nums=(line.match(amtRe)||[]).map(s=>num(s.replace(/[()]/g,''))*(/^\(/.test(s)?-1:1));
+    if(!nums.length) continue;
+    // opening / carried-forward balance line: seed prevBal, don't record a txn
+    if(/opening balance|balance b\/?f|brought forward|b\/fwd|closing balance|carried forward/i.test(line)){ prevBal=nums[nums.length-1]; continue; }
+    let amt, bal=null, debit=0, credit=0;
+    if(nums.length>=2){ bal=nums[nums.length-1]; amt=Math.abs(nums[nums.length-2]); } else { amt=Math.abs(nums[0]); }
+    if(!amt) continue;
+    const tag=line.match(/\d[\d,]*\.\d{2}\s*(cr|dr)\b/i);
+    if(tag){ if(/cr/i.test(tag[1])) credit=amt; else debit=amt; }
+    else if(bal!=null && prevBal!=null){ if(bal>prevBal+0.005) credit=amt; else if(bal<prevBal-0.005) debit=amt; }
+    if(!debit && !credit){ if(/\b(cr|credit|deposit|received|salary|refund|inward|reversal|imps|neft cr)\b/i.test(line)) credit=amt; else debit=amt; }
+    if(bal!=null) prevBal=bal;
+    let desc=line.replace(dm[1],' ').replace(amtRe,' ').replace(/\b(cr|dr)\b/ig,' ').replace(/\s+/g,' ').trim().slice(0,80)||'(bank transaction)';
+    ENTRIES.push({ id:UID++, date, particulars:desc, voucherType:debit?'Payment':'Receipt',
+      debit:round2(debit), credit:round2(credit), drLedger:'', crLedger:'', category:'', vat:0, ref:'', source:fname });
+    count++;
+  }
+  return count;
+}
+const round2=n=>Math.round((Number(n)||0)*100)/100;
+
+/* ============ manual + sample ============ */
+$('#loadSample').onclick=()=>{
+  const s=[
+    ['2025-06-01','DEWA electricity bill','Payment',850,0,'Utilities','ADCB Current A/c',0,'DEWA-06'],
+    ['2025-06-03','Client fee received - Khadlaj','Receipt',0,15000,'ADCB Current A/c','Professional Fees',0,'INV-114'],
+    ['2025-06-10','Carrefour groceries','Payment',320,0,'Drawings','ADCB Current A/c',0,''],
+    ['2025-06-15','ADCB transfer to Mashreq','Contra',5000,0,'Mashreq A/c','ADCB Current A/c',0,''],
+    ['2025-05-22','Office rent','Payment',6000,0,'Rent','ADCB Current A/c',0,'RENT-05'],
+    ['2025-05-04','Consulting income','Receipt',0,9200,'ADCB Current A/c','Professional Fees',438,'INV-108'],
+    ['2024-12-19','Annual software renewal','Payment',1800,0,'Office Expenses','ADCB Current A/c',90,'SW-24'],
+  ];
+  s.forEach(x=>ENTRIES.push({id:UID++,date:x[0],particulars:x[1],voucherType:x[2],debit:x[3],credit:x[4],drLedger:x[5],crLedger:x[6],vat:x[7],ref:x[8],source:'sample'}));
+  commit(); toast('Sample data loaded');
+};
+function clearAllData(){
+  if(!ENTRIES.length && !ASSETS.length && !LIABS.length){ toast('Nothing to clear'); return; }
+  if(!confirm(`Remove everything saved in this browser — ${ENTRIES.length} entries plus your assets & liabilities? This can't be undone.`)) return;
+  ENTRIES=[]; ASSETS=[]; LIABS=[]; UID=1; NWID=1;
+  $('#fileList').innerHTML=''; $('#rcptResults').innerHTML=''; $('#ocrStatus').textContent='';
+  try{ localStorage.removeItem(LS_KEY); }catch(e){}
+  commit(); toast('All data cleared');
+}
+$('#clearAll').onclick=clearAllData;
+$('#clearTop').onclick=clearAllData;
+
+/* ============ file chips ============ */
+function addFileChip(name,meta){ const l=$('#fileList'); const id='fc-'+name.replace(/\W/g,''); if(document.getElementById(id))return;
+  const d=document.createElement('div'); d.className='filechip'; d.id=id;
+  d.innerHTML=`<span>📎 ${name} <span class="meta">· ${meta}</span></span>`; l.appendChild(d); }
+function updateFileChip(name,meta){ const d=document.getElementById('fc-'+name.replace(/\W/g,'')); if(d)d.querySelector('.meta').textContent='· '+meta; }
+
+/* ============ dashboard ============ */
+function totals(list){ let d=0,c=0; list.forEach(e=>{d+=e.debit;c+=e.credit;}); return {d,c,n:list.length}; }
+function renderDash(){
+  const body=$('#dashBody');
+  if(!ENTRIES.length){ body.innerHTML='<div class="empty"><div class="big">📊</div>No data yet. Import a file or add an entry in <b>Step 1</b>.</div>'; return; }
+  const T=totals(ENTRIES);
+  let html=kpiHTML(T);
+
+  // group year>month>date
+  const tree={};
+  ENTRIES.forEach(e=>{ const [y,m,dd]=e.date.split('-'); (((tree[y]=tree[y]||{})[m]=tree[y][m]||{})[dd]=tree[y][m][dd]||[]).push(e); });
+
+  DASH_PARENT={}; let tx=0;
+  html+=`<div class="tree"><div class="trow head"><div class="c-lab">Period</div><div class="num">Debit (out)</div><div class="num">Credit (in)</div><div class="num">Net</div><div class="cnt">#</div></div>`;
+  const years=Object.keys(tree).sort((a,b)=>(b?1:0)-(a?1:0)||b-a);   // undated group last
+  years.forEach(y=>{
+    const yl=[]; Object.values(tree[y]).forEach(mo=>Object.values(mo).forEach(a=>yl.push(...a)));
+    const ty=totals(yl); const yid=`y${y}`;
+    html+=trow('yr',y||'⚠ No date',ty,0,yid,'',true);
+    Object.keys(tree[y]).sort((a,b)=>b-a).forEach(m=>{
+      const ml=[]; Object.values(tree[y][m]).forEach(a=>ml.push(...a)); const tm=totals(ml); const mid=`${yid}m${m}`;
+      html+=trow('mo',y?`${monName(m)} ${y}`:'Date missing — add it in ③ Entries',tm,1,mid,yid,true);
+      Object.keys(tree[y][m]).sort((a,b)=>b-a).forEach(dd=>{
+        const dl=tree[y][m][dd]; const td=totals(dl); const did=`${mid}d${dd}`;
+        html+=trow('dy',y?`${dd} ${monName(m)}`:'Undated rows',td,2,did,mid,true);
+        dl.forEach(e=>{ const tid=did+'t'+(tx++); DASH_PARENT[tid]=did;
+          html+=`<div class="trow tx" data-key="${tid}" data-parent="${did}"><div class="c-lab indent3">${esc(e.particulars)} <span style="color:var(--mute-l);font-size:11px">· ${esc(e.voucherType)}</span></div><div class="num dr">${e.debit?money(e.debit):'—'}</div><div class="num cr">${e.credit?money(e.credit):'—'}</div><div class="num">${money(e.credit-e.debit)}</div><div class="cnt"></div></div>`; });
+      });
+    });
+  });
+  html+=`</div>`;
+
+  html+=monthlyBarsHTML(ENTRIES);
+  { const inc={}, exp={};
+    ENTRIES.forEach(e=>{ if(e.credit>0){const k=catOf(e,'in'); inc[k]=(inc[k]||0)+e.credit;} if(e.debit>0){const k=catOf(e,'out'); exp[k]=(exp[k]||0)+e.debit;} });
+    html+='<div class="eyebrow" style="margin:22px 0 8px">By category · sorted by amount</div>';
+    html+='<div class="catgrid">'+breakdownHTML('Expenses by category',exp,'dr')+breakdownHTML('Income by category',inc,'cr')+'</div>'; }
+  body.innerHTML=html;
+  DASH_OPEN=new Set(); applyDashVis();
+  body.querySelectorAll('.caret').forEach(c=>c.onclick=e=>{
+    e.stopPropagation(); const id=c.dataset.node;
+    if(DASH_OPEN.has(id)){DASH_OPEN.delete(id);} else {DASH_OPEN.add(id);}
+    c.classList.toggle('open',DASH_OPEN.has(id));
+    applyDashVis();
+    // any row now hidden: reset its caret + drop from open set
+    body.querySelectorAll('.trow.hidden .caret, .trow.hidden.caret').forEach(()=>{});
+    body.querySelectorAll('.caret').forEach(cc=>{ const r=cc.closest('.trow'); if(r&&r.classList.contains('hidden')){cc.classList.remove('open');DASH_OPEN.delete(cc.dataset.node);} });
+  });
+}
+function applyDashVis(){
+  document.querySelectorAll('#dashBody .trow[data-key]').forEach(row=>{
+    let p=row.dataset.parent, vis=true;
+    while(p){ if(!DASH_OPEN.has(p)){vis=false;break;} p=DASH_PARENT[p]; }
+    row.classList.toggle('hidden',!vis);
+  });
+}
+function trow(cls,lab,t,ind,key,parent,expandable){
+  DASH_PARENT[key]=parent||'';
+  const cl=ind===0?'':ind===1?'indent1':ind===2?'indent2':'indent3';
+  const car=expandable?`<span class="caret" data-node="${key}">▶</span> `:'';
+  return `<div class="trow ${cls} clk" data-key="${key}" data-parent="${parent||''}"><div class="c-lab ${cl}">${car}${lab}</div><div class="num dr">${t.d?money(t.d):'—'}</div><div class="num cr">${t.c?money(t.c):'—'}</div><div class="num">${money(t.c-t.d)}</div><div class="cnt">${t.n}</div></div>`;
+}
+const MN=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monName=m=>MN[+m]||m;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ============ shared render helpers ============ */
+function kpiHTML(T){ return `<div class="kpis">
+  <div class="kpi dr"><div class="lab">Total Debit (out)</div><div class="val">${money(T.d)}</div></div>
+  <div class="kpi cr"><div class="lab">Total Credit (in)</div><div class="val">${money(T.c)}</div></div>
+  <div class="kpi net"><div class="lab">Net (in − out)</div><div class="val">${money(T.c-T.d)}</div></div>
+  <div class="kpi cnt"><div class="lab">Entries</div><div class="val">${T.n}</div></div></div>`; }
+function monthlyBarsHTML(list){
+  const mk={}; list.forEach(e=>{const k=e.date.slice(0,7);(mk[k]=mk[k]||{d:0,c:0});mk[k].d+=e.debit;mk[k].c+=e.credit;});
+  const keys=Object.keys(mk).sort(); const max=Math.max(1,...keys.map(k=>Math.max(mk[k].d,mk[k].c)));
+  let h=`<div class="card" style="margin-top:24px"><h3 style="font-family:var(--ff-grotesk);font-size:15px;margin-bottom:12px">Monthly Debit vs Credit</h3><div class="bars">`;
+  keys.forEach(k=>{ const o=mk[k]; h+=`<div class="bar"><div class="mlab">${k}</div>
+    <div class="track dr"><div class="fill" style="width:${o.d/max*100}%"></div><div class="t">${money(o.d)}</div></div>
+    <div class="track cr"><div class="fill" style="width:${o.c/max*100}%"></div><div class="t">${money(o.c)}</div></div></div>`; });
+  return h+`</div><div class="note">🟥 Debit (money out) · 🟩 Credit (money in)</div></div>`;
+}
+function entriesTableHTML(list){
+  const GC='grid-template-columns:90px 1fr 132px 82px 128px 106px 106px 34px';
+  let h=`<div class="tree"><div class="trow head" style="${GC}"><div class="c-lab">Date</div><div class="c-lab">Particulars / payee</div><div class="c-lab">Category</div><div class="c-lab">Type</div><div class="c-lab">Paid via</div><div class="num">Debit</div><div class="num">Credit</div><div class="cnt"></div></div>`;
+  list.forEach(e=>{ const cat=e.category||(e.debit>0?e.drLedger:e.crLedger)||'—'; const paid=(e.debit>0?e.crLedger:e.drLedger)||'—';
+    h+=`<div class="trow tx" style="${GC}">
+    <div class="c-lab" style="font-family:var(--ff-mono);font-size:12px">${e.date}</div>
+    <div class="c-lab" title="${esc(e.source||'')}">${esc(e.particulars)}${e.ref?` <span style="color:var(--mute);font-size:11px">· ${esc(e.ref)}</span>`:''}</div>
+    <div class="c-lab" style="font-size:12px">${esc(cat)}</div>
+    <div class="c-lab" style="font-size:12px">${esc(e.voucherType)}</div>
+    <div class="c-lab" style="font-size:12px;color:var(--mute)">${esc(paid)}</div>
+    <div class="num dr">${e.debit?money(e.debit):'—'}</div>
+    <div class="num cr">${e.credit?money(e.credit):'—'}</div>
+    <div class="cnt clk" data-del="${e.id}" style="color:var(--terracotta);cursor:pointer" title="Delete">✕</div></div>`; });
+  return h+`</div>`;
+}
+function wireDeletes(container){ container.querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>removeEntry(x.dataset.del)); }
+function removeEntry(id){ ENTRIES=ENTRIES.filter(e=>e.id!=id); commit(); }
+
+/* ============ persistence + live view (kept in this browser only) ============ */
+const LS_KEY='tallyclaude_ledger_v1';
+function saveState(){ try{ localStorage.setItem(LS_KEY,JSON.stringify({u:UID,e:ENTRIES,nw:NWID,as:ASSETS,li:LIABS})); }catch(err){} }
+function loadState(){ try{ const raw=localStorage.getItem(LS_KEY); if(!raw)return; const o=JSON.parse(raw);
+  if(o&&Array.isArray(o.e)){ ENTRIES=o.e; UID=o.u||(ENTRIES.reduce((m,x)=>Math.max(m,x.id||0),0)+1); }
+  if(Array.isArray(o.as))ASSETS=o.as; if(Array.isArray(o.li))LIABS=o.li; NWID=o.nw||([...ASSETS,...LIABS].reduce((m,x)=>Math.max(m,x.id||0),0)+1); }catch(err){} }
+function commit(){ saveState(); refreshFilters(); renderDash(); renderEntries(); renderLive(); renderNetworth(); refreshErp(); }
+function renderLive(){
+  const box=$('#liveWrap'); if(!box) return;
+  if(!ENTRIES.length){ box.innerHTML=''; return; }
+  const T=totals(ENTRIES);
+  const list=ENTRIES.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  box.innerHTML=`<div style="border-top:1px solid var(--line);margin:28px 0 22px"></div>
+    <div class="eyebrow">Live · saved in this browser</div>
+    <h2 class="sec" style="font-size:23px">Your ledger <span style="color:var(--mute);font-weight:400;font-size:15px">· ${ENTRIES.length} ${ENTRIES.length===1?'entry':'entries'}</span></h2>
+    <p class="sub" style="margin-bottom:18px">Updates the moment you upload, scan or add. It stays here when you come back — only <b>Clear everything</b> removes it.</p>`
+    + kpiHTML(T) + monthlyBarsHTML(ENTRIES)
+    + `<h3 style="font-family:var(--ff-grotesk);font-size:15px;margin:24px 0 10px">All entries (newest first)</h3>`
+    + entriesTableHTML(list);
+  wireDeletes(box);
+}
+
+/* ============ entries table + selection-driven mini dashboard ============ */
+function refreshFilters(){
+  const fc=$('#fCat');
+  const keep={y:$('#fYear').value,m:$('#fMonth').value,t:$('#fType').value,c:fc?fc.value:''};
+  const ys=[...new Set(ENTRIES.map(e=>e.date.slice(0,4)))].sort((a,b)=>b-a);
+  const ts=[...new Set(ENTRIES.map(e=>e.voucherType))].sort();
+  const cats=[...new Set(ENTRIES.map(e=>e.category||(e.debit>0?e.drLedger:e.crLedger)).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b)));
+  $('#fYear').innerHTML='<option value="">All years</option>'+ys.map(y=>`<option${y===keep.y?' selected':''}>${y}</option>`).join('');
+  $('#fMonth').innerHTML='<option value="">All months</option>'+MN.slice(1).map((m,i)=>{const v=p2(i+1);return `<option value="${v}"${v===keep.m?' selected':''}>${m}</option>`;}).join('');
+  $('#fType').innerHTML='<option value="">All types</option>'+ts.map(t=>`<option${t===keep.t?' selected':''}>${esc(t)}</option>`).join('');
+  if(fc) fc.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option${c===keep.c?' selected':''}>${esc(c)}</option>`).join('');
+}
+function filtered(){
+  const q=($('#fSearch').value||'').toLowerCase(), y=$('#fYear').value, m=$('#fMonth').value, ty=$('#fType').value;
+  const cat=$('#fCat')?$('#fCat').value:''; const mn=parseFloat($('#fMin')?$('#fMin').value:''); const mx=parseFloat($('#fMax')?$('#fMax').value:'');
+  return ENTRIES.filter(e=>{
+    if(y&&e.date.slice(0,4)!==y) return false;
+    if(m&&e.date.slice(5,7)!==m) return false;
+    if(ty&&e.voucherType!==ty) return false;
+    const ecat=e.category||(e.debit>0?e.drLedger:e.crLedger)||'';
+    if(cat&&ecat!==cat) return false;
+    const amt=Math.max(Number(e.debit)||0,Number(e.credit)||0);
+    if(!isNaN(mn)&&amt<mn) return false;
+    if(!isNaN(mx)&&amt>mx) return false;
+    if(q){ const hay=(e.particulars+' '+e.drLedger+' '+e.crLedger+' '+e.ref+' '+ecat+' '+e.voucherType).toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  });
+}
+function filterCaption(){
+  const y=$('#fYear').value, m=$('#fMonth').value, ty=$('#fType').value, q=($('#fSearch').value||'').trim();
+  const cat=$('#fCat')?$('#fCat').value:''; const mn=($('#fMin')||{}).value, mx=($('#fMax')||{}).value;
+  const bits=[]; if(m)bits.push(MN[+m]); if(y)bits.push(y); if(ty)bits.push(ty); if(cat)bits.push(cat);
+  if(mn||mx) bits.push('AED '+(mn||'0')+'–'+(mx||'∞')); if(q)bits.push('“'+q+'”');
+  return bits.length?bits.join(' · '):'All entries';
+}
+function renderEntries(){
+  const list=filtered().sort((a,b)=>b.date.localeCompare(a.date));
+  $('#entCount').textContent=`${list.length} of ${ENTRIES.length} shown`;
+  const dash=$('#entDash'), el=$('#entTable');
+  if(!ENTRIES.length){ if(dash)dash.innerHTML=''; el.innerHTML='<div class="empty"><div class="big">🧾</div>No entries yet.</div>'; return; }
+  if(dash){ dash.innerHTML=`<div class="eyebrow" style="margin:4px 0 10px">Selection · ${esc(filterCaption())}</div>`
+    + kpiHTML(totals(list)) + (list.length?monthlyBarsHTML(list):'<div class="empty" style="padding:20px">No entries match this selection.</div>'); }
+  el.innerHTML=list.length?entriesTableHTML(list):''; wireDeletes(el);
+}
+['fSearch','fYear','fMonth','fType','fCat','fMin','fMax'].forEach(id=>{ const e=$('#'+id); if(!e)return; e.onchange=renderEntries; e.oninput=renderEntries; });
+$('#fClear').onclick=()=>{ ['fSearch','fYear','fMonth','fType','fCat','fMin','fMax'].forEach(id=>{const e=$('#'+id);if(e)e.value='';}); renderEntries(); };
+
+/* ============ build Tally-schema rows ============ */
+let ERP_SKIPPED=0;
+function toTallyEntries(){
+  const bank=$('#cfgBank').value.trim()||'Bank', exp=$('#cfgExp').value.trim()||'Suspense', inc=$('#cfgInc').value.trim()||'Income';
+  // An entry with no date would land in the ERP file as "--". Hold those back until the
+  // date is filled in on ③ Entries — the on-screen report still shows them.
+  const dated=ENTRIES.filter(e=>/^\d{4}-\d{2}-\d{2}$/.test(e.date||''));
+  ERP_SKIPPED=ENTRIES.length-dated.length;
+  return dated.map(e=>{
+    let dr=e.drLedger,cr=e.crLedger;
+    if(!dr||!cr){ if(e.debit>0){dr=dr||exp;cr=cr||bank;} else {dr=dr||bank;cr=cr||inc;} }
+    return { date:e.date.replace(/-/g,''), voucher_type:e.voucherType||(e.debit?'Payment':'Receipt'),
+      debit_ledger:dr, credit_ledger:cr, amount:round2(e.debit||e.credit), vat_amount:round2(e.vat||0),
+      narration:e.particulars, reference:e.ref };
+  });
+}
+function dl(name,text,type){ const b=new Blob([text],{type:type||'text/plain;charset=utf-8'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u;a.download=name;a.click(); setTimeout(()=>URL.revokeObjectURL(u),1500); }
+const csvCell=v=>{ const s=String(v==null?'':v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+
+/* ============ multi-ERP export ============ */
+function isoDate(y){ return y.slice(0,4)+'-'+y.slice(4,6)+'-'+y.slice(6,8); }
+function dmy(y,sep){ sep=sep||'/'; return y.slice(6,8)+sep+y.slice(4,6)+sep+y.slice(0,4); }
+const isReceipt=vt=>/receipt|income|deposit|sales/i.test(vt||'');
+
+function buildZohoCSV(){
+  const rows=toTallyEntries();
+  const out=[['Journal Date','Journal Number','Reference Number','Notes','Account','Description','Debit','Credit'].join(',')];
+  rows.forEach((r,i)=>{ const d=isoDate(r.date), no='JN-'+String(i+1).padStart(4,'0'), amt=Math.abs(r.amount), vat=Math.abs(+r.vat_amount||0);
+    out.push([d,no,r.reference,r.narration,r.debit_ledger,r.narration,amt.toFixed(2),''].map(csvCell).join(','));
+    if(vat>0) out.push([d,no,r.reference,r.narration,'Input VAT',r.narration,vat.toFixed(2),''].map(csvCell).join(','));
+    out.push([d,no,r.reference,r.narration,r.credit_ledger,r.narration,'',(amt+vat).toFixed(2)].map(csvCell).join(','));
+  });
+  return out.join('\n');
+}
+function buildQboCSV(){
+  const rows=toTallyEntries();
+  const out=[['Date','Description','Amount'].join(',')];
+  rows.forEach(r=>{ const g=Math.abs(r.amount)+Math.abs(+r.vat_amount||0); const s=isReceipt(r.voucher_type)?g:-g;
+    out.push([dmy(r.date),r.narration,s.toFixed(2)].map(csvCell).join(',')); });
+  return out.join('\n');
+}
+function buildXeroCSV(){
+  const rows=toTallyEntries();
+  const out=[['Date','Amount','Payee','Description','Reference'].join(',')];
+  rows.forEach(r=>{ const g=Math.abs(r.amount)+Math.abs(+r.vat_amount||0); const s=isReceipt(r.voucher_type)?g:-g;
+    out.push([dmy(r.date),s.toFixed(2),r.narration,r.narration,r.reference].map(csvCell).join(',')); });
+  return out.join('\n');
+}
+function buildGenericCSV(){
+  const rows=toTallyEntries();
+  const out=[['Date','Voucher Type','Debit Account','Credit Account','Amount','VAT','Narration','Reference'].join(',')];
+  rows.forEach(r=>out.push([isoDate(r.date),r.voucher_type,r.debit_ledger,r.credit_ledger,Math.abs(r.amount).toFixed(2),Math.abs(+r.vat_amount||0).toFixed(2),r.narration,r.reference].map(csvCell).join(',')));
+  return out.join('\n');
+}
+function buildErp(erp){
+  if(erp==='zoho')   return buildZohoCSV();
+  if(erp==='qbo')    return buildQboCSV();
+  if(erp==='xero')   return buildXeroCSV();
+  if(erp==='generic')return buildGenericCSV();
+  return buildDaybookCSV();
+}
+const ERP_META={
+  tally:{name:'Tally Day Book',label:'Tally',file:'tally-daybook.csv',mime:'text/csv',
+    note:'<b>Native TallyPrime Day Book</b> — two balanced lines per voucher (Date · Voucher Type · Voucher No. · Ledger · Debit · Credit · Narration), DD-MMM-YYYY dates, VAT on its own Input VAT line. Import via <i>Gateway of Tally → Import → Vouchers</i>, or grab the XML (ENVELOPE) for a direct Create — or push live in Step 5.',
+    prev:'Date,Voucher Type,Voucher No.,Ledger Name,Debit,Credit,Narration\n01-Jun-2025,Payment,1,Utilities,850.00,,DEWA electricity\n,,,Bank Current A/c,,850.00,\n03-Jun-2025,Receipt,2,Bank Current A/c,15000.00,,Client fee\n,,,Sales / Fees,,15000.00,'},
+  zoho:{name:'Zoho Books Journal',label:'Zoho Books',file:'zoho-books-journals.csv',mime:'text/csv',
+    note:'<b>Zoho Books manual journal</b> import — two rows per journal (Journal Date · Journal Number · Reference · Notes · Account · Description · Debit · Credit). In Zoho Books: <i>Accountant → Manual Journals → ⋯ → Import Journals</i>. Account names must match your Chart of Accounts.',
+    prev:'Journal Date,Journal Number,Reference Number,Notes,Account,Description,Debit,Credit\n2025-06-01,JN-0001,INV-88,DEWA electricity,Utilities,DEWA electricity,850.00,\n2025-06-01,JN-0001,INV-88,DEWA electricity,Bank Current A/c,DEWA electricity,,850.00\n2025-06-03,JN-0002,,Client fee,Bank Current A/c,Client fee,15000.00,\n2025-06-03,JN-0002,,Client fee,Sales / Fees,Client fee,,15000.00'},
+  qbo:{name:'QuickBooks bank CSV',label:'QuickBooks',file:'quickbooks-bank.csv',mime:'text/csv',
+    note:'<b>QuickBooks Online 3-column</b> bank CSV (Date · Description · Amount — money-in positive, money-out negative). In QBO: <i>Transactions → Bank transactions → Link account → Upload from file</i>, then categorise. Pick DD/MM/YYYY when QBO asks for the date format.',
+    prev:'Date,Description,Amount\n01/06/2025,DEWA electricity,-850.00\n03/06/2025,Client fee,15000.00'},
+  xero:{name:'Xero bank statement',label:'Xero',file:'xero-bank.csv',mime:'text/csv',
+    note:'<b>Xero bank statement</b> CSV (Date · Amount · Payee · Description · Reference — money-out negative). In Xero: <i>Business → Bank accounts → Manage account → Import a statement</i>. Set the date format to DD/MM/YYYY during import.',
+    prev:'Date,Amount,Payee,Description,Reference\n01/06/2025,-850.00,DEWA electricity,DEWA electricity,\n03/06/2025,15000.00,Client fee,Client fee,'},
+  generic:{name:'Generic ERP CSV',label:'Generic ERP',file:'erp-generic.csv',mime:'text/csv',
+    note:'<b>Clean double-entry CSV</b> any ERP can map (Date · Voucher Type · Debit Account · Credit Account · Amount · VAT · Narration · Reference), ISO dates. Use the column mapper in SAP / Odoo / MS Dynamics / Wafeq / QuickBooks Desktop, etc.',
+    prev:'Date,Voucher Type,Debit Account,Credit Account,Amount,VAT,Narration,Reference\n2025-06-01,Payment,Utilities,Bank Current A/c,850.00,0.00,DEWA electricity,\n2025-06-03,Receipt,Bank Current A/c,Sales / Fees,15000.00,0.00,Client fee,'},
+};
+let ERP='tally';
+function refreshErp(){
+  const m=ERP_META[ERP];
+  $('#erpName').textContent=m.name; $('#dlErpLabel').textContent=m.label; $('#erpNote').innerHTML=m.note;
+  const xml=$('#dlXml'); if(xml) xml.style.display=(ERP==='tally')?'':'none';
+  $('#erpPreview').textContent = ENTRIES.length ? buildErp(ERP).split('\n').slice(0,7).join('\n') : m.prev;
+}
+$('#erpPicker').querySelectorAll('.erp').forEach(b=>b.onclick=()=>{
+  ERP=b.dataset.erp;
+  $('#erpPicker').querySelectorAll('.erp').forEach(x=>x.classList.toggle('on',x===b));
+  refreshErp();
+});
+const erpWarn=()=>ERP_SKIPPED?' · '+ERP_SKIPPED+' undated row(s) held back — add the date in ③ Entries':'';
+$('#dlErp').onclick=()=>{ if(!ENTRIES.length){toast('No data yet — bring in a bank statement, receipt or manual entry first.');return;}
+  const m=ERP_META[ERP]; const body=buildErp(ERP); dl(m.file,body,m.mime); toast(m.label+' import file downloaded'+erpWarn()); };
+$('#dlRaw').onclick=()=>{ if(!ENTRIES.length){toast('No data');return;}
+  const head=['Date','Particulars','Voucher Type','Debit','Credit','VAT','Dr Ledger','Cr Ledger','Reference','Source'];
+  const csv=[head.join(',')].concat(ENTRIES.map(e=>[e.date,e.particulars,e.voucherType,e.debit,e.credit,e.vat,e.drLedger,e.crLedger,e.ref,e.source].map(csvCell).join(','))).join('\n');
+  dl('ledger-normalised.csv',csv,'text/csv'); toast('Normalised CSV downloaded');
+};
+function buildXml(){
+  const co=$('#cfgCo').value.trim(); const rows=toTallyEntries();
+  let x=`<?xml version="1.0" encoding="utf-8"?>\n<ENVELOPE>\n <HEADER><TALLYREQUEST>Import Data</TALLYREQUEST></HEADER>\n <BODY><IMPORTDATA>\n  <REQUESTDESC><REPORTNAME>Vouchers</REPORTNAME><STATICVARIABLES><SVCURRENTCOMPANY>${esc(co)}</SVCURRENTCOMPANY></STATICVARIABLES></REQUESTDESC>\n  <REQUESTDATA>\n`;
+  rows.forEach(r=>{ x+=`   <TALLYMESSAGE xmlns:UDF="TallyUDF">\n    <VOUCHER VCHTYPE="${esc(r.voucher_type)}" ACTION="Create">\n     <DATE>${r.date}</DATE>\n     <VOUCHERTYPENAME>${esc(r.voucher_type)}</VOUCHERTYPENAME>\n     <NARRATION>${esc(r.narration)}</NARRATION>\n     <REFERENCE>${esc(r.reference)}</REFERENCE>\n     <ALLLEDGERENTRIES.LIST><LEDGERNAME>${esc(r.debit_ledger)}</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>${(-Math.abs(r.amount)).toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>\n     <ALLLEDGERENTRIES.LIST><LEDGERNAME>${esc(r.credit_ledger)}</LEDGERNAME><ISDEEMEDPOSITIVE>No</ISDEEMEDPOSITIVE><AMOUNT>${Math.abs(r.amount).toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>\n`;
+    if(r.vat_amount>0) x+=`     <ALLLEDGERENTRIES.LIST><LEDGERNAME>Input VAT</LEDGERNAME><ISDEEMEDPOSITIVE>Yes</ISDEEMEDPOSITIVE><AMOUNT>${(-Math.abs(r.vat_amount)).toFixed(2)}</AMOUNT></ALLLEDGERENTRIES.LIST>\n`;
+    x+=`    </VOUCHER>\n   </TALLYMESSAGE>\n`; });
+  x+=`  </REQUESTDATA>\n </IMPORTDATA></BODY>\n</ENVELOPE>`; return x;
+}
+$('#dlXml').onclick=()=>{ if(!ENTRIES.length){toast('No data');return;} const x=buildXml(); dl('tally-import.xml',x,'application/xml'); toast('Tally XML downloaded'+erpWarn()); };
+
+/* Native Tally Day Book export format: two balanced lines per voucher, DD-MMM-YYYY */
+function tallyDate(yyyymmdd){ return yyyymmdd.slice(6,8)+'-'+MN[+yyyymmdd.slice(4,6)]+'-'+yyyymmdd.slice(0,4); }
+function buildDaybookCSV(){
+  const rows=toTallyEntries();
+  const out=[['Date','Voucher Type','Voucher No.','Ledger Name','Debit','Credit','Narration'].join(',')];
+  rows.forEach((r,i)=>{
+    const d=tallyDate(r.date), no=i+1, amt=Math.abs(r.amount), vat=Math.abs(+r.vat_amount||0);
+    out.push([d,r.voucher_type,no,r.debit_ledger,amt.toFixed(2),'',r.narration].map(csvCell).join(','));
+    if(vat>0) out.push(['','','', 'Input VAT',vat.toFixed(2),'',''].map(csvCell).join(','));
+    out.push(['','','',r.credit_ledger,'',round2(amt+vat).toFixed(2),''].map(csvCell).join(','));
+  });
+  return out.join('\n');
+}
+refreshErp();
+
+/* ============ live push ============ */
+$('#pingTally').onclick=async()=>{ setStatus('Pinging localhost:9000…');
+  try{ await fetch('http://localhost:9000',{method:'GET',mode:'no-cors'}); setStatus('Sent a probe to :9000. If Tally is running with the gateway on, it responded (browser hides the body for cross-origin — the direct push still works).'); }
+  catch(e){ setStatus('⚠ Could not reach :9000. Start TallyPrime and enable the gateway (Step 5, right).'); } };
+$('#pushDirect').onclick=async()=>{ if(!ENTRIES.length){toast('No data');return;} setStatus('Posting XML to localhost:9000…');
+  try{ await fetch('http://localhost:9000',{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/xml;charset=utf-8'},body:buildXml()});
+    setStatus('✅ XML posted to Tally :9000. Check your Day Book. (Browsers hide the cross-origin reply — use the local bridge for a confirmed count.)'); }
+  catch(e){ setStatus('⚠ '+e.message+' — TallyPrime not reachable on :9000.'); } };
+$('#pushBridge').onclick=async()=>{ if(!ENTRIES.length){toast('No data');return;} setStatus('Posting to local bridge :5000…');
+  try{ const r=await fetch('http://localhost:5000/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({entries:toTallyEntries()})});
+    const j=await r.json(); setStatus((j.success?'✅ ':'⚠ ')+(j.message||'')); toast(j.success?'Imported to Tally':'Push failed'); }
+  catch(e){ setStatus('⚠ Bridge not running. Start it: python api_server.py  (Step 5 below).'); } };
+function setStatus(m){ $('#pushStatus').textContent=m; }
+$('#copyCmds').onclick=()=>{ navigator.clipboard.writeText('pip install -r requirements.txt\nexport ANTHROPIC_API_KEY="sk-ant-..."\npython api_server.py\n# or batch:\npython main.py entries.csv').then(()=>toast('Commands copied')); };
+
+
+/* ============ receipt OCR ============ */
+const CATS=[
+  [/petrol|\bfuel\b|adnoc|enoc|eppco|emarat|diesel|gas station/i,'Fuel & Transport'],
+  [/carrefour|lulu|spinneys|grocery|supermarket|hypermarket|choithram|west zone|nesto/i,'Groceries'],
+  [/restaurant|cafe|coffee|starbucks|costa|mcdonald|kfc|pizza|dining|bakery|shawarma|food/i,'Meals & Entertainment'],
+  [/dewa|sewa|addc|etisalat|\bdu\b|electricity|water bill|internet|utility|telecom/i,'Utilities'],
+  [/pharmacy|hospital|clinic|medical|aster|medicine|dental/i,'Medical'],
+  [/hotel|booking|airlines|emirates|flydubai|air arabia|travel|\btaxi\b|careem|\buber\b|\brta\b|\bmetro\b|parking/i,'Travel'],
+  [/office|stationer|print|paper|toner|\bink\b|amazon|\bnoon\b|technology|laptop|electronics/i,'Office Expenses'],
+];
+function guessCat(t){ for(const [re,c] of CATS) if(re.test(t)) return c; return 'General Expenses'; }
+function extractTotal(text){
+  const cur='(?:aed|dhs|dh|rs|inr|\\$)?\\s*([0-9]{1,3}(?:,[0-9]{3})*\\.[0-9]{1,2}|[0-9]+\\.[0-9]{2}|[0-9]{2,})';
+  let cand=0;
+  text.split('\n').forEach(l=>{
+    if(/total|amount|grand|balance|due|net pay|to pay/i.test(l) && !/sub\s*-?\s*total|vat|tax|change|tender|cash/i.test(l)){
+      const re=new RegExp(cur,'gi'); let m,last=0; while((m=re.exec(l))) last=num(m[1]); if(last>cand)cand=last;
+    }
+  });
+  if(cand) return round2(cand);
+  let best=0,m; const re=new RegExp(cur,'gi'); while((m=re.exec(text))){const v=num(m[1]); if(v>best&&v<1e7)best=v;} return round2(best);
+}
+function findReceiptDate(text){
+  const pats=[/\b(\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2})\b/, /\b(\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4})\b/, /\b(\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]?\d{2,4})\b/];
+  for(const p of pats){ const m=text.match(p); if(m){ const d=parseDate(m[1]); if(d && d<='2100-01-01') return d; } }
+  return new Date().toISOString().slice(0,10);
+}
+function parseReceipt(text,fname){
+  const lines=text.split('\n').map(s=>s.trim()).filter(s=>s.length>1);
+  const vendor=(lines.find(l=>/[A-Za-z]{3}/.test(l)&&!/receipt|invoice|tel|date|vat|trn/i.test(l))||fname.replace(/\.\w+$/,'')).slice(0,48);
+  const amount=extractTotal(text);
+  const date=findReceiptDate(text);
+  const category=guessCat(text);
+  const trn=(text.match(/trn[:\s#]*([0-9]{8,})/i)||[])[1]||'';
+  const details=lines.slice(0,3).join(' · ').slice(0,90);
+  return {vendor,amount,date,category,trn,details};
+}
+
+wireDrop('dropRcpt','inpRcpt','receipt');
+async function handleReceipts(files){
+  if(typeof Tesseract==='undefined'){toast('OCR engine still loading — try again in a moment');return;}
+  const box=$('#rcptResults');
+  for(const f of files){
+    const rowId='r'+(UID);
+    box.insertAdjacentHTML('afterbegin',`<div class="card" id="${rowId}" style="margin-bottom:10px"><b>📸 ${esc(f.name)}</b> <span class="note" style="margin:0">· reading…</span></div>`);
+    try{
+      $('#ocrStatus').textContent='Reading '+f.name+'… (first scan downloads the OCR model, ~10s)';
+      const {data}=await Tesseract.recognize(f,'eng');
+      const r=parseReceipt(data.text||'',f.name);
+      const bank=$('#cfgBank').value.trim()||'ADCB Current A/c';
+      ENTRIES.push({ id:UID++, date:r.date, particulars:r.vendor+(r.details?(' — '+r.details):''),
+        voucherType:'Payment', debit:r.amount, credit:0, drLedger:r.category, crLedger:bank,
+        vat:0, ref:r.trn, source:'receipt:'+f.name });
+      document.getElementById(rowId).innerHTML=
+        `<div style="display:grid;grid-template-columns:1fr 110px 150px;gap:10px;align-items:center">
+          <div><b>${esc(r.vendor)}</b><div class="note" style="margin:0">${esc(r.details||'')}</div></div>
+          <div><span class="tag tc">${esc(r.category)}</span></div>
+          <div style="text-align:right"><div style="font-family:var(--ff-mono);color:var(--dr);font-weight:700">AED ${money(r.amount)}</div><div class="note" style="margin:0">${r.date}</div></div>
+         </div><div class="note" style="margin-top:8px">✅ Added to ledger${r.trn?(' · TRN '+r.trn):''} — edit or delete in <b>Entries</b>.</div>`;
+    }catch(e){ document.getElementById(rowId).innerHTML=`<b>📸 ${esc(f.name)}</b> <span class="note" style="margin:0;color:var(--terracotta)">· ⚠ ${esc(e.message)}</span>`; }
+  }
+  $('#ocrStatus').textContent='Done. Your ledger below updated — head to Dashboard or Export when ready.';
+  commit();
+}
+
+
+/* ============ categories + Net Worth ============ */
+const INCOME_SOURCES=['Salary','Business Profit','Professional Fees','Dividend Income','Interest Income','Rental Income','Capital Gains','Bonus','Commission','Pension','Gift Received','Other Income'];
+const EXPENSE_CATS=['Rent / Housing','Utilities','Groceries','Travel','Fuel & Transport','Meals & Entertainment','Medical','Education','Insurance','Zakat','Charity / Sadaqah','Gifts','Shopping','Subscriptions','Bank Charges','Government Fees','Office Expenses','Repairs & Maintenance','Miscellaneous'];
+const ASSET_TYPES=['Bank Account','Cash','Property / Real Estate','Investments / Stocks','Vehicle','Gold / Jewellery','Business Equity','Receivables','Other'];
+const LIAB_TYPES=['Loan','Credit Card','Mortgage','Car Finance','Payables','Other'];
+function fillSel(id,arr){ const el=$('#'+id); if(el) el.innerHTML=arr.map(x=>`<option>${x}</option>`).join(''); }
+fillSel('aType',ASSET_TYPES); fillSel('lType',LIAB_TYPES);
+
+/* ============ Zoho-style bulk entry grid ============ */
+const BULK_TYPES=['Payment','Receipt','Contra','Journal'];
+const PAID_METHODS=['Cash','Bank','Bank Transfer','Cheque','Credit Card','Debit Card','Wire Transfer (International / SWIFT)','Online (PayPal / Stripe)'];
+function bulkRowHTML(){
+  return `<tr class="brow">
+    <td><input type="date" class="bd"></td>
+    <td><select class="bt">${BULK_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></td>
+    <td><input class="bc" list="ledgersDL" placeholder="e.g. Groceries"></td>
+    <td><input type="number" class="ba" step="0.01" placeholder="0.00"></td>
+    <td><input type="number" class="bv" step="0.01" placeholder="auto"></td>
+    <td><select class="bp"><option value="">— method —</option>${PAID_METHODS.map(m=>`<option>${m}</option>`).join('')}</select></td>
+    <td><input class="br" placeholder="INV-001"></td>
+    <td><input class="bn" placeholder="Note"></td>
+    <td><button class="btn ghost bx" title="Remove row">✕</button></td>
+  </tr>`;
+}
+function wireRow(tr){
+  tr.querySelector('.bx').onclick=()=>{ const b=$('#bulkBody'); tr.remove(); if(!b.querySelector('tr')) bulkAddRows(10); };
+  const amt=tr.querySelector('.ba'), vat=tr.querySelector('.bv');
+  amt.oninput=()=>{ if(!vat.dataset.touched) vat.value=num(amt.value)?round2(num(amt.value)*0.05):''; };
+  vat.oninput=()=>{ vat.dataset.touched='1'; };
+}
+function bulkAddRows(n){ const b=$('#bulkBody'); if(!b)return; for(let i=0;i<n;i++){ b.insertAdjacentHTML('beforeend',bulkRowHTML()); wireRow(b.lastElementChild); } }
+function postBulk(){
+  const rows=[...$('#bulkBody').querySelectorAll('tr.brow')]; let n=0;
+  rows.forEach(tr=>{
+    const d=tr.querySelector('.bd').value, a=num(tr.querySelector('.ba').value);
+    if(!d||!a) return;
+    const vt=tr.querySelector('.bt').value, isR=vt==='Receipt';
+    const cat=tr.querySelector('.bc').value.trim(), paid=tr.querySelector('.bp').value.trim();
+    let dr,cr; if(isR){ cr=cat||'Income'; dr=paid||'Cash'; } else { dr=cat||'Expenses'; cr=paid||'Cash'; }
+    ENTRIES.push({ id:UID++, date:d, particulars:tr.querySelector('.bn').value.trim()||cat||'Manual entry',
+      voucherType:vt, debit:isR?0:round2(a), credit:isR?round2(a):0, drLedger:dr, crLedger:cr,
+      category:cat, vat:round2(num(tr.querySelector('.bv').value)), ref:tr.querySelector('.br').value.trim(), source:'bulk-manual' });
+    n++;
+  });
+  if(!n){ toast('Fill at least a Date and Amount on a row'); return; }
+  $('#bulkBody').innerHTML=''; bulkAddRows(10);
+  commit(); toast('Posted '+n+' row'+(n>1?'s':'')+' to the ledger');
+}
+if($('#bulkBody')){
+  bulkAddRows(10);
+  $('#bulkBody').addEventListener('input',e=>{
+    const b=$('#bulkBody'), tr=e.target.closest('tr');
+    if(tr && tr===b.lastElementChild){
+      const has=[...tr.querySelectorAll('input,select')].some(el=>el.value && String(el.value).trim()!=='');
+      if(has) bulkAddRows(1);
+    }
+  });
+  const bp=$('#bulkPost'); if(bp) bp.onclick=postBulk;
+  const ba=$('#bulkAdd'); if(ba) ba.onclick=()=>bulkAddRows(50);
+  const bc=$('#bulkClearRows'); if(bc) bc.onclick=()=>{ $('#bulkBody').innerHTML=''; bulkAddRows(10); };
+  /* paste a whole range from Excel/CSV straight into the grid (up to 1,000 rows) */
+  const BCOLS=8;
+  function toISO(v){ v=String(v||'').trim(); if(!v) return '';
+    if(/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+    let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+    if(m){ let d=+m[1],mo=+m[2],y=+m[3]; if(y<100)y+=2000; if(mo>12&&d<=12){const t=d;d=mo;mo=t;} return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'); }
+    const dt=new Date(v); if(!isNaN(dt)) return dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    return ''; }
+  function cellEl(tr,ci){ const td=tr.querySelectorAll('td')[ci]; return td?td.querySelector('input,select'):null; }
+  const bb=$('#bulkBody');
+  if(bb) bb.addEventListener('paste',e=>{
+    const txt=(e.clipboardData||window.clipboardData).getData('text')||'';
+    if(!/[\t\n]/.test(txt)) return;
+    e.preventDefault();
+    const startTd=e.target.closest('td'), startTr=e.target.closest('tr');
+    const startCol=[...startTr.children].indexOf(startTd);
+    let rows=[...bb.querySelectorAll('tr.brow')]; let rowIdx=rows.indexOf(startTr);
+    let lines=txt.replace(/\r/g,'').split('\n'); if(lines.length&&lines[lines.length-1]==='') lines.pop();
+    if(lines.length>1000){ lines=lines.slice(0,1000); toast('Pasted the first 1,000 rows'); }
+    lines.forEach((line,li)=>{
+      let tr=bb.querySelectorAll('tr.brow')[rowIdx+li];
+      while(!tr){ bulkAddRows(1); tr=bb.lastElementChild; }
+      line.split('\t').forEach((val,ci)=>{ const c=startCol+ci; if(c>=BCOLS) return;
+        const el=cellEl(tr,c); if(!el) return;
+        el.value=(c===0)?toISO(val):String(val).trim();
+        el.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    });
+    bulkAddRows(1);
+    toast('Pasted '+lines.length+' row'+(lines.length>1?'s':'')+' — review, then Post all rows');
+  });
+}
+
+function catOf(e,flow){
+  if(e.category&&String(e.category).trim()) return e.category;
+  if(flow==='in') return e.crLedger||'Uncategorised income';
+  if(e.drLedger) return e.drLedger;
+  // same keyword pass the downloaded report uses, so screen and export agree
+  const txt=((e.particulars||'')+' '+(e.drLedger||'')+' '+(e.crLedger||'')).toLowerCase();
+  for(const [re,c] of CATS) if(re.test(txt)) return c;
+  return 'Uncategorised expense';
+}
+function breakdownHTML(title,obj,kind){
+  const rows=Object.entries(obj).sort((a,b)=>b[1]-a[1]);
+  const total=rows.reduce((s,r)=>s+r[1],0), max=Math.max(1,...rows.map(r=>r[1]));
+  let h=`<div class="card infog"><h3>${esc(title)} <span class="tot">${money(total)}</span></h3><div class="bars">`;
+  if(!rows.length) h+='<div class="note">No data yet.</div>';
+  rows.forEach(([k,v])=>{ const pct=total?Math.round(v/total*100):0;
+    h+=`<div class="bar" style="grid-template-columns:148px 1fr 122px">
+    <div class="mlab nm" title="${esc(k)}" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(k)}</div>
+    <div class="track ${kind}"><div class="fill" style="width:${Math.max(2,v/max*100)}%"></div></div>
+    <div class="mlab amt">${money(v)} <span class="pct">${pct}%</span></div></div>`; });
+  return h+'</div></div>';
+}
+function regList(arr){ if(!arr.length) return '<div class="note">Nothing added yet.</div>';
+  let h='<div class="tree">'; arr.forEach(x=>{ h+=`<div class="trow tx" style="grid-template-columns:1fr 130px 120px 40px">
+    <div class="c-lab">${esc(x.name)}</div><div class="c-lab" style="font-size:12px;color:var(--mute)">${esc(x.type)}</div>
+    <div class="num">${money(x.value)}</div><div class="cnt clk" data-del="${x.id}" style="color:var(--terracotta);cursor:pointer">✕</div></div>`; });
+  return h+'</div>';
+}
+function renderNetworth(){
+  if(!$('#nwSummary')) return;
+  const inc={},exp={};
+  ENTRIES.forEach(e=>{ if(e.credit>0){const k=catOf(e,'in'); inc[k]=(inc[k]||0)+e.credit;} if(e.debit>0){const k=catOf(e,'out'); exp[k]=(exp[k]||0)+e.debit;} });
+  const totalIn=Object.values(inc).reduce((s,v)=>s+v,0), totalOut=Object.values(exp).reduce((s,v)=>s+v,0);
+  const assetsT=ASSETS.reduce((s,a)=>s+(+a.value||0),0), liabsT=LIABS.reduce((s,l)=>s+(+l.value||0),0);
+  const netWorth=assetsT-liabsT, savings=totalIn-totalOut;
+  const col=v=>v>=0?'var(--sage-d)':'var(--dr)';
+  $('#nwSummary').innerHTML=`<div class="kpis">
+    <div class="kpi net"><div class="lab">Net Worth</div><div class="val" style="color:${col(netWorth)}">${money(netWorth)}</div></div>
+    <div class="kpi cr"><div class="lab">Total Assets</div><div class="val">${money(assetsT)}</div></div>
+    <div class="kpi dr"><div class="lab">Total Liabilities</div><div class="val">${money(liabsT)}</div></div>
+    <div class="kpi cnt"><div class="lab">Net Savings · income − expense</div><div class="val" style="color:${col(savings)}">${money(savings)}</div></div>
+  </div>`;
+  $('#assetList').innerHTML=regList(ASSETS); $('#liabList').innerHTML=regList(LIABS);
+  $('#assetList').querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{ASSETS=ASSETS.filter(a=>a.id!=x.dataset.del);commit();});
+  $('#liabList').querySelectorAll('[data-del]').forEach(x=>x.onclick=()=>{LIABS=LIABS.filter(l=>l.id!=x.dataset.del);commit();});
+  $('#nwBreakdown').innerHTML=`<div class="grid2">${breakdownHTML('Income by source',inc,'cr')}${breakdownHTML('Expenses by category',exp,'dr')}</div>`;
+}
+$('#addAsset').onclick=()=>{ const n=$('#aName').value.trim(), v=num($('#aVal').value); if(!n||!v){toast('Name and value required');return;}
+  ASSETS.push({id:NWID++,name:n,type:$('#aType').value,value:round2(v)}); $('#aName').value='';$('#aVal').value=''; commit(); toast('Asset added'); };
+$('#addLiab').onclick=()=>{ const n=$('#lName').value.trim(), v=num($('#lVal').value); if(!n||!v){toast('Name and value required');return;}
+  LIABS.push({id:NWID++,name:n,type:$('#lType').value,value:round2(v)}); $('#lName').value='';$('#lVal').value=''; commit(); toast('Liability added'); };
+
+/* restore any data saved in this browser + first render */
+loadState(); commit();
+</script>
+
+<script>
+/* ===== Expenses — QuickBooks-style report exports (CSV/Excel/PDF/Word/HTML) ===== */
+(function(){
+  function E(){ return (typeof ENTRIES!=='undefined'&&Array.isArray(ENTRIES))?ENTRIES:[]; }
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function n2(v){v=Number(v||0);return v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function catOf(e){
+    if(e.category&&String(e.category).trim()) return e.category;
+    var txt=((e.particulars||'')+' '+(e.drLedger||'')+' '+(e.crLedger||'')).toLowerCase();
+    try{ if(typeof CATS!=='undefined'){ for(var i=0;i<CATS.length;i++){ if(CATS[i][0].test(txt)) return CATS[i][1]; } } }catch(_){}
+    return Number(e.debit)>0 ? (e.drLedger||'Uncategorised expense') : (e.crLedger||'Income');
+  }
+  function model(){
+    var rows=E().slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+    var totD=0,totC=0,cats={},months={};
+    rows.forEach(function(e){var d=Number(e.debit||0),c=Number(e.credit||0);totD+=d;totC+=c;
+      var k=catOf(e); cats[k]=cats[k]||{cat:k,exp:0,inc:0,n:0}; cats[k].exp+=d;cats[k].inc+=c;cats[k].n++;
+      var m=String(e.date||'').slice(0,7); if(m){months[m]=months[m]||{m:m,exp:0,inc:0};months[m].exp+=d;months[m].inc+=c;}});
+    var dates=rows.map(function(e){return e.date;}).filter(Boolean);
+    var range=dates.length?(dates[0]===dates[dates.length-1]?dates[0]:dates[0]+' → '+dates[dates.length-1]):'—';
+    return {rows:rows,totD:totD,totC:totC,net:totC-totD,
+      cats:Object.keys(cats).map(function(k){return cats[k];}).sort(function(a,b){return b.exp-a.exp;}),
+      months:Object.keys(months).map(function(k){return months[k];}).sort(function(a,b){return a.m.localeCompare(b.m);}),
+      range:range};
+  }
+  function head(){var now=new Date();return {title:'Zainab — Expense Report',
+    sub:'Period '+model().range+' · compiled '+now.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+E().length+' entries'};}
+  function guard(){ if(!E().length){ alert('No entries yet — add or import expenses first.'); return false; } return true; }
+  function dlBlob(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1500);}
+  var LEDGER_HEAD=['Date','Particulars','Category','Type','Dr Ledger','Cr Ledger','Debit','Credit','VAT','Reference'];
+  function ledgerRows(m){return m.rows.map(function(e){return [e.date||'',e.particulars||'',catOf(e),e.voucherType||'',e.drLedger||'',e.crLedger||'',Number(e.debit||0),Number(e.credit||0),Number(e.vat||0),e.ref||''];});}
+
+  function csv(){ if(!guard())return; var m=model(),h=head();
+    function q(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+    var L=[]; function add(r){L.push(r.map(q).join(','));}
+    add([h.title]);add([h.sub]);add([]);
+    add(['LEDGER (date-wise)']);add(LEDGER_HEAD);
+    m.rows.forEach(function(e){add([e.date,e.particulars,catOf(e),e.voucherType,e.drLedger,e.crLedger,Number(e.debit||0).toFixed(2),Number(e.credit||0).toFixed(2),Number(e.vat||0).toFixed(2),e.ref]);});
+    add(['','','','','','TOTAL',m.totD.toFixed(2),m.totC.toFixed(2),'','']);add([]);
+    add(['EXPENSES / INCOME BY CATEGORY']);add(['Category','Entries','Expense (Dr)','Income (Cr)']);
+    m.cats.forEach(function(c){add([c.cat,c.n,c.exp.toFixed(2),c.inc.toFixed(2)]);});
+    add(['TOTAL','',m.totD.toFixed(2),m.totC.toFixed(2)]);add([]);
+    add(['BY MONTH']);add(['Month','Expenses','Income','Net']);
+    m.months.forEach(function(x){add([x.m,x.exp.toFixed(2),x.inc.toFixed(2),(x.inc-x.exp).toFixed(2)]);});
+    dlBlob(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Zainab-Expense-Report.csv');
+  }
+  function excel(){ if(!guard())return; if(typeof XLSX==='undefined'){alert('Excel engine still loading.');return;}
+    var m=model(),h=head(),wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[h.title],[h.sub],[],LEDGER_HEAD].concat(ledgerRows(m)).concat([['','','','','','TOTAL',m.totD,m.totC,'','']])),'Ledger');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Category','Entries','Expense (Dr)','Income (Cr)']].concat(m.cats.map(function(c){return [c.cat,c.n,c.exp,c.inc];})).concat([['TOTAL','',m.totD,m.totC]])),'By Category');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Month','Expenses','Income','Net']].concat(m.months.map(function(x){return [x.m,x.exp,x.inc,x.inc-x.exp];}))),'By Month');
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([[h.title],[h.sub],[],['Total expenses (Dr)',m.totD],['Total income (Cr)',m.totC],['Net',m.net],['Entries',E().length]]),'Summary');
+    XLSX.writeFile(wb,'Zainab-Expense-Report.xlsx');
+  }
+  function reportHtml(){ var m=model(),h=head();
+    function tbl(head,rows){return '<table><tr>'+head.map(function(x){return '<th>'+esc(x)+'</th>';}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c,i){return '<td'+(i>=head.length-2&&typeof c==='number'?' class="num"':'')+'>'+(typeof c==='number'?n2(c):esc(c))+'</td>';}).join('')+'</tr>';}).join('')+'</table>';}
+    var cat=tbl(['Category','Entries','Expense (Dr)','Income (Cr)'],m.cats.map(function(c){return [c.cat,c.n,c.exp,c.inc];}).concat([['TOTAL','',m.totD,m.totC]]));
+    var mon=tbl(['Month','Expenses','Income','Net'],m.months.map(function(x){return [x.m,x.exp,x.inc,x.inc-x.exp];}));
+    var led=tbl(LEDGER_HEAD,m.rows.map(function(e){return [e.date,e.particulars,catOf(e),e.voucherType,e.drLedger,e.crLedger,Number(e.debit||0),Number(e.credit||0),Number(e.vat||0),e.ref];}));
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(h.title)+'</title>'
+     +'<style>body{font-family:Lato,Arial,sans-serif;color:#1a1416;max-width:1000px;margin:24px auto;padding:0 18px}'
+     +'h1{font-family:"Playfair Display",Georgia,serif;color:#123829;border-bottom:3px solid #426ca2;padding-bottom:8px}'
+     +'.sub{color:#5c5257;font-size:13px;margin-bottom:18px}h2{font-family:"Playfair Display",serif;color:#1A4F3A;font-size:19px;margin:26px 0 6px}'
+     +'.kpis{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 8px}.kpi{border:1px solid #d1daee;border-top:3px solid #1A4F3A;border-radius:10px;padding:10px 16px}'
+     +'.kpi .n{font-size:20px;font-weight:800;font-family:"Playfair Display",serif}.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#5c5257}'
+     +'table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}th,td{border:1px solid #d1daee;padding:6px 9px;text-align:left}'
+     +'td.num{text-align:right;font-variant-numeric:tabular-nums}th{background:#f3f6fb;color:#5c5257;font-size:11px;text-transform:uppercase;letter-spacing:.4px}</style></head><body>'
+     +'<h1>'+esc(h.title)+'</h1><div class="sub">'+esc(h.sub)+'</div>'
+     +'<div class="kpis"><div class="kpi"><div class="n">'+n2(m.totD)+'</div><div class="l">Total expenses</div></div>'
+     +'<div class="kpi"><div class="n">'+n2(m.totC)+'</div><div class="l">Total income</div></div>'
+     +'<div class="kpi"><div class="n">'+n2(m.net)+'</div><div class="l">Net</div></div>'
+     +'<div class="kpi"><div class="n">'+E().length+'</div><div class="l">Entries</div></div></div>'
+     +'<h2>By category</h2>'+cat+'<h2>By month</h2>'+mon+'<h2>Ledger (date-wise)</h2>'+led
+     +'<p style="margin-top:26px;color:#8a7f83;font-size:12px">Zainab — Expense Report · zainabaccountingservices.com/tools/expense-capture</p></body></html>';
+  }
+  function html(){ if(!guard())return; dlBlob(new Blob([reportHtml()],{type:'text/html'}),'Zainab-Expense-Report.html'); }
+  function word(){ if(!guard())return; dlBlob(new Blob(['﻿'+reportHtml()],{type:'application/msword'}),'Zainab-Expense-Report.doc'); }
+  function pdf(){ if(!guard())return; var J=window.jspdf&&window.jspdf.jsPDF;
+    if(!J||!J.API.autoTable){alert('PDF engine still loading — try again in a moment.');return;}
+    var m=model(),h=head(),doc=new J({unit:'pt',format:'a4'});
+    doc.setFont('times','bold');doc.setFontSize(17);doc.setTextColor(74,0,0);doc.text(h.title,40,48);
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(110,110,110);doc.text(h.sub,40,64);
+    function T(title,head2,body,y){doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(74,0,0);doc.text(title,40,y);
+      doc.autoTable({startY:y+6,head:[head2],body:body,margin:{left:40,right:40},styles:{fontSize:7.5,cellPadding:3,overflow:'linebreak'},
+        headStyles:{fillColor:[153,0,0],textColor:255},alternateRowStyles:{fillColor:[250,245,244]},theme:'grid'});return doc.lastAutoTable.finalY+22;}
+    var y=T('Summary',['Metric','Amount'],[['Total expenses (Dr)',n2(m.totD)],['Total income (Cr)',n2(m.totC)],['Net',n2(m.net)],['Entries',String(E().length)]],86);
+    y=T('By category',['Category','Entries','Expense','Income'],m.cats.map(function(c){return [c.cat,String(c.n),n2(c.exp),n2(c.inc)];}).concat([['TOTAL','',n2(m.totD),n2(m.totC)]]),y);
+    y=T('By month',['Month','Expenses','Income','Net'],m.months.map(function(x){return [x.m,n2(x.exp),n2(x.inc),n2(x.inc-x.exp)];}),y);
+    T('Ledger (date-wise)',['Date','Particulars','Category','Dr','Cr'],m.rows.map(function(e){return [e.date||'',String(e.particulars||'').slice(0,44),catOf(e).slice(0,22),n2(e.debit||0),n2(e.credit||0)];}),y);
+    doc.setFontSize(8);doc.setTextColor(150,150,150);doc.text('Zainab — Expense Report · zainabaccountingservices.com/tools/expense-capture',40,doc.internal.pageSize.getHeight()-20);
+    doc.save('Zainab-Expense-Report.pdf');
+  }
+  window.EXP={csv:csv,excel:excel,pdf:pdf,word:word,html:html};
+  function mount(){ var dash=document.getElementById('dashBody'); if(!dash||document.getElementById('expReportBar'))return;
+    var bar=document.createElement('div'); bar.className='exp-report-bar'; bar.id='expReportBar';
+    bar.innerHTML='<span class="eyebrow">QuickBooks-style report — download</span>'
+      +'<button class="btn primary" onclick="EXP.excel()">⬇ Excel</button>'
+      +'<button class="btn ghost" onclick="EXP.csv()">⬇ CSV</button>'
+      +'<button class="btn ghost" onclick="EXP.pdf()">⬇ PDF</button>'
+      +'<button class="btn ghost" onclick="EXP.word()">⬇ Word</button>'
+      +'<button class="btn ghost" onclick="EXP.html()">⬇ HTML</button>';
+    dash.parentNode.insertBefore(bar,dash);
+  }
+  function mountUpload(){ var lw=document.getElementById('liveWrap'); if(!lw||document.getElementById('expReportBarU'))return;
+    var bar=document.createElement('div'); bar.className='exp-report-bar'; bar.id='expReportBarU';
+    bar.innerHTML='<span class="eyebrow" style="margin:0 8px 0 0">⬇ Download everything captured — one consolidated, auto-categorised report</span>'
+      +'<button class="btn primary" onclick="EXP.excel()">Excel</button>'
+      +'<button class="btn ghost" onclick="EXP.csv()">CSV</button>'
+      +'<button class="btn ghost" onclick="EXP.pdf()">PDF</button>'
+      +'<button class="btn ghost" onclick="EXP.word()">Word</button>'
+      +'<button class="btn ghost" onclick="EXP.html()">HTML</button>';
+    lw.parentNode.insertBefore(bar,lw);
+  }
+  function mountAll(){ mount(); mountUpload(); }
+  if(document.readyState!=='loading') mountAll(); else document.addEventListener('DOMContentLoaded',mountAll);
+})();
+</script>
+<section class="zt-band"><div class="zt-wrap"><img src="../../assets/zainab-avatar.svg" alt="" width="140" height="146">
+<div><h2>Want us to do this for you every month?</h2><p>Zainab Accounting Services keeps books, reconciles accounts and prepares statements for businesses and CPA firms across the USA and Canada.</p>
+<p><a class="zt-btn" href="../../#shop">Shop your services</a> <a class="zt-btn ghost" href="../../#contact">Request a quote</a></p></div></div></section>
+</body>
+</html>

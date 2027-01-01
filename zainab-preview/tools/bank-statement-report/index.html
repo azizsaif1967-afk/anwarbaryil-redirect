@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Auditor-Style Report Builder for US &amp; Canadian Accountants</title>
+<meta name="description" content="Free tool for accountants in the the USA and Canada. Turn bank statements and books into an auditor-style A4 report in your browser. Nothing is uploaded.">
+<link rel="canonical" href="https://zainabaccountingservices.com/tools/bank-statement-report/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230054a5'/%3E%3Ctext x='50' y='70' font-size='52' text-anchor='middle' fill='%2304b010' font-family='Arial' font-weight='bold'%3EF%3C/text%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Auditor-Style Financial Report Builder","url":"https://zainabaccountingservices.com/tools/bank-statement-report/","applicationCategory":"FinanceApplication","operatingSystem":"Any (web)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Upload bank statements (Excel, CSV, password-protected PDF, Word) and books, reconcile, and generate a Big-4 auditor-style financial report as a print-perfect A4 PDF."}</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#0054a5;--acc-d:#003f7d;--acc-deep:#0a2e6b;--gold:#04b010;
+  --ink:#1a1c22;--muted:#5a626e;--line:#e3e2e6;--soft:#f7f6f8;
+  --navy:#0A2540;--rgold:#C69A3F;--rmut:#5A6673;--rline:#D6DDE4;--rpale:#F4F6F8;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Lato,-apple-system,'Segoe UI',sans-serif;color:var(--ink);background:#fff;line-height:1.6}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1160px;margin:0 auto;padding:0 22px}
+header.site{background:linear-gradient(160deg,var(--acc-d),var(--acc-deep));color:#fff;padding:20px 0;border-bottom:3px solid var(--gold)}
+header.site .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.brand{display:flex;align-items:center;gap:11px;font-size:13px;font-weight:700;letter-spacing:2.2px;text-transform:uppercase;color:#fff}
+.brand .mark{width:34px;height:34px;border-radius:7px;background:var(--acc);display:grid;place-items:center;color:#fff;font-weight:900;font-size:15px;border:1px solid rgba(255,255,255,.35)}
+header.site nav{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:700}
+header.site nav a{border:1.5px solid rgba(255,255,255,.4);padding:7px 15px;border-radius:100px}
+header.site nav a:hover{background:#fff;color:var(--acc-deep)}
+.privacy{background:linear-gradient(90deg,#edf0f8,#fdf3d0);border-bottom:2px solid var(--gold);padding:10px 0;font-size:14px;color:#232937;text-align:center}
+.privacy b{color:#181c25}
+.hero{padding:40px 0 6px;text-align:center}
+.eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-family:'Playfair Display',Georgia,serif;font-size:38px;font-weight:800;line-height:1.12;margin:10px 0 12px}
+.hero h1 em{color:var(--acc);font-style:normal}
+.hero p{max-width:700px;margin:0 auto;color:var(--muted);font-size:16px}
+.badge{display:inline-block;margin:14px 4px 0;font-size:12.5px;font-weight:700;color:var(--acc-d);background:var(--soft);border:1px solid var(--line);border-radius:100px;padding:6px 15px}
+.step{margin:26px 0 8px}
+.step h2{font-family:'Playfair Display',serif;font-size:21px;margin-bottom:4px}
+.step h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;font-family:Lato;font-weight:900;margin-right:8px;vertical-align:2px}
+.step .sub{color:var(--muted);font-size:13.5px;margin-bottom:12px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.fld label{display:block;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.fld input,.fld select,.fld textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:14px;background:#fff}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.uprow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.uprow{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px 16px;text-align:center;background:var(--soft);cursor:pointer;transition:.15s}
+.drop.over{border-color:var(--acc);background:#fff}
+.drop h3{font-size:15.5px;margin-bottom:3px}
+.drop p{font-size:12.5px;color:var(--muted)}
+.drop .browse{margin-top:8px;font-size:13px}
+.drop .browse .lnk{color:var(--acc);font-weight:800;text-decoration:underline;cursor:pointer}
+.drop .browse .lnk:hover{color:var(--acc-d)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+.drop .opt{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--acc);border-radius:100px;padding:2px 10px;margin-bottom:6px}
+.drop .opt.o2{background:var(--muted)}
+.flist{list-style:none;margin-top:10px;text-align:left}
+.flist li{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-top:6px;font-size:13px}
+.flist .fn{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:34%}
+.flist .fmt{color:var(--muted);font-size:11.5px;flex:1}
+.flist input{flex:1;min-width:90px;padding:4px 8px;border:1px solid var(--line);border-radius:7px;font-size:12.5px}
+.flist button{border:none;background:none;color:#b3261e;font-size:15px;cursor:pointer}
+.ctr{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0}
+.btn{display:inline-flex;align-items:center;gap:8px;border:none;cursor:pointer;background:var(--acc);color:#fff;font-weight:800;font-size:15px;padding:13px 28px;border-radius:100px;transition:.15s;font-family:inherit}
+.btn:hover{background:var(--acc-d)}
+.btn:disabled{background:#c8c9ce;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--acc-d);border:1.5px solid var(--acc)}
+.btn.sm{font-size:13px;padding:9px 18px}
+#status{text-align:center;font-size:13.5px;color:var(--muted);min-height:20px}
+#errBox{display:none;background:#fdecea;color:#8a1a12;border:1px solid #f5c6c0;border-radius:10px;padding:10px 14px;font-size:13.5px;margin:10px auto;max-width:820px}
+.toolbar{position:sticky;top:0;z-index:50;display:none;background:#fff;border-bottom:1px solid var(--line);padding:10px 0}
+.toolbar .wrap{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+footer.site{background:var(--acc-deep);color:#eee;padding:24px 0;font-size:13px;margin-top:46px}
+footer.site .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+footer.site a{color:var(--gold);font-weight:700}
+/* ======== report (Big-4 statement style — navy & gold) ======== */
+#report{display:none;background:#9aa2ab;padding:26px 0}
+#report .page{width:210mm;min-height:297mm;margin:0 auto 14px;background:#fff;position:relative;
+  font-family:'Helvetica Neue',Arial,sans-serif;color:#1A2530;box-shadow:0 10px 34px rgba(10,20,40,.35);page-break-after:always}
+#report .inner{padding:12mm 16mm 18mm}
+#report .phead{border-bottom:3px solid var(--navy);padding:9mm 16mm 3.5mm;display:flex;justify-content:space-between;align-items:flex-end}
+#report .phead .ent{font-size:8pt;letter-spacing:2.2px;color:var(--rmut);text-transform:uppercase}
+#report .phead .st{font-size:15pt;color:var(--navy);font-weight:700;margin-top:1mm}
+#report .phead .per{font-size:8pt;color:var(--rmut);text-align:right;line-height:1.5}
+#report .goldline{height:1.2mm;background:var(--rgold);width:26mm;margin-top:2mm}
+#report h3{font-size:10.5pt;color:var(--navy);margin:5mm 0 2mm;letter-spacing:.2px;font-family:inherit}
+#report p,#report li{font-size:8.9pt;line-height:1.6}
+#report .small{font-size:7.4pt;line-height:1.55;color:var(--rmut)}
+#report .mut{color:var(--rmut)}
+#report table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#report th{font-size:7.4pt;text-align:right;color:#fff;background:var(--navy);padding:2mm 1.6mm;font-weight:700;letter-spacing:.4px}
+#report th:first-child,#report td:first-child{text-align:left}
+#report td{font-size:8pt;padding:1.7mm 1.6mm;text-align:right;border-bottom:.5px solid var(--rline)}
+#report tr.sec td{font-weight:700;color:var(--navy);border-bottom:none;padding-top:2.6mm;font-size:8.2pt;letter-spacing:.3px}
+#report tr.tot td{font-weight:700;border-top:1.2px solid var(--navy);border-bottom:3px double var(--navy);background:var(--rpale)}
+#report tr.sub td{font-weight:700;border-top:1px solid var(--navy);background:var(--rpale)}
+#report .foot{position:absolute;bottom:7mm;left:16mm;right:16mm;display:flex;justify-content:space-between;font-size:6.8pt;color:var(--rmut);border-top:.5px solid var(--rline);padding-top:1.6mm}
+#report .kpis{display:flex;gap:4mm;margin:4mm 0}
+#report .kpi{flex:1;background:var(--rpale);border-top:2.5px solid var(--rgold);padding:3mm}
+#report .kpi .v{font-size:13pt;font-weight:700;color:var(--navy)}
+#report .kpi .l{font-size:6.6pt;letter-spacing:1px;text-transform:uppercase;color:var(--rmut);margin-top:.8mm;font-weight:700}
+#report .box{border:.5px solid var(--rline);border-left:3px solid var(--rgold);background:var(--rpale);padding:3.2mm 4mm;margin:3.5mm 0;font-size:8.5pt;line-height:1.6}
+#report .notes-note{font-size:7.2pt;color:var(--rmut);font-style:italic}
+#report .tight td{padding:1.25mm 1.3mm;font-size:7.4pt}
+#report .tight th{padding:1.6mm 1.3mm;font-size:6.9pt}
+#report.editing .page{outline:2px dashed var(--rgold);outline-offset:-2px}
+#report.pdfmode{background:#fff;padding:0}
+#report.pdfmode .page{box-shadow:none;margin:0;transform:none}
+/* ======== on-screen dashboard ======== */
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.dk{background:var(--soft);border:1px solid var(--line);border-top:3px solid var(--acc);border-radius:12px;padding:12px 14px}
+.dk .v{font-size:22px;font-weight:900;color:var(--acc-deep)}
+.dk .l{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.dbars{margin-top:14px}
+.dbar{display:grid;grid-template-columns:220px 1fr 110px;gap:10px;align-items:center;font-size:13px;margin-top:6px}
+.dbar .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.dbar .bar{height:12px;border-radius:100px;background:var(--soft);overflow:hidden}
+.dbar .bar i{display:block;height:100%;border-radius:100px}
+.dbar .amt{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+@media(max-width:640px){.dbar{grid-template-columns:120px 1fr 90px}}
+@media(max-width:840px){#report .page{transform-origin:top left;transform:scale(.46);margin-bottom:calc(-297mm*.54 + 14px)}}
+@media print{
+  @page{size:A4;margin:0}
+  body>*:not(#report){display:none!important}
+  #report{display:block!important;background:#fff;padding:0}
+  #report .page{box-shadow:none;margin:0;transform:none}
+}
+
+/* ======== Big-4 auditor-report template (v3) ======== */
+#report .page{font-family:"Times New Roman",Georgia,serif;color:#1a1d21}
+#report .inner p,#report .inner li{text-align:justify}
+#report .cap{font-size:8.2pt;color:var(--rmut);font-style:italic;border-bottom:1.6pt solid var(--navy);padding-bottom:2mm;margin:0 0 3.5mm}
+#report .addr{font-size:9.4pt;color:var(--rmut);margin-bottom:4mm;padding-bottom:2.5mm;border-bottom:1.6pt solid var(--navy)}
+#report .callout{background:#f4f7fa;border-left:2.4pt solid var(--navy);padding:3mm 4mm;font-size:8.6pt;margin:0 0 3.5mm;line-height:1.5;text-align:justify}
+#report .callout.src{background:#f0f3f9;border-left-color:var(--rgold)}
+#report .callout.warn{background:#fbf2f2;border-left-color:#8b1a1a}
+#report .fnote{font-size:7.8pt;color:var(--rmut);line-height:1.5;margin-top:3mm;border-left:1.6pt solid var(--rgold);padding-left:4mm;text-align:justify}
+#report ol.qual,#report ul.proc{margin:0 0 3.5mm 6mm}
+#report ol.qual li,#report ul.proc li{margin-bottom:2.2mm;font-size:8.8pt;line-height:1.55}
+#report .infoT td{padding:1.9mm 3mm;border-bottom:.6pt solid #d8dee5;vertical-align:top;font-size:8.8pt;text-align:left}
+#report .infoT td:first-child{width:40mm;color:var(--navy);font-weight:700;font-size:8.2pt;text-transform:uppercase;letter-spacing:.4px}
+#report .tocT td{padding:1.8mm 0;border-bottom:.6pt dotted #d8dee5;font-size:9pt;text-align:left;border-right:0}
+#report .tocT td:last-child{text-align:right;width:14mm;color:var(--rmut)}
+#report .sigRow{display:flex;gap:14mm;margin-top:9mm}
+#report .sigBox{flex:1}
+#report .sigLine{border-bottom:.8pt solid #1a1d21;height:14mm}
+#report .sigName{font-weight:700;font-size:9.4pt;margin-top:2mm;color:var(--navy)}
+#report .sigMeta{font-size:8pt;color:var(--rmut);line-height:1.5}
+#report .noteB{display:flex;gap:4mm;margin-bottom:2.8mm;break-inside:avoid}
+#report .noteN{width:7mm;flex:0 0 7mm;color:var(--rgold);font-weight:700;font-size:9.4pt;text-align:right}
+#report .noteC b{color:var(--navy);font-size:8.8pt}
+#report .noteC p{font-size:8pt;margin:.6mm 0 0;line-height:1.42}
+#report .oGrid{display:flex;gap:4mm;margin-top:4mm;flex-wrap:wrap}
+#report .oCard{flex:1 1 46%;border:.7pt solid #d8dee5;border-top:2.4pt solid var(--navy);padding:3.5mm}
+#report .oCard .oN{font-size:10pt;font-weight:700;color:var(--navy)}
+#report .oCard .oR{font-size:7.6pt;color:var(--rmut);text-transform:uppercase;letter-spacing:.6px}
+#report .oCard .oS{font-size:14pt;color:var(--navy);margin-top:1.5mm}
+
+</style>
+  <script src="../assets/upload-active.js" defer></script>
+<!-- ca-seo:head:start -->
+<meta property="og:title" content="Free Auditor-Style Report Builder for US &amp; Canadian Accountants">
+<meta property="og:description" content="Free tool for accountants in the the USA and Canada. Turn bank statements and books into an auditor-style A4 report in your browser. Nothing is uploaded.">
+<meta property="og:url" content="https://zainabaccountingservices.com/tools/bank-statement-report/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zainab Accounting Services">
+<meta property="og:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/auditor.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Auditor-Style Report Builder for US &amp; Canadian Accountants">
+<meta name="twitter:description" content="Free tool for accountants in the the USA and Canada. Turn bank statements and books into an auditor-style A4 report in your browser. Nothing is uploaded.">
+<meta name="twitter:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/auditor.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://zainabaccountingservices.com/tools/bank-statement-report/#webpage", "url": "https://zainabaccountingservices.com/tools/bank-statement-report/", "name": "Free Auditor-Style Report Builder for UAE & GCC Accountants", "description": "Free tool for accountants in the the USA and Canada. Turn bank statements and books into an auditor-style A4 report in your browser. Nothing is uploaded.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "url": "https://zainabaccountingservices.com/tools/", "name": "Zainab Accounting Services"}, "author": {"@type": "Person", "name": "Zainab Accounting Services", "url": "https://zainabaccountingservices.com/tools/"}, "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".cax-answer", ".cax-facts"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://zainabaccountingservices.com/tools/"}, {"@type": "ListItem", "position": 2, "name": "Free AI tools for accountants", "item": "https://zainabaccountingservices.com/tools/ai-tools-ca/"}, {"@type": "ListItem", "position": 3, "name": "Auditor-style report", "item": "https://zainabaccountingservices.com/tools/bank-statement-report/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the auditor-style report include?", "acceptedAnswer": {"@type": "Answer", "text": "A cover, a compilation report letter, receipts and payments, a bank summary, a bank reconciliation annexure, notes and a signature page. You can edit any of it before you print."}}, {"@type": "Question", "name": "Can it read password-protected bank statements?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. You type the PDF password in the browser. The password and the file stay on your computer."}}, {"@type": "Question", "name": "Which accounting systems does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Any bank, plus exports from Tally, Focus, Zoho and QuickBooks in Excel, CSV, PDF or Word."}}, {"@type": "Question", "name": "Is it free for firms in Saudi Arabia, Oman, Bahrain and Kuwait?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free in every country. It runs in any browser, so firms across the GCC, Canada and the USA use the same page."}}]}]}</script>
+<!-- ca-seo:head:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/zas-tools.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="zt-bar"><div class="zt-wrap"><a class="zt-logo" href="../../"><img src="../../assets/zas-logo.svg" alt="Zainab Accounting Services" width="220" height="50"></a>
+<nav><a href="../">All free tools</a><a href="../../#shop" class="zt-btn">Shop services</a></nav></div></div>
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="../"><span class="mark">F</span> Zainab</a>
+    <nav><a href="#" id="clearTop" onclick="clearAll(event)" style="background:#fff;color:var(--acc-d);border-color:#fff">🗑 Clear all data</a><a href="../">← All AI tools</a><a href="../../#contact">💬 Talk to Zainab</a></nav>
+  </div>
+</header>
+
+<div class="privacy">
+  <div class="wrap">🔒 <b>100% private — everything happens in YOUR browser, on THIS computer.</b>
+  Your files and figures are <b>never uploaded</b> and <b>no data is stored on any server</b> — there is no server.
+  Close the tab or press <b>“🗑 Clear all data”</b> and everything is gone instantly.</div>
+</div>
+
+<section class="hero wrap">
+  <div class="eyebrow">Staffing, Payroll &amp; Accounting · USA &amp; Canada</div>
+  <h1>Auditor-Style <em>Financial Report</em> Builder</h1>
+  <p>Upload bank statements and books in <b>Excel, CSV, PDF or Word</b> — password-protected PDFs are fine, you'll simply be asked for the password — and generate a <b>Big-4 style financial report</b>: cover, compilation report, receipts &amp; payments, bank summary, bank reconciliation annexure, notes and a signature page. Print it straight to a perfect A4 PDF.</p>
+  <div class="badge">🔒 100% in your browser — nothing is uploaded</div>
+  <div class="badge">🏦 Any bank · Tally · Focus · Zoho · QuickBooks</div>
+</section>
+
+<section class="wrap step">
+  <h2><span class="n">1</span>Engagement details</h2>
+  <div class="sub">These fill the cover, the report letter and the signature page. Everything can still be edited on the report itself before you print.</div>
+  <div class="formgrid">
+    <div class="fld"><label>Company / entity name *</label><input id="fEnt" placeholder="e.g. Horizon General Trading LLC"></div>
+    <div class="fld"><label>Legal form &amp; place</label><input id="fLegal" placeholder="e.g. LLC — USA &amp; Canada"></div>
+    <div class="fld"><label>TRN (optional)</label><input id="fTrn" placeholder="e.g. 100000000000003"></div>
+    <div class="fld"><label>Currency</label><input id="fCur" value="AED"></div>
+    <div class="fld"><label>Period from</label><input id="fFrom" type="date"></div>
+    <div class="fld"><label>Period to</label><input id="fTo" type="date"></div>
+    <div class="fld"><label>Partners / signatories (comma-separated)</label><input id="fSign" placeholder="e.g. auto-detected from your files"></div>
+    <div class="fld"><label>Prepared by</label><input id="fPrep" value="Zainab — Accounting &amp; Payroll, USA &amp; Canada"></div><div id="ownerBox" style="display:none;grid-column:1/-1;background:#f4f7fa;border-left:3px solid var(--navy);padding:10px 12px;border-radius:6px;font-size:12.5px;line-height:1.6;margin-top:4px"></div><style>.oTag{display:inline-block;background:#fff;border:1px solid #d8dee5;border-radius:99px;padding:1px 9px;margin:2px 3px 0 0;font-weight:600}.oHint{color:#5b6570;font-size:11.5px}</style>
+    <div class="fld"><label>Date format in files</label><select id="selDate"><option value="dmy">Day / Month / Year (US default)</option><option value="mdy">Month / Day / Year (US)</option></select></div>
+  </div>
+</section>
+
+<section class="wrap step">
+  <h2><span class="n">2</span>Upload the records</h2>
+  <div class="sub">Drop several files at once — one per bank account, statement period or ledger. Password-protected PDFs will ask for their password. Leave the books side empty if you only need the bank-side report.</div>
+  <div class="uprow">
+    <div class="drop" id="dropA">
+      <span class="opt">Required</span>
+      <h3>🏦 Bank statements</h3>
+      <p>Any format — Excel · CSV · TXT · PDF (password-protected OK, you'll be asked; scanned read by OCR) · Word · credit-card e-statements · files or whole folders</p>
+      <p class="browse"><label for="fileA" class="lnk">📄 Click to choose files</label> · <label for="fldA" class="lnk">📁 Upload a whole folder</label> · or drag &amp; drop</p>
+      <input type="file" id="fileA" multiple class="vh">
+      <input type="file" id="fldA" multiple class="vh" webkitdirectory directory>
+      <ul class="flist" id="listA"></ul>
+    </div>
+    <div class="drop" id="dropB">
+      <span class="opt o2">Optional — enables the reconciliation annexure</span>
+      <h3>📒 Books / ERP ledger</h3>
+      <p>Tally · Focus · Zoho Books · QuickBooks · any Excel/CSV/PDF/Word ledger export</p>
+      <p class="browse"><label for="fileB" class="lnk">📄 Click to choose files</label> · <label for="fldB" class="lnk">📁 Upload a whole folder</label> · or drag &amp; drop</p>
+      <input type="file" id="fileB" multiple class="vh">
+      <input type="file" id="fldB" multiple class="vh" webkitdirectory directory>
+      <ul class="flist" id="listB"></ul>
+    </div>
+  </div>
+</section>
+
+<div class="ctr">
+  <button class="btn" id="btnGen" disabled onclick="generate()">📑 Generate auditor-style report</button>
+  <button class="btn ghost sm" onclick="loadSample()">Try with sample data</button>
+</div>
+<div id="status">Add engagement details and at least one bank file.</div>
+<div id="errBox"></div>
+
+<div class="toolbar" id="toolbar">
+  <div class="wrap">
+    <button class="btn sm" id="btnPdf" onclick="dlPdf()">⬇ Download full PDF</button>
+    <button class="btn sm" onclick="window.print()">🖨 Print / Save as PDF</button>
+    <button class="btn sm ghost" onclick="dlExcel()">⬇ Excel</button>
+    <button class="btn sm ghost" onclick="dlCsv()">⬇ CSV</button>
+    <button class="btn sm ghost" onclick="dlWord()">⬇ Word</button>
+    <button class="btn sm ghost" onclick="dlHtml()">⬇ HTML</button>
+    <button class="btn sm ghost" id="btnEdit" onclick="toggleEdit()">✎ Edit report text</button>
+    <button class="btn sm ghost" style="color:#b3261e;border-color:#b3261e" onclick="clearAll(event)">🗑 Clear all</button>
+  </div>
+</div>
+
+<section class="wrap" id="dash" style="display:none">
+  <h2 style="font-family:'Playfair Display',serif;font-size:21px;margin:18px 0 10px">📊 Dashboard</h2>
+  <div class="dgrid" id="dashKpis"></div>
+  <div class="dbars" id="dashBars"></div>
+</section>
+
+<div id="report"></div>
+
+<!-- ca-seo:start -->
+<style>.cax{max-width:1080px;margin:40px auto;padding:28px 26px;background:#ffffff;color:#121a2e;border:2px solid #121a2e;border-radius:16px;font:16px/1.6 'Schibsted Grotesk',system-ui,sans-serif;text-align:left}.cax h2{font-size:24px;line-height:1.2;margin:0 0 10px;color:#121a2e}.cax h3,.cax h2+p+h2,.cax ul+h2{font-size:18px;margin:22px 0 8px;color:#121a2e}.cax p,.cax li{color:#3d342a}.cax ul{margin:0 0 0 20px;padding:0}.cax details{border-top:1px solid #d9e0f0;padding:10px 0}.cax summary{cursor:pointer;font-weight:700;color:#121a2e}.cax a{color:#2046ae;font-weight:600}.cax .cax-rel{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}@media(max-width:640px){.cax{margin:24px 12px;padding:20px 16px}}</style>
+<section class="cax" aria-label="Quick answers">
+<h2>Auditor-Style Report Builder: the short answer</h2>
+<p class="cax-answer">The auditor-style report builder is a free browser tool that turns bank statements and books into a formatted financial report. It builds a cover, compilation report, receipts and payments, bank summary, bank reconciliation annexure, notes and a signature page. It runs for accountants in the UAE, Saudi Arabia, Oman, Bahrain, Kuwait, Canada and the USA.</p>
+<h2>Key facts</h2><ul class="cax-facts"><li>Reads Excel, CSV, PDF and Word. Password-protected PDFs are fine.</li><li>Works with statements from any bank and books from Tally, Focus, Zoho or QuickBooks.</li><li>Exports a print-ready A4 PDF.</li><li>Files and figures stay in the browser. No server stores them.</li></ul>
+<h2>Questions people ask</h2>
+<details><summary>What does the auditor-style report include?</summary><p>A cover, a compilation report letter, receipts and payments, a bank summary, a bank reconciliation annexure, notes and a signature page. You can edit any of it before you print.</p></details>
+<details><summary>Can it read password-protected bank statements?</summary><p>Yes. You type the PDF password in the browser. The password and the file stay on your computer.</p></details>
+<details><summary>Which accounting systems does it work with?</summary><p>Any bank, plus exports from Tally, Focus, Zoho and QuickBooks in Excel, CSV, PDF or Word.</p></details>
+<details><summary>Is it free for firms in Saudi Arabia, Oman, Bahrain and Kuwait?</summary><p>Yes. It is free in every country. It runs in any browser, so firms across the GCC, Canada and the USA use the same page.</p></details>
+<div class="cax-rel"><a href="../../#contact">All free tools for accountants</a><a href="../bank-reconciliation/">Bank reconciliation</a><a href="../bank-statement-report/">Auditor-style report</a><a href="../expense-capture/">Expenses capture</a><a href="../../#contact">Systems I build</a><a href="../../#contact">Book a call</a></div>
+</section>
+<!-- ca-seo:end -->
+
+<!-- Zainab tool band: answer, consult CTA, sibling tools -->
+<style>@media print{.al-band{display:none!important}}.al-band a.al-link{color:#c8102e;font-weight:700}</style>
+<aside class="al-band" aria-label="About this tool and booking a consultation" style="background:#f3f5fa;color:#111;border-top:3px solid #111;padding:30px 18px;margin:36px 0 0;font:16px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:left">
+<div style="max-width:1000px;margin:0 auto">
+<h2 style="font-size:22px;margin:0 0 8px;color:#111">What is the free auditor-style report builder?</h2>
+<p style="margin:0 0 6px;max-width:75ch;color:#111">The Zainab auditor-style report builder is a free browser tool for accountants in the the USA and Canada. It turns bank statements and books into an auditor-style A4 report. Nothing is uploaded.</p>
+<div style="border:3px solid #111;background:#fff;padding:20px;margin:26px 0 0;border-radius:6px"><h2 style="font-size:22px;margin:0 0 6px;color:#111">Want this built around your firm's own template?</h2><p style="margin:0 0 14px;max-width:70ch;color:#111">This tool is free and works for most firms as it is. If you need your own columns, ledger names or report layout, Zainab Accounting Services builds that version. Book a free 30-minute consultation on WhatsApp.</p><a href="../../#contact" style="display:inline-block;background:#111;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none">Book a consultation on WhatsApp</a> <span style="margin-left:10px;color:#111">or call <a class="al-link" href="../../#contact">our request form</a></span></div>
+<p style="margin:18px 0 0;color:#111"><b>More free tools:</b> <a class="al-link" href="../">All free Zainab tools</a> · <a class="al-link" href="../bank-reconciliation/">Bank reconciliation tool</a> · <a class="al-link" href="../tb-to-statements/">Trial balance to IFRS converter</a> · <a class="al-link" href="../expense-capture/">Expenses to Tally, Zoho and QuickBooks</a></p>
+</div></aside>
+<footer class="site">
+  <div class="wrap">
+    <div>© Zainab — Staffing &amp; Manpower, Dubai · +971 4 269 0511</div>
+    <div><a href="../">zainabaccountingservices.com/tools</a> · <a href="../">AI tools</a></div>
+  </div>
+</footer>
+
+<script>
+/* ============ parsing + matching engine (verbatim from /bank-reconciliation) ============ */
+/* ================= state ================= */
+let wbA=null, wbB=null, R=null;
+function money(n){ if(n===null||n===undefined||isNaN(n)) return ''; const s = Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return (n<0?'−':'')+s; }
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= generic parsing utilities (ported from /bank-reconciliation) ================= */
+function parseNumG(v){
+  if(v==null) return null;
+  if(typeof v==='number') return isFinite(v)?v:null;
+  let s=String(v).trim();
+  if(!s) return null;
+  if(/\d\s*[\/]\s*\d/.test(s)) return null;                       /* slash between digits => date */
+  let neg=/^\(.*\)$/.test(s) || /(^|\s)(dr|debit)\b/i.test(s) || /-\s*$/.test(s);
+  if(/(^|\s)(cr|credit)\b/i.test(s)) neg=false;
+  s=s.replace(/[()]/g,'').replace(/(AED|USD|EUR|GBP|INR|SAR|QAR|KWD|OMR|BHD|PKR|dr|cr|debit|credit)/ig,'')
+     .replace(/[₹$€£﷼]/g,'').replace(/[^0-9.,\-]/g,'');
+  if(!s) return null;
+  if(s.includes(',') && s.includes('.')){
+    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',', '.');
+    else s=s.replace(/,/g,'');
+  } else if(s.includes(',')){
+    const parts=s.split(',');
+    if(parts.length===2 && parts[1].length<=2) s=s.replace(',', '.');
+    else s=s.replace(/,/g,'');
+  }
+  const n=parseFloat(s);
+  if(!isFinite(n)) return null;
+  return neg?-Math.abs(n):n;
+}
+function fixYr(y){return y<100 ? (y<70?2000+y:1900+y) : y;}
+function mkD(d,mo,y){const dt=new Date(y,mo,d);return isNaN(dt)?null:dt;}
+function parseDateG(v,fmt){
+  if(v==null||v==='') return null;
+  if(v instanceof Date) return toDate(v);                          /* reuse +2h LMT nudge */
+  if(typeof v==='number' && v>20000 && v<80000){
+    const d=new Date(Date.UTC(1899,11,30)+v*864e5);
+    return isNaN(d)?null:new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+  }
+  let s=String(v).trim(); if(!s) return null;
+  const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  let m=s.match(/(\d{1,2})[\s\-\/]*([A-Za-z]{3,9})[\s\-\/,]*(\d{2,4})/);
+  if(m && months[m[2].slice(0,3).toLowerCase()]!=null) return mkD(+m[1], months[m[2].slice(0,3).toLowerCase()], fixYr(+m[3]));
+  m=s.match(/([A-Za-z]{3,9})[\s\-\/]*(\d{1,2})[\s\-\/,]*(\d{2,4})/);
+  if(m && months[m[1].slice(0,3).toLowerCase()]!=null) return mkD(+m[2], months[m[1].slice(0,3).toLowerCase()], fixYr(+m[3]));
+  m=s.match(/(\d{1,4})[\/\-.](\d{1,2})[\/\-.](\d{1,4})/);
+  if(m){
+    let a=+m[1],b=+m[2],c=+m[3];
+    if(m[1].length===4 || a>31) return mkD(c, b-1, fixYr(a));      /* ymd */
+    if(fmt==='mdy') return mkD(b, a-1, fixYr(c));
+    if(a>12) return mkD(a, b-1, fixYr(c));
+    if(b>12) return mkD(b, a-1, fixYr(c));
+    return mkD(a, b-1, fixYr(c));                                  /* dmy default */
+  }
+  const d=new Date(s); return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+const ROLE={
+  date:/\b(date|txn.?date|value.?date|posting.?date|trans.?date|entry.?date|dt)\b/i,
+  ref:/\b(ref|reference|cheque|chq|check|utr|instrument|voucher|vou|doc.?no|document|txn.?id|transaction.?id|neft|rtgs|imps|slip|num)\b/i,
+  desc:/\b(desc|description|narration|particular|particulars|details|detail|remark|remarks|memo|payee|note|notes|narrative|name)\b/i,
+  debit:/\b(debit|withdrawal|withdrawals|paid.?out|money.?out|dr.?amount|outflow|payment|dr)\b/i,
+  credit:/\b(credit|deposit|deposits|paid.?in|money.?in|cr.?amount|inflow|receipt|cr)\b/i,
+  amount:/\b(amount|amt|value|transaction.?amount|net)\b/i,
+  balance:/\b(balance|bal|running.?balance|closing)\b/i
+};
+function detectRoles(header){
+  const roles={}, claimed=new Set();
+  const MONEY={debit:1,credit:1,amount:1,balance:1};
+  for(const r of ['date','debit','credit','amount','ref','balance','desc']){
+    for(let i=0;i<header.length;i++){
+      if(claimed.has(i)) continue;
+      const h=String(header[i]||'').trim();
+      /* a second date column ("Value Date", "Posting Date") is never a money column */
+      if(MONEY[r] && ROLE.date.test(h) && !/\b(amount|amt|debit|credit|balance|value\s*of)\b/i.test(h)) continue;
+      if(ROLE[r].test(h)){ roles[r]=i; claimed.add(i); break; }
+    }
+  }
+  return roles;
+}
+/* generic AOA -> canonical txns (amount convention: credit − debit = money-in positive) */
+function genericParse(aoa, fmt, label){
+  aoa=aoa.filter(r=>r && r.some(c=>String(c==null?'':c).trim()!==''));
+  try{scanAdd(aoa.slice(0,120).map(r=>r.join(' ')).join('\n'));}catch(e){}
+  if(!aoa.length) throw new Error('empty file');
+  let hIdx=0, roles={};
+  for(let i=0;i<Math.min(aoa.length,15);i++){
+    const r=detectRoles(aoa[i]);
+    if(Object.keys(r).length>Object.keys(roles).length && (r.date!=null||r.amount!=null||r.debit!=null||r.credit!=null)){ roles=r; hIdx=i; }
+  }
+  if(Object.keys(roles).length===0){                               /* positional fallback */
+    const sample=aoa.slice(hIdx+1,hIdx+8), ncol=Math.max(...aoa.map(r=>r.length));
+    for(let c=0;c<ncol;c++){ if(roles.date==null && sample.some(r=>r&&parseDateG(r[c],fmt))) roles.date=c; }
+    for(let c=ncol-1;c>=0;c--){ if(sample.some(r=>r&&parseNumG(r[c])!=null)){ roles.amount=c; break; } }
+    for(let c=0;c<ncol;c++){ if(c!==roles.date&&c!==roles.amount){ roles.desc=c; break; } }
+  }
+  /* single-amount-column statements: prove the amount column against the running
+     balance and switch if another column tracks the balance movements better */
+  if(roles.balance!=null && roles.debit==null && roles.credit==null){
+    const ncol=Math.max.apply(null,aoa.map(r=>r.length));
+    const body=[];
+    for(let i=hIdx+1;i<aoa.length&&body.length<40;i++){
+      const r=aoa[i]; if(!r) continue;
+      if(roles.date!=null && !parseDateG(r[roles.date],fmt)) continue;
+      const b=parseNumG(r[roles.balance]); if(b==null) continue;
+      body.push({r:r,bal:b});
+    }
+    if(body.length>=3){
+      const score=c=>{
+        if(c==null||c===roles.balance||c===roles.date) return -1;
+        let ok=0,seen=0;
+        for(let i=1;i<body.length;i++){
+          const a=parseNumG(body[i].r[c]); if(a==null) continue;
+          seen++;
+          if(Math.abs(Math.abs(body[i].bal-body[i-1].bal)-Math.abs(a))<0.02) ok++;
+        }
+        return seen? ok/seen : -1;
+      };
+      const cur=score(roles.amount);
+      if(cur<0.6){
+        let bestC=null,bestS=cur;
+        for(let c=0;c<ncol;c++){ const s=score(c); if(s>bestS+0.05){ bestS=s; bestC=c; } }
+        if(bestC!=null) roles.amount=bestC;
+      }
+    }
+  }
+  const txns=[]; let opening=0, openSide='';
+  for(let i=0;i<aoa.length;i++){
+    const r=aoa[i]; if(!r||i===hIdx) continue;
+    const rawJoin=r.map(c=>String(c==null?'':c)).join(' ').trim();
+    if(/opening balance/i.test(rawJoin)){
+      for(let c=r.length-1;c>=0;c--){ const n=parseNumG(r[c]); if(n!=null){ opening=n; break; } }
+      openSide=/cr/i.test(rawJoin)?'Cr':(/dr/i.test(rawJoin)?'Dr':'');
+      continue;
+    }
+    if(/^(total|totals|closing balance|grand total|subtotal|b\/f|c\/f|balance c\/d|balance b\/d)/i.test(rawJoin)) continue;
+    if(i<hIdx) continue;
+    const date=roles.date!=null?parseDateG(r[roles.date],fmt):null;
+    if(!date) continue;
+    let debit=roles.debit!=null?parseNumG(r[roles.debit]):null;
+    let credit=roles.credit!=null?parseNumG(r[roles.credit]):null;
+    let amount=null;
+    if(debit!=null||credit!=null) amount=(credit||0)-(Math.abs(debit)||0);
+    if(amount==null && roles.amount!=null) amount=parseNumG(r[roles.amount]);
+    if(amount==null){
+      for(let c=r.length-1;c>=0;c--){ if(c===roles.balance||c===roles.date) continue; const n=parseNumG(r[c]); if(n!=null){ amount=n; break; } }
+    }
+    if(amount==null||amount===0) continue;
+    const desc=roles.desc!=null?String(r[roles.desc]==null?'':r[roles.desc]).trim():'';
+    let ref=roles.ref!=null?String(r[roles.ref]==null?'':r[roles.ref]).trim():'';
+    if(!ref){ const rm=(desc||rawJoin).match(/\b([A-Z0-9]{6,}|\d{5,})\b/); ref=rm?rm[1]:''; }
+    txns.push({row:i+1,date,part:desc||rawJoin.slice(0,80),narr:'',vtype:'',vno:ref,amt:Math.round(amount*100)/100});
+  }
+  return {format:label||'Generic (auto-detected columns)',txns,opening,openSide,
+          acct:acctFromText(aoa.slice(0,Math.max(hIdx,12)).map(r=>r.map(c=>String(c==null?'':c)).join(' ')).join('\n'))};
+}
+/* account number / IBAN out of a statement header — used to chain statement files
+   of the SAME account instead of treating each file as a separate account */
+function acctFromText(t){
+  if(!t) return '';
+  var s=String(t);
+  var m=s.match(/\b(?:iban|account\s*(?:number|no\.?|#)?|a\/c\s*(?:no\.?)?)\s*[:\-]?\s*([A-Z]{2}\d{2}[A-Z0-9]{10,30}|\d[\d\s\-]{6,30})/i)
+        || s.match(/([A-Z]{2}\d{2}[A-Z0-9]{10,30}|\b\d{8,24})(?:\s+[\d,.]+)?\s*(?:iban|account\s*(?:number|no\.?))/i);
+  if(!m) return '';
+  var v=m[1].replace(/[\s\-]/g,'');
+  return v.length>=8 ? v.toUpperCase() : '';
+}
+/* best-effort text-line parser (simple PDFs / Word paragraphs) */
+function textParse(text, fmt, label, yearHint){
+  const dateRe=/(\d{1,2}[\/\-.][A-Za-z0-9]{1,9}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4})/;
+  const dmRe=/(^|\s)(\d{1,2}[\/\-.]\d{1,2})(\s|$)/;
+  const amtRe=/-?\(?\s?(?:(?:AED|USD|EUR|GBP|INR|SAR|OMR|₹|\$|€|£)\s?\d{1,3}(?:,?\d{3})*(?:\.\d{2,3})?|\d{1,3}(?:[,\d]{0,12})\.\d{2,3}|\d{1,3}(?:,\d{3})+)\)?(?:\s?(?:DR|CR))?/gi;
+  const txns=[];
+  for(const line of text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)){
+    let dm=line.match(dateRe), date=null;
+    if(dm){ date=parseDateG(dm[1],fmt); }
+    else if(yearHint){ const m2=line.match(dmRe); if(m2){ date=parseDMY2(m2[2],yearHint,fmt); dm=[m2[2],m2[2]]; } }
+    if(!date) continue;
+    const amts=line.match(amtRe); if(!amts||!amts.length) continue;
+    const refM=line.match(/\b([A-Z]{2,}\d{3,}|\d{6,})\b/);
+    const desc=line.replace(dm[1],'').replace(amtRe,'').replace(/\s{2,}/g,' ').trim();
+    txns.push({row:0,date,part:desc.slice(0,90),narr:'',vtype:'',vno:refM?refM[1]:'',amt:parseNumG(amts[0])});
+  }
+  return {format:label||'Text statement (line parser)',txns:txns.filter(t=>t.amt),opening:0,openSide:''};
+}
+/* column/running-balance PDF parser — reconstructs txns and repairs signs from the balance column */
+function moneyTok(s){
+  let raw=String(s);
+  const hadCur=/(AED|USD|EUR|GBP|INR|SAR|OMR|QAR|[$€£₹﷼])/i.test(raw);
+  let t=raw.replace(/\b(cr|dr)\b\.?/ig,'').replace(/(AED|USD|EUR|GBP|INR|SAR|OMR|QAR)/ig,'').replace(/[$€£₹﷼()\s]/g,'').trim();
+  if(/^[\d,]+\.\d{1,3}-$/.test(t)) t=t.slice(0,-1);   /* trailing-minus credits (credit-card statements) */
+  if(/^\+/.test(t)) t=t.slice(1);                     /* signed amount columns: +386.70 / -1,636.75 */
+  if(!/^-?[\d,]+\.\d{1,3}$/.test(t)){
+    /* whole amounts are OK when currency-marked or comma-grouped: $53,250 · USD 25,000 · 1,250,000 */
+    if(!((hadCur&&/^-?\d{1,3}(,\d{3})*$/.test(t))||/^-?\d{1,3}(,\d{3})+$/.test(t))) return null;
+  }
+  return parseFloat(t.replace(/,/g,''));
+}
+function parseDMY2(s, year, fmt){
+  const nums=(String(s).match(/\d{1,2}/g)||[]);
+  if(nums.length<2||!year) return null;
+  let a=+nums[0], b=+nums[1];
+  if(a>31||b>31) return null;
+  let day=a, mon=b;
+  if(fmt==='mdy'){ day=b; mon=a; }
+  else if(a<=12&&b>12){ day=b; mon=a; }
+  if(mon<1||mon>12) return null;
+  return mkD(day,mon-1,year);
+}
+function pdfColumns(lines, maxX, yearRef, fmt, state){
+  let debX=null,creX=null,balX=null;
+  for(const ln of lines){
+    const up=ln.map(i=>({x:i.x+(i.w||0)/2,u:i.str.toUpperCase().replace(/[^A-Z]/g,'')}));
+    const findEx=w=>up.find(o=>o.u===w), findIn=w=>up.find(o=>o.u.includes(w)&&o.u.length<=w.length+10);
+    const d=findEx('DEBIT')||findIn('DEBIT'),c=findEx('CREDIT')||findIn('CREDIT');
+    if(d&&c){ debX=d.x; creX=c.x; const b=findEx('BALANCE')||findIn('BALANCE'); if(b)balX=b.x; break; }
+  }
+  if(debX!=null){ state.hdr={d:debX,c:creX,b:balX}; }
+  else if(state.hdr){ debX=state.hdr.d; creX=state.hdr.c; balX=state.hdr.b; }   /* later pages often drop the header row — reuse page-1 columns */
+  if(debX==null){
+    const xs=[]; lines.forEach(ln=>ln.forEach(it=>{ if(moneyTok(it.str)!=null) xs.push(it.x+(it.w||0)/2); }));
+    if(xs.length<5) return [];
+    xs.sort((a,b)=>a-b);
+    const cl=[]; let cur=[xs[0]];
+    for(let i=1;i<xs.length;i++){ if(xs[i]-cur[cur.length-1]<=20) cur.push(xs[i]); else { cl.push(cur); cur=[xs[i]]; } }
+    cl.push(cur);
+    const cols=cl.map(c=>({x:c.reduce((s,v)=>s+v,0)/c.length,n:c.length})).filter(c=>c.n>=2).sort((a,b)=>a.x-b.x);
+    if(!cols.length) return [];
+    if(cols.length===1){ debX=creX=cols[0].x; balX=null; state.cc=true; state.hasBal=false; }  /* one numeric column = the amount */
+    else if(cols.length===2){ debX=creX=cols[0].x; balX=cols[1].x; state.cc=true; state.hasBal=true; }
+    else{
+      balX=cols[cols.length-1].x;
+      creX=cols[cols.length-2].x;
+      debX=cols[cols.length-3].x;
+    }
+  }
+  const centers=[['debit',debX],['credit',creX]]; if(balX!=null) centers.push(['balance',balX]);
+  lines=lines.map(function(ln){
+    var out=[];
+    ln.forEach(function(it){
+      var pv=out[out.length-1];
+      if(pv && /[\d,]$/.test(pv.str) && /^[\d,\.]/.test(it.str) && pv.w>0 && (it.x-(pv.x+pv.w))<3){
+        pv.str+=it.str; pv.w=(it.x+(it.w||0))-pv.x;
+      } else out.push({x:it.x,y:it.y,w:it.w||0,str:it.str});
+    });
+    return out;
+  });
+  const rows=[];
+  const isDate=s=>/\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4}/.test(s)||/\b\d{1,2}[\/\-. ][A-Za-z]{3,9}[\/\-. ]\d{2,4}\b/.test(s);
+  for(const ln of lines){
+    let debit=null,credit=null,balance=null,dmBuf=[],descToks=[],dateFull=null,ccCr=false;
+    for(const it of ln){
+      const s=it.str; let m=moneyTok(s);
+      const tc=it.x+(it.w||0)/2;
+      if(m==null&&/^\d{1,4}(\.\d{1,2})?$/.test(s)&&it.x>maxX*0.3&&(Math.abs(tc-debX)<18||Math.abs(tc-creX)<18)) m=parseFloat(s);
+      if(m!=null){
+        if(state.cc&&(/\bcr\b/i.test(s)||/\d\s*-\s*$/.test(s))) ccCr=true;
+        let best='debit',bd=1e9;
+        for(const [nm,cx] of centers){ const dd=Math.abs(tc-cx); if(dd<bd){bd=dd;best=nm;} }
+        if(best==='balance') balance=m; else if(best==='credit') credit=m; else debit=m;
+        continue;
+      }
+      if(!dateFull && it.x<maxX*0.55 && isDate(s)){ const d=parseDateG(s,fmt); if(d){ dateFull=d; continue; } }
+      if(/^\d{1,2}[\/\-.]\d{1,2}$/.test(s)){
+        if(!dateFull && it.x<maxX*0.45 && yearRef.y){ const d=parseDMY2(s,yearRef.y,fmt); if(d){ dateFull=d; continue; } }
+        if(dateFull) continue;  /* posting date on credit-card statements */
+      }
+      if(/^\d{1,2}$/.test(s) && it.x<maxX*0.28){ dmBuf.push(s); continue; }
+      if(/^(cr|dr)\.?$/i.test(s)){ if(state.cc&&/^cr/i.test(s)) ccCr=true; continue; }
+      descToks.push(s);
+    }
+    if(debit==null&&credit==null){
+      if(balance!=null){
+        if(state.pendRow&&state.prev!=null){   /* balance printed on its own line below the txn — the running balance is authoritative */
+          var d2=Math.round((balance-state.prev)*100)/100;
+          if(Math.abs(Math.abs(d2)-Math.abs(state.pendRow.amt))<0.02) state.pendRow.amt=d2;  /* confirm the sign from the running balance */
+        }
+        if(state.opening==null&&!state.rowCount) state.opening=balance;  /* first balance before any txn = opening */
+        state.prev=balance; state.pendRow=null; state.sinceBal=0;
+      }
+      if(dateFull) state.pendDate=dateFull;   /* orphan date line (offset row in table PDFs) — save for the next amount row */
+      continue;
+    }
+    let amount = credit!=null&&debit==null ? Math.abs(credit)
+               : debit!=null&&credit==null ? -Math.abs(debit)
+               : (credit||0)-(Math.abs(debit)||0);
+    if(balance!=null&&state.prev!=null){
+      const delta=Math.round((balance-state.prev)*1000)/1000;
+      if(Math.abs(Math.abs(delta)-Math.abs(amount))<0.01) amount=delta;
+    }
+    if(balance!=null) state.prev=balance;
+    if(!amount){ if(balance!=null){ state.pendRow=null; state.sinceBal=0; } continue; }   /* zero rows = summary lines, not transactions */
+    if(ccCr) amount=Math.abs(amount);   /* CR marker on credit-card statements = money in */
+    let date=dateFull||(dmBuf.length>=2?parseDMY2(dmBuf.join(' '),yearRef.y,fmt):null);
+    if(!date&&state.pendDate){ date=state.pendDate; }
+    if(!date&&state.lastDate){ date=state.lastDate; }   /* amount row whose date prints on another line — inherit the last seen date */
+    if(dateFull) state.pendDate=null;
+    if(!date) continue;
+    state.lastDate=date;
+    const refTok=descToks.find(t=>/[0-9]/.test(t)&&/^[A-Za-z0-9\/\-]{6,}$/.test(t));
+    const desc=descToks.filter(t=>t!==refTok).join(' ').replace(/\s+/g,' ').trim();
+    const rowObj={row:0,date,part:desc.slice(0,90),narr:'',vtype:'',vno:refTok||'',amt:Math.round(amount*100)/100,bal:balance};
+    rows.push(rowObj);
+    state.rowCount=(state.rowCount||0)+1;
+    state.sinceBal=(state.sinceBal||0)+1;
+    if(balance!=null) state.sinceBal=0;
+    state.pendRow = balance==null ? rowObj : null;
+  }
+  return rows;
+}
+/* Row-block PDF parser, for statements with ONE signed amount column plus a
+   running balance. Such PDFs print a single transaction across several physical
+   text lines (part of the narration above, the amount and the balance below), which
+   defeats a line-at-a-time reader. Columns come from the printed table header, the
+   line carrying a date in the date column opens a transaction, and the surrounding
+   description lines attach to the transaction they belong to. Signs come from the
+   printed +/- and are confirmed against the movement in the running balance. */
+function pdfBlocks(lines, maxX, yearRef, fmt, state){
+  lines=lines.map(function(ln){
+    var out=[];
+    ln.forEach(function(it){
+      var pv=out[out.length-1];
+      if(pv && /[\d,]$/.test(pv.str) && /^[\d,\.]/.test(it.str) && pv.w>0 && (it.x-(pv.x+pv.w))<3){
+        pv.str+=it.str; pv.w=(it.x+(it.w||0))-pv.x;
+      } else out.push({x:it.x,y:it.y,w:it.w||0,str:it.str});
+    });
+    return out;
+  });
+  /* PDF text runs get split across lines mid-value — a figure as "+1," then "005.95",
+     a date as "02-Aug-" then "2025". Stitch the halves back together first: money
+     lands on the line that carries the rest of the figures, a date on the line where
+     it started (that line then opens the transaction). */
+  var near=function(a,b){ return Math.abs((a.x+(a.w||0)/2)-(b.x+(b.w||0)/2))<40; };
+  if(state.dFrag&&state.dFrag.length){               /* date split across a page break */
+    state.dFrag.forEach(function(fr){
+      for(var f=0;f<Math.min(4,lines.length);f++){
+        for(var fz=0;fz<lines[f].length;fz++){
+          var ft=lines[f][fz];
+          if(/^\d{4}$/.test(ft.str)&&Math.abs((fr.x+(fr.w||0)/2)-(ft.x+(ft.w||0)/2))<18){ lines[f][fz]={x:ft.x,y:ft.y,w:ft.w,str:fr.str+ft.str}; return; }
+        }
+      }
+    });
+  }
+  state.dFrag=[];
+  for(var q=0;q<lines.length-1;q++){
+    for(var a=0;a<lines[q].length;a++){
+      var tk=lines[q][a], money=/^[+\-]?[\d,]*\d,$/.test(tk.str), dpart=/^\d{1,2}[\-\/.][A-Za-z]{3,9}[\-\/.]$/.test(tk.str);
+      if(!money&&!dpart) continue;
+      for(var w=q+1;w<Math.min(q+5,lines.length);w++){
+        var hit=-1;
+        for(var z=0;z<lines[w].length;z++){
+          var t2=lines[w][z];
+          var gap=Math.abs((tk.x+(tk.w||0)/2)-(t2.x+(t2.w||0)/2));
+          if(money&&gap<40&&/^\d{3}(\.\d{1,3})?$/.test(t2.str)){ hit=z; break; }
+          if(dpart&&gap<18&&/^\d{4}$/.test(t2.str)){ hit=z; break; }
+        }
+        if(hit<0) continue;
+        if(money){
+          lines[w][hit]={x:tk.x,y:lines[w][hit].y,w:(lines[w][hit].x+lines[w][hit].w)-tk.x,str:tk.str+lines[w][hit].str};
+          lines[q].splice(a,1); a--;
+        } else {
+          lines[q][a]={x:tk.x,y:tk.y,w:tk.w,str:tk.str+lines[w][hit].str};
+          lines[w].splice(hit,1);
+        }
+        break;
+      }
+    }
+  }
+  for(var lq=Math.max(0,lines.length-4);lq<lines.length;lq++){     /* dangling date at the foot of the page */
+    for(var lz=0;lz<lines[lq].length;lz++){
+      if(/^\d{1,2}[\-\/.][A-Za-z]{3,9}[\-\/.]$/.test(lines[lq][lz].str)) state.dFrag.push({x:lines[lq][lz].x,w:lines[lq][lz].w,str:lines[lq][lz].str});
+    }
+  }
+  /* column centres from the printed table header (page 1 only — later pages repeat
+     the rows without the header). Bank headers are often stacked over two or three
+     lines, so collect the band around the line that carries the money headings. */
+  var newHdr=false;
+  if(!state.bHdr){
+    var hi=-1,hy=null,g={};
+    for(var li=0;li<lines.length;li++){
+      var got={};
+      lines[li].forEach(function(it){
+        var u=it.str.toUpperCase().replace(/[^A-Z]/g,''), c=it.x+(it.w||0)/2;
+        if(u==='AMOUNT'||u==='TRANSACTIONAMOUNT'||u==='AMOUNTAED') got.amt=c;
+        else if(u==='BALANCE'||u==='RUNNINGBALANCE'||u==='CLOSINGBALANCE') got.bal=c;
+        else if(u==='DEBIT'||u==='CREDIT'||u==='WITHDRAWAL'||u==='DEPOSIT') got.dc=true;
+      });
+      if(got.amt!=null&&got.bal!=null&&!got.dc){ hi=li; hy=lines[li][0].y; g.amt=got.amt; g.bal=got.bal; break; }
+      if(got.dc) return [];                            /* debit/credit statement — the line parser owns it */
+    }
+    if(hi<0) return [];
+    var dates=[];
+    lines.forEach(function(ln){
+      if(!ln.length||Math.abs(ln[0].y-hy)>36) return;
+      ln.forEach(function(it){
+        var u=it.str.toUpperCase().replace(/[^A-Z]/g,''), c=it.x+(it.w||0)/2;
+        if(/^(VALUE|TRANSACTION|POSTING|ENTRY|BOOKING)?DATE$/.test(u)) dates.push(c);
+        else if(u==='DESCRIPTION'||u==='TRANSACTIONDESCRIPTION'||u==='PARTICULARS'||u==='NARRATION'||u==='DETAILS'||u==='REMARKS') { if(g.desc==null||c<g.desc) g.desc=c; }
+      });
+    });
+    if(!dates.length) return [];
+    g.date=Math.min.apply(null,dates);
+    g.date2=dates.length>1?Math.max.apply(null,dates):null;
+    g.top=hy;
+    state.bHdr=g; newHdr=true;
+  }
+  var H=state.bHdr;
+  var descMin=(H.desc!=null?H.desc:H.date+55)-20;
+  var isDate=function(s){ return /\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4}/.test(s)||/\b\d{1,2}[\/\-. ][A-Za-z]{3,9}[\/\-. ]\d{2,4}\b/.test(s); };
+  var rows=[], blk=null, pend=[];
+  var flush=function(){
+    if(!blk) return;
+    if(blk.amt!=null&&blk.date){
+      var amt=blk.amt;
+      if(blk.bal!=null&&state.bPrev!=null){
+        var d=Math.round((blk.bal-state.bPrev)*100)/100;
+        if(Math.abs(Math.abs(d)-Math.abs(amt))<0.02) amt=d;      /* the running balance settles the sign */
+        else if(d&&Math.abs(d).toFixed(2).slice(-Math.abs(amt).toFixed(2).length)===Math.abs(amt).toFixed(2)) amt=d;   /* printed figure lost a leading fragment */
+      }
+      if(amt) rows.push({row:0,date:blk.date,part:blk.desc.join(' ').replace(/\s+/g,' ').trim().slice(0,90),
+                         narr:'',vtype:'',vno:blk.ref||'',amt:Math.round(amt*100)/100,bal:blk.bal});
+    }
+    if(blk.bal!=null) state.bPrev=blk.bal;
+    blk=null;
+  };
+  lines.forEach(function(ln){
+    if(newHdr&&H.top!=null&&ln[0]&&ln[0].y>H.top) return;   /* account summary printed above the table */
+    var dateTok=null, amt=null, bal=null, desc=[], ref='';
+    ln.forEach(function(it){
+      var c=it.x+(it.w||0)/2, m=moneyTok(it.str);
+      if(m!=null&&Math.abs(c-H.amt)<24){ if(amt==null) amt=m; return; }
+      if(m!=null&&Math.abs(c-H.bal)<24){ if(bal==null) bal=m; return; }
+      if(isDate(it.str)){
+        if(!dateTok&&Math.abs(c-H.date)<30){ var d=parseDateG(it.str,fmt); if(d){ dateTok=d; return; } }
+        if(H.date2!=null&&Math.abs(c-H.date2)<30) return;         /* value date — ignore */
+      }
+      if(c>=descMin&&c<H.amt-30){ desc.push(it.str); return; }
+      if(m==null&&/[A-Za-z0-9]/.test(it.str)&&c<descMin&&!/^\d{1,3}$/.test(it.str)) ref=ref||it.str;
+    });
+    if(dateTok){                                     /* a transaction starts on this line */
+      flush();
+      blk={date:dateTok,amt:amt,bal:bal,desc:pend.concat(desc),ref:ref};
+      pend=[];
+      return;
+    }
+    if(!blk){ if(amt==null&&bal==null&&desc.length) pend=pend.concat(desc); return; }
+    if(amt==null&&bal==null&&desc.length&&blk.bal!=null){ pend=pend.concat(desc); return; }  /* this row is closed — narration of the NEXT transaction */
+    if(amt!=null&&blk.amt==null) blk.amt=amt;
+    if(bal!=null&&blk.bal==null) blk.bal=bal;
+    if(desc.length) blk.desc=blk.desc.concat(desc);
+  });
+  flush();
+  return rows;
+}
+/* how much of a parse is confirmed by the statement own running balance */
+function chainScore(rows){
+  var ok=0,seen=0,prev=null;
+  rows.forEach(function(r){
+    if(r.bal==null) return;
+    if(prev!=null){ seen++; if(Math.abs(prev+r.amt-r.bal)<0.02) ok++; }
+    prev=r.bal;
+  });
+  return seen>=3 ? ok/seen : 0;
+}
+function parseCSVText(text){
+  text=text.replace(/^﻿/,'');
+  const rows=[]; let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(cur);cur='';} else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(c!=='\r') cur+=c; }
+  }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function askPassword(name,retry){
+  return window.prompt((retry?'Incorrect password. Try again for':'This file is password-protected.\nEnter the password to open')+' “'+name+'”:','');
+}
+async function ocrPageToText(page, pageNo, total){
+  /* Scanned / image-only PDF page: rasterise to canvas and OCR it locally with Tesseract.
+     Model files download once from the CDN; the statement image itself never leaves the browser. */
+  if(typeof Tesseract==='undefined'){ return ''; }
+  setStatus('Scanned PDF — reading page '+pageNo+' of '+total+' with OCR (first page loads the OCR engine, ~10–20s) …');
+  try{
+    const viewport=page.getViewport({scale:2});
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.min(viewport.width,2400);
+    canvas.height=Math.round(canvas.width*viewport.height/viewport.width);
+    const rvp=page.getViewport({scale:2*canvas.width/viewport.width});
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    ctx.fillStyle='#fff'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:ctx,viewport:rvp}).promise;
+    const out=await Tesseract.recognize(canvas,'eng');
+    canvas.width=canvas.height=0;
+    return (out&&out.data&&out.data.text)||'';
+  }catch(e){ console.warn('OCR failed on page '+pageNo,e); return ''; }
+}
+async function readPdf(file, buf, fmt){
+  if(typeof pdfjsLib==='undefined') throw new Error('PDF engine still loading — try again in a moment.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const task=pdfjsLib.getDocument({data:buf});
+  task.onPassword=(update,reason)=>{
+    const pw=askPassword(file.name, reason!==pdfjsLib.PasswordResponses.NEED_PASSWORD);
+    if(pw==null) task.destroy(); else update(pw);
+  };
+  let pdf;
+  try{ pdf=await task.promise; }
+  catch(e){
+    if(e&&(e.name==='PasswordException'||/password/i.test(e.message||''))) throw new Error('“'+file.name+'” is password-protected and no valid password was entered.');
+    throw e;
+  }
+  const colRows=[], blkRows=[], state={prev:null}, bState={prev:null}, yearRef={y:null}; let allText='', ocrText='', scannedPages=0;
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const c=await page.getTextContent();
+    const items=c.items.map(it=>({x:it.transform[4],y:it.transform[5],w:it.width||0,str:(it.str||'').trim()})).filter(i=>i.str);
+    if(!items.length){ scannedPages++; ocrText += await ocrPageToText(page, p, pdf.numPages) + '\n'; continue; }
+    if(!yearRef.y){
+      const joined=items.map(i=>i.str).join(' ');
+      const m=joined.match(/Period[:\s]*\d{1,2}[\/\-.]\s*\d{1,2}[\/\-.]\s*(\d{2,4})/i)||joined.match(/\b(20\d{2})\b/);
+      if(m) yearRef.y=fixYr(+m[1]);
+    }
+    const maxX=Math.max(...items.map(i=>i.x));
+    const byY={}; items.forEach(i=>{const k=Math.round(i.y);(byY[k]=byY[k]||[]).push(i);});
+    const lines=Object.keys(byY).map(Number).sort((a,b)=>b-a).map(k=>byY[k].sort((a,b)=>a.x-b.x));
+    lines.forEach(ln=>{ allText+=ln.map(i=>i.str).join(' ')+'\n'; });
+    try{scanAdd(allText.slice(-20000));}catch(e){}
+    colRows.push(...pdfColumns(lines,maxX,yearRef,fmt,state));
+    try{ blkRows.push(...pdfBlocks(lines,maxX,yearRef,fmt,bState)); }catch(e){ console.warn('block parser',e); }
+  }
+  /* single-amount-column docs: negative (spend) only for true credit-card statements; statements of account list amounts as-is */
+  if(state.cc && !state.hasBal && !/credit card|card number|minimum payment/i.test(allText)) colRows.forEach(function(r){ r.amt=Math.abs(r.amt); });
+  /* two independent reads of the same PDF — keep whichever the running balance confirms */
+  const sCol=chainScore(colRows), sBlk=chainScore(blkRows);
+  if(blkRows.length>=3 && (sBlk>sCol+0.05 || (sBlk>=0.9 && blkRows.length>colRows.length))){
+    const openB=(blkRows[0].bal!=null)?Math.round((blkRows[0].bal-blkRows[0].amt)*100)/100:0;
+    const openT=(function(){ const m=allText.match(/([\d,]+\.\d{2})[\s\S]{0,80}?opening\s+balance/i)||allText.match(/opening\s+balance[\s:]*([\d,]+\.\d{2})/i); return m?parseFloat(m[1].replace(/,/g,'')):null; })();
+    blkRows.forEach(function(r){ delete r.bal; });
+    return {format:'PDF bank statement (row-block parser)'+(scannedPages?' + OCR':''),txns:blkRows,
+      opening:(openT!=null?openT:openB),openSide:'',warn:'',acct:acctFromText(allText.slice(0,3000))};
+  }
+  colRows.forEach(function(r){ delete r.bal; });
+  if(colRows.length>=3) return {format:'PDF '+(state.cc?'statement (amount-column parser)':'bank statement (column parser)')+(scannedPages?' + OCR':''),txns:colRows,opening:(state.opening!=null?state.opening:0),openSide:'',acct:acctFromText(allText.slice(0,3000)),
+    warn: colRows.filter(r=>!r.date).length/colRows.length>0.35 ? 'Some rows in this PDF were hard to read — please spot-check the figures. For an exact result, upload the Excel/CSV export instead.' : ''};
+  const isScan=ocrText.trim().length>0;
+  const res=textParse(allText+'\n'+ocrText, fmt, isScan ? 'PDF (OCR — scanned/image statement)' : 'PDF statement (line parser)', yearRef.y);
+  if(isScan){
+    if(!res.txns.length) throw new Error('This looks like a scanned PDF and OCR could not read a transaction table from it. Try a clearer scan, or upload the bank\'s Excel/CSV/statement export.');
+    res.warn='Read via OCR from a scanned/image PDF — please spot-check a few amounts and dates against the original. For an exact result, upload the bank\'s Excel/CSV export if available.';
+  }
+  return res;
+}
+async function readDocx(buf, forced, fmt){
+  if(typeof mammoth==='undefined') throw new Error('Word engine still loading — try again in a moment.');
+  const res=await mammoth.convertToHtml({arrayBuffer:buf});
+  const div=document.createElement('div'); div.innerHTML=res.value;
+  const tables=div.querySelectorAll('table');
+  if(tables.length){
+    const aoa=[];
+    tables.forEach(t=>t.querySelectorAll('tr').forEach(tr=>aoa.push([...tr.querySelectorAll('td,th')].map(td=>td.textContent.trim()))));
+    try{ return detectAndParse(aoa, forced, fmt); }catch(e){ /* fall through to text */ }
+  }
+  return textParse(div.textContent||'', fmt, 'Word statement (line parser)');
+}
+/* ---- read any supported file into {format, txns, opening} ---- */
+function readXlsxBuf(buf, forced, dfmt){
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  let best=null;
+  for(const sn of wb.SheetNames){
+    const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
+    if(!best||rows.length>best.length) best=rows;
+  }
+  return detectAndParse(best||[], forced, dfmt);
+}
+async function readAny(file, forced){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const dfmt=document.getElementById('selDate').value;
+  if(ext==='csv'||ext==='txt') return detectAndParse(parseCSVText(await file.text()), forced, dfmt);
+  const buf=await file.arrayBuffer();
+  if(ext==='xlsx'||ext==='xls') return readXlsxBuf(buf, forced, dfmt);
+  if(ext==='pdf') return await readPdf(file, buf, dfmt);
+  if(ext==='docx'||ext==='doc') return await readDocx(buf, forced, dfmt);
+  /* unknown extension — recognise by content so every browser/naming works */
+  const head=new Uint8Array(buf.slice(0,4));
+  if(head[0]===0x25&&head[1]===0x50) return await readPdf(file, buf, dfmt);              /* %PDF */
+  if(head[0]===0x50&&head[1]===0x4B){                                                     /* PK zip = xlsx/docx */
+    try{ return readXlsxBuf(buf, forced, dfmt); }catch(e){ return await readDocx(buf, forced, dfmt); }
+  }
+  if(head[0]===0xD0&&head[1]===0xCF) return readXlsxBuf(buf, forced, dfmt);               /* legacy .xls/.doc container */
+  return detectAndParse(parseCSVText(new TextDecoder().decode(buf)), forced, dfmt);       /* treat as text */
+}
+/* ================= parsing ================= */
+function toDate(v){
+  if(v instanceof Date && !isNaN(v)){ const s=new Date(v.getTime()+2*3600*1000); /* SheetJS emits e.g. 23:41 prev-day for GST historic LMT offsets — nudge +2h before taking the day */
+    return new Date(s.getFullYear(),s.getMonth(),s.getDate()); }
+  if(typeof v==='number'){ if(v<20000||v>80000) return null; /* only sane Excel date serials (1954–2118) — total rows hold big sums */
+    const d=XLSX.SSF.parse_date_code(v); if(d) return new Date(d.y,d.m-1,d.d); }
+  if(typeof v==='string'){
+    let m=v.trim().match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/); if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+    m=v.trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})/);
+    if(m){const mo={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11}[m[2].toLowerCase()]; let y=+m[3]; if(y<100)y+=2000; return new Date(y,mo,+m[1]);}
+    const d=new Date(v); if(!isNaN(d)) return new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  }
+  return null;
+}
+function num(v){ if(typeof v==='number')return v; if(typeof v==='string'){const x=parseFloat(v.replace(/,/g,'')); return isNaN(x)?null:x;} return null; }
+const dstr = d => d? d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';  /* local, not UTC — avoids the −1 day shift in GST */
+
+/* Format registry — add new ERP/bank formats here: {id, label, detect(cells), parse(rows, headerIdx, cells, dfmt)} */
+const FORMATS=[
+  {id:'tally', label:'Tally ledger',
+   detect:c=>c.includes('particulars')&&c.some(x=>x.startsWith('vch')),
+   parse:(rows,i)=>parseTally(rows,i)},
+  {id:'focus', label:'Focus ledger',
+   detect:c=>c.includes('narration')&&c.includes('voucher name')||(c.includes('voucher')&&c.includes('account')&&c.includes('narration')),
+   parse:(rows,i,c)=>parseFocus(rows,i,c)},
+  {id:'zoho', label:'Zoho Books',
+   detect:c=>c.some(x=>x.includes('transaction details'))||c.some(x=>x.includes('transaction type'))&&c.includes('reference number'),
+   parse:(rows,i,c,dfmt)=>genericParse(rows,dfmt,'Zoho Books export')},
+  {id:'qb', label:'QuickBooks',
+   detect:c=>c.includes('transaction type')&&(c.includes('num')||c.includes('memo/description')||c.includes('split')),
+   parse:(rows,i,c,dfmt)=>genericParse(rows,dfmt,'QuickBooks export')},
+];
+function detectAndParse(rows, forced, dfmt){
+  forced=forced||'auto';
+  if(forced==='generic') return genericParse(rows, dfmt, 'Bank statement / Generic');
+  if(forced!=='auto'){
+    const f=FORMATS.find(x=>x.id===forced);
+    for(let i=0;i<Math.min(rows.length,20);i++){
+      const cells=(rows[i]||[]).map(c=>String(c??'').toLowerCase().trim());
+      if(f.detect(cells)) return f.parse(rows,i,cells,dfmt);
+    }
+    /* forced but header not found — Tally/Focus need their headers; Zoho/QB fall back to generic */
+    if(forced==='zoho'||forced==='qb') return genericParse(rows, dfmt, f.label+' (generic columns)');
+    throw new Error('could not find a '+f.label+' header row — check the format selection');
+  }
+  for(let i=0;i<Math.min(rows.length,20);i++){
+    const cells=(rows[i]||[]).map(c=>String(c??'').toLowerCase().trim());
+    for(const f of FORMATS){ if(f.detect(cells)) return f.parse(rows,i,cells,dfmt); }
+  }
+  return genericParse(rows, dfmt, 'Bank statement / Generic (auto-detected columns)');
+}
+
+/* Tally: Date | Dr-Cr | Particulars | Vch Type | Vch No. | Debit | Credit  (canonical amt = Debit − Credit) */
+function parseTally(rows,h){
+  const hdr=rows[h].map(c=>String(c??'').toLowerCase().trim());
+  const col=k=>hdr.findIndex(c=>c.startsWith(k));
+  const cD=col('date'), cDeb=col('debit'), cCre=col('credit');
+  let cVT=col('vch type'), cVN=col('vch no');
+  if(cVN<0) cVN=hdr.findIndex(c=>c.includes('no.'));
+  const txns=[]; let opening=null, openSide='';
+  for(let i=h+1;i<rows.length;i++){
+    const r=rows[i]||[]; const joined=r.map(c=>String(c??'')).join(' ');
+    if(/opening balance/i.test(joined)){ opening=num(r[cDeb])??num(r[cCre])??opening; openSide=/cr/i.test(String(r[1]??''))?'Cr':'Dr'; continue; }
+    if(/closing balance/i.test(joined)) continue;
+    const d=toDate(r[cD]); if(!d) continue;
+    const deb=num(r[cDeb]), cre=num(r[cCre]);
+    if(deb===null&&cre===null) continue;
+    const amt=Math.round(((deb||0)-(cre||0))*100)/100;
+    /* account name: the first text col that isn't Dr/Cr flag */
+    let part=''; for(let k=1;k<r.length;k++){const s=String(r[k]??'').trim(); if(s&&!/^(dr|cr)$/i.test(s)&&k!==cVT&&k!==cVN&&k!==cDeb&&k!==cCre){part=s;break;}}
+    txns.push({row:i+1,date:d,part,vtype:String(r[cVT]??''),vno:String(r[cVN]??'').trim(),amt,
+               deb:deb||null,cre:cre||null});
+  }
+  return {format:'Tally',txns,opening:opening||0,openSide};
+}
+
+/* Focus: Date | Voucher name | Voucher | Account | Narration | Debit(neg) | Credit | Balance  (canonical amt = Credit + Debit) */
+function parseFocus(rows,h,hdr){
+  const col=k=>hdr.findIndex(c=>c===k||c.startsWith(k));
+  const cD=col('date'), cVN=col('voucher name'), cV=hdr.findIndex((c,i)=>c==='voucher'||c.startsWith('voucher')&&i!==col('voucher name'));
+  const cA=col('account'), cN=col('narration'), cDeb=col('debit'), cCre=col('credit'), cO=col('outlet');
+  const cV2 = (cV===col('voucher name')) ? hdr.findIndex((c,i)=>c.startsWith('voucher')&&i!==cVN) : cV;
+  const txns=[]; let opening=null, openSide='';
+  for(let i=h+1;i<rows.length;i++){
+    const r=rows[i]||[]; const joined=r.map(c=>String(c??'')).join(' ');
+    if(/opening balance/i.test(joined)){ opening=num(r[cCre])??num(r[cDeb])??opening; openSide=/cr/i.test(joined)?'Cr':'Dr'; continue; }
+    if(String(r[0]??'').trim().toLowerCase()==='total') continue;
+    const d=toDate(r[cD]); if(!d) continue;
+    const deb=num(r[cDeb]), cre=num(r[cCre]);
+    if(deb===null&&cre===null) continue;
+    const amt=Math.round(((cre||0)+(deb||0))*100)/100;   /* debit already negative in Focus export */
+    txns.push({row:i+1,date:d,part:String(r[cA]??''),narr:String(r[cN]??''),outlet:cO>=0?String(r[cO]??''):'',
+               vtype:String(r[cVN]??''),vno:String(r[cV2>=0?cV2:2]??'').trim(),amt,deb:deb||null,cre:cre||null});
+  }
+  return {format:'Focus',txns,opening:opening||0,openSide};
+}
+
+/* ================= matching engine (port of the Python recon) ================= */
+function vnum(v){ const m=String(v).match(/(\d+)\s*$/); return m?m[1]:null; }
+function vtype(v){
+  v=String(v).toUpperCase();
+  if(v.includes('DPV'))return 'DPV';
+  if(v.includes('SJV')||/^JV/.test(v))return 'SJV';
+  if(v.includes('PMT')||/^PV/.test(v))return 'PMT';
+  if(v.includes('RCT')||/^RV/.test(v))return 'RCT';
+  return 'NUM';
+}
+
+function matchEngine(A,B){
+    let aUn=[...A.keys()], bUn=[...B.keys()];
+    const matches=[];
+    const pass=(kA,kB,how)=>{
+      const map=new Map();
+      for(const j of bUn){const k=kB(B[j]); if(k===null)continue; if(!map.has(k))map.set(k,[]); map.get(k).push(j);}
+      const rest=[];
+      for(const i of aUn){
+        const k=kA(A[i]);
+        if(k!==null&&map.has(k)&&map.get(k).length){
+          const j=map.get(k).shift();
+          matches.push({i,j,how});
+          bUn=bUn.filter(x=>x!==j);
+        } else rest.push(i);
+      }
+      aUn=rest;
+    };
+    pass(t=>t.num?`${t.typ}|${t.num}|${t.amt}`:null, t=>t.num?`${t.typ}|${t.num}|${t.amt}`:null,'voucher+amount');
+    pass(t=>t.num?`${t.num}|${t.amt}`:null,          t=>t.num?`${t.num}|${t.amt}`:null,       'number+amount');
+    pass(t=>`${dstr(t.date)}|${t.amt}`,               t=>`${dstr(t.date)}|${t.amt}`,           'date+amount');
+    /* ±3-day window pass — bank clearing dates rarely match book dates exactly */
+    {
+      const byAmt=new Map();
+      for(const j of bUn){ const k=`${B[j].amt}`; if(!byAmt.has(k)) byAmt.set(k,[]); byAmt.get(k).push(j); }
+      const rest=[];
+      for(const i of aUn){
+        const cand=byAmt.get(`${A[i].amt}`)||[];
+        let best=-1, bd=4;
+        for(const j of cand){ const dd=Math.abs(A[i].date-B[j].date)/864e5; if(dd<=3&&dd<bd){bd=dd;best=j;} }
+        if(best>=0){ matches.push({i,j:best,how:'amount±3days'}); bUn=bUn.filter(x=>x!==best); byAmt.set(`${A[i].amt}`,cand.filter(x=>x!==best)); }
+        else rest.push(i);
+      }
+      aUn=rest;
+    }
+    pass(t=>`${t.amt}`,                               t=>`${t.amt}`,                            'amount-only');
+    pass(t=>t.num?`${t.typ}|${t.num}`:null,           t=>t.num?`${t.typ}|${t.num}`:null,       'AMT-DIFF');
+
+    /* ---- one-to-many group matching (subset-sum within same month, tol 0.5) ---- */
+    const groups=[];
+    const monthKey=d=>d.getFullYear()*12+d.getMonth();
+    const trySubsets=(target, cand, list)=>{      /* DFS subset-sum, cand = indices into list */
+      cand=cand.slice(0,18);
+      let found=null, nodes=0;
+      const dfs=(k,sum,pick)=>{
+        if(found||nodes++>250000)return;
+        if(pick.length>=2&&Math.abs(sum-target.amt)<=0.5){found=[...pick];return;}
+        if(k>=cand.length||pick.length>=8)return;
+        dfs(k+1,sum+list[cand[k]].amt,[...pick,cand[k]]);
+        dfs(k+1,sum,pick);
+      };
+      dfs(0,0,[]);
+      return found;
+    };
+    const groupPass=(unX,unY,X,Y,dir)=>{  /* one X item == many Y items */
+      const usedY=new Set(), keptX=[];
+      for(const i of unX){
+        const mk=monthKey(X[i].date);
+        const cands=unY.filter(j=>!usedY.has(j)&&Math.abs(monthKey(Y[j].date)-mk)<=1&&Math.sign(Y[j].amt)===Math.sign(X[i].amt));
+        const hit=cands.length>=2?trySubsets(X[i],cands,Y):null;
+        if(hit){ hit.forEach(j=>usedY.add(j)); groups.push({dir,one:i,many:hit,
+          oneAmt:X[i].amt, manyAmt:Math.round(hit.reduce((s,j)=>s+Y[j].amt,0)*100)/100}); }
+        else keptX.push(i);
+      }
+      return {keptX, keptY:unY.filter(j=>!usedY.has(j))};
+    };
+    let g1=groupPass(aUn,bUn,A,B,'A=ΣB'); aUn=g1.keptX; bUn=g1.keptY;
+    let g2=groupPass(bUn,aUn,B,A,'B=ΣA'); bUn=g2.keptX; aUn=g2.keptY;
+    return {matches, aUn, bUn, groups};
+}
+
+/* ============ app ============ */
+var bankFiles=[], bookFiles=[];
+function fmtDate(d){return d?d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear():'—';}
+function moneyR(n){ if(n==null||isNaN(n)) return '—'; var v=Math.round(n); var s=Math.abs(v).toLocaleString('en-US'); return v<0?'('+s+')':s; }
+function money2(n){ if(n==null||isNaN(n)) return '—'; var s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return n<0?'('+s+')':s; }
+function compact(n){ var a=Math.abs(n); if(a>=1e6) return (n/1e6).toFixed(2)+'M'; if(a>=1e3) return (n/1e3).toFixed(0)+'K'; return String(Math.round(n)); }
+function el(id){return document.getElementById(id);}
+
+var SUPPORTED=/\.(xlsx|xls|csv|txt|pdf|docx?)$/i;
+function hookMulti(dropId, fileId, fldId, listId, arr, kind){
+  var drop=el(dropId), inp=el(fileId), fld=el(fldId);
+  drop.addEventListener('click',function(e){
+    if(e.target.closest('label,input,.flist'))return;  /* labels open their own input natively */
+    inp.click();
+  });
+  ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+  ['dragleave','drop'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+  drop.addEventListener('drop',async function(e){
+    var items=e.dataTransfer.items, entries=[];
+    if(items&&items.length&&items[0].webkitGetAsEntry){
+      for(var i=0;i<items.length;i++){ var en=items[i].webkitGetAsEntry(); if(en) entries.push(en); }
+    }
+    if(entries.some(function(en){return en.isDirectory;})){
+      var out=[];
+      for(var j=0;j<entries.length;j++) await collectEntry(entries[j], out);
+      var ok=out.filter(function(f){ var b=f.name.split('/').pop(); return SUPPORTED.test(b)&&b.charAt(0)!=='.'; });
+      if(!ok.length) showErr('No Excel/CSV/PDF/Word/TXT files found in the dropped folder.');
+      else addFiles(ok, arr, listId, kind);
+    } else addFiles(Array.prototype.slice.call(e.dataTransfer.files), arr, listId, kind);
+  });
+  inp.addEventListener('change',function(e){ var snap=Array.prototype.slice.call(e.target.files); inp.value=''; addFiles(snap, arr, listId, kind); });
+  fld.addEventListener('change',function(e){
+    var ok=Array.prototype.filter.call(e.target.files,function(f){
+      var base=f.name.split('/').pop();
+      return SUPPORTED.test(base) && base.charAt(0)!=='.';
+    });
+    if(!ok.length) showErr('No Excel/CSV/PDF/Word files found in that folder.');
+    else addFiles(ok, arr, listId, kind);
+    fld.value='';
+  });
+}
+async function collectEntry(entry, out){
+  if(entry.isFile){ var f=await new Promise(function(res,rej){ entry.file(res,rej); }).catch(function(){return null;}); if(f) out.push(f); }
+  else if(entry.isDirectory){
+    var rd=entry.createReader(), batch;
+    do{ batch=await new Promise(function(res,rej){ rd.readEntries(res,rej); }).catch(function(){return [];});
+      for(var i=0;i<batch.length;i++) await collectEntry(batch[i], out);
+    }while(batch.length);
+  }
+}
+async function addFiles(files, arr, listId, kind){
+  hideErr();
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    try{
+      setStatus('Reading '+f.name+' …');
+      var parsed=null, firstErr=null;
+      try{ parsed=await readAny(f,'auto'); }catch(e){ firstErr=e; parsed={txns:[]}; }
+      if(!parsed.txns.length){
+        var ds=null; try{ ds=await deepScan(f); }catch(e){}
+        if(ds&&ds.txns&&ds.txns.length) parsed=ds;
+        else if(ds&&ds.noDates) throw new Error('this looks like a summary or financial-statements file — it has figures but no date-wise transactions. Please upload the bank statement or day-wise ledger export (Excel, CSV, PDF or Word) instead.');
+        else if(firstErr) throw firstErr;
+        else throw new Error('no date-wise transactions recognised. Upload a bank statement or ledger export with one row per transaction; for scanned PDFs the built-in OCR needs a reasonably clear scan.');
+      }
+      arr.push({name:f.name,label:guessLabel(f.name,arr.length,kind),parsed:parsed});
+      if(parsed.warn) showErr('⚠ '+f.name+': '+parsed.warn);
+    }catch(err){ showErr('Could not read '+f.name+': '+(err.message||err)); }
+  }
+  renderList(listId, arr);
+  gate();
+}
+/* last-resort reader for summary / pivot / multi-section spreadsheets: harvest every dated row with an amount */
+async function deepScan(file){
+  var ext=file.name.split('.').pop().toLowerCase(), aoa=null;
+  if(ext==='csv') aoa=parseCSVText(await file.text());
+  else if(ext==='xlsx'||ext==='xls'){
+    var wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    aoa=[]; wb.SheetNames.forEach(function(sn){ aoa=aoa.concat(XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true})); });
+  } else return null;
+  var dfmt=document.getElementById('selDate').value;
+  var txns=[], numericRows=0;
+  aoa.forEach(function(r){
+    if(!r) return;
+    var date=null, amts=[], descs=[];
+    r.forEach(function(c){
+      if(c==null||c==='') return;
+      if(!date){ var d=toDate(c)||parseDateG(c,dfmt);
+        if(d&&d.getFullYear()>=2000&&d.getFullYear()<=2035){ date=d; return; } }
+      var n=parseNumG(c);
+      if(n!=null){ amts.push({v:n,dec:(typeof c==='number'&&!Number.isInteger(c))||/\.\d{2}/.test(String(c))}); return; }
+      if(typeof c==='string'&&/[A-Za-z]/.test(c)) descs.push(c);
+    });
+    if(amts.length) numericRows++;
+    if(!date||!amts.length) return;
+    var pick=amts.filter(function(a){return a.dec;}); if(!pick.length) pick=amts;
+    var amt=pick[pick.length-1].v; if(!amt) return;
+    if(amt>0&&/\(|\bdr\b|debit/i.test(r.join(' '))) amt=-amt;
+    txns.push({row:0,date:date,part:descs.join(' · ').slice(0,90),narr:'',vtype:'',vno:'',amt:Math.round(amt*100)/100});
+  });
+  if(txns.length>=3 && txns.length>=numericRows*0.2) return {format:'Summary / multi-section file (deep scan)',txns:txns,opening:0,openSide:'',
+    warn:'Read via deep scan from a summary / pivot-style file — every dated row with an amount was imported as listed. Please check money-in vs money-out signs on screen before relying on the totals.'};
+  return {noDates:numericRows>=3};
+}
+function guessLabel(name,i,kind){
+  var b=name.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ').trim();
+  return b.length>3?b.slice(0,40):(kind==='bank'?'Bank account '+(i+1):'Ledger '+(i+1));
+}
+function renderList(listId, arr){
+  var ul=el(listId); ul.innerHTML='';
+  arr.forEach(function(o,idx){
+    var li=document.createElement('li');
+    li.innerHTML='<span class="fn">'+esc(o.name)+'</span><span class="fmt">✓ '+esc(o.parsed.format)+' · '+o.parsed.txns.length+' txns</span>'+
+      '<input value="'+esc(o.label)+'" title="Account / ledger label shown in the report">'+
+      '<button title="Remove">✕</button>';
+    li.querySelector('input').addEventListener('input',function(e){o.label=e.target.value;});
+    li.querySelector('button').addEventListener('click',function(e){e.stopPropagation(); arr.splice(idx,1); renderList(listId,arr); gate();});
+    ul.appendChild(li);
+  });
+}
+function gate(){
+  el('btnGen').disabled=!bankFiles.length;
+  setStatus(bankFiles.length? bankFiles.length+' bank file(s)'+(bookFiles.length?' + '+bookFiles.length+' books file(s)':'')+' loaded — click Generate.':'Add engagement details and at least one bank file.');
+}
+hookMulti('dropA','fileA','fldA','listA',bankFiles,'bank');
+hookMulti('dropB','fileB','fldB','listB',bookFiles,'books');
+
+/* ---------- categorisation ---------- */
+var CAT_OUT=[
+ ['Salaries, wages & payroll (WPS)',/(SALAR|WPS|WAGES|PAYROLL|EOSB|GRATUIT|END OF SERVICE)/],
+ ['Rent & premises',/(RENT|EJARI|LEASE)/],
+ ['Utilities & telecom',/(DEWA|SEWA|ADDC|AADC|FEWA|ETISALAT|\bDU\b|TELECOM|INTERNET)/],
+ ['Government, visa & licence fees',/(MOHRE|GDRFA|AMER\b|TASHEEL|TAS.HEEL|IMMIGRATION|VISA|EMIRATES ID|EIDA|MUNICIPALITY|CUSTOMS|NOQODI|ECONOMIC DEP|\bDED\b|LICEN[CS]E|CHAMBER|MOFA|POLICE)/],
+ ['VAT & taxes',/(\bFTA\b|VAT|EMARATAX|CORPORATE TAX|TAX PAYMENT)/],
+ ['Bank charges & fees',/(CHARGE|CHRG|\bFEE\b|FEES|COMMISSION|SWIFT|POS RENTAL|SERVICE CHG|MIN BAL)/],
+ ['Loan & finance repayments',/(LOAN|\bEMI\b|INSTAL|MURABAHA|IJARA|FINANCE PAY)/],
+ ['Insurance',/(INSURANCE|TAKAFUL|POLICY PREM)/],
+ ['Partner / owner drawings',/(DRAWING|PARTNER|SHAREHOLDER|OWNER|DIRECTOR)/],
+ ['Cash withdrawals',/(CASH WITHDRAW|\bATM\b|SELF\b|CHQ CASH)/],
+ ['Transfers to own accounts',/(OWN ACCOUNT|INTERNAL TRANSFER|\bTRF\b|\bTFR\b|TRANSFER)/],
+];
+var CAT_IN=[
+ ['Loans & finance received',/(LOAN|FACILITY|FINANCE REC|MURABAHA)/],
+ ['Capital & partner funds introduced',/(CAPITAL|PARTNER|SHAREHOLDER|OWNER|DIRECTOR)/],
+ ['Interest, refunds & reversals',/(INTEREST|PROFIT PAID|REFUND|REVERSAL|CHARGEBACK)/],
+ ['Cash deposits',/(CASH DEP|\bCDM\b)/],
+ ['Transfers from own accounts',/(OWN ACCOUNT|INTERNAL TRANSFER)/],
+];
+function catOf(t){
+  var s=((t.part||'')+' '+(t.narr||'')+' '+(t.vtype||'')).toUpperCase();
+  var list=t.amt>=0?CAT_IN:CAT_OUT;
+  for(var i=0;i<list.length;i++) if(list[i][1].test(s)) return list[i][0];
+  return t.amt>=0?'Customer receipts & other income':'Suppliers & operating payments';
+}
+
+/* ---------- aggregation + report ---------- */
+var R2=null; /* report model */
+function periodsFor(txns){
+  var min=null,max=null;
+  txns.forEach(function(t){ if(!min||t.date<min)min=t.date; if(!max||t.date>max)max=t.date; });
+  var months=[]; var d=new Date(min.getFullYear(),min.getMonth(),1);
+  while(d<=max){ months.push(new Date(d)); d=new Date(d.getFullYear(),d.getMonth()+1,1); }
+  var MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  if(months.length<=14) return {mode:'month',keys:months.map(function(m){return m.getFullYear()+'-'+m.getMonth();}),
+    labels:months.map(function(m){return MN[m.getMonth()]+'-'+String(m.getFullYear()).slice(2);}),
+    keyOf:function(t){return t.date.getFullYear()+'-'+t.date.getMonth();},min:min,max:max};
+  var years=[]; for(var y=min.getFullYear();y<=max.getFullYear();y++) years.push(y);
+  return {mode:'year',keys:years.map(String),labels:years.map(String),
+    keyOf:function(t){return String(t.date.getFullYear());},min:min,max:max};
+}
+function generate(){
+  try{
+    hideErr();
+    if(!el('fEnt').value.trim()){ showErr('Please enter the company / entity name (Step 1).'); el('fEnt').focus(); return; }
+    var allBank=[]; bankFiles.forEach(function(f){ f.parsed.txns.forEach(function(t){ allBank.push(Object.assign({acct:f.label,cat:catOf(t)},t)); }); });
+    if(!allBank.length){ showErr('No transactions found in the bank files.'); return; }
+    allBank.sort(function(a,b){return a.date-b.date;});
+    var P=periodsFor(allBank);
+    /* category × period matrix */
+    var cats={}; allBank.forEach(function(t){
+      var c=cats[t.cat]=cats[t.cat]||{total:0,per:{},in:t.amt>=0};
+      c.total+=t.amt; var k=P.keyOf(t); c.per[k]=(c.per[k]||0)+t.amt;
+    });
+    var inflow=0,outflow=0; allBank.forEach(function(t){ if(t.amt>=0) inflow+=t.amt; else outflow+=t.amt; });
+    /* per-account summary — successive statement files of the SAME account are chained,
+       so the opening balance is counted once and the closing is the last one */
+    var accounts=bankFiles.map(function(f){
+      var s=0,i2=0,o2=0,first=null; f.parsed.txns.forEach(function(t){ s+=t.amt; if(t.amt>=0)i2+=t.amt; else o2+=t.amt; if(t.date&&(!first||t.date<first)) first=t.date; });
+      return {label:f.label,name:f.name,format:f.parsed.format,n:f.parsed.txns.length,
+        acct:f.parsed.acct||'',from:first,files:1,
+        opening:f.parsed.opening||0,inflow:i2,outflow:o2,net:s,closing:(f.parsed.opening||0)+s};
+    });
+    accounts=(function(list){
+      var by={},order=[];
+      list.forEach(function(a){
+        var k=a.acct||('#'+order.length);
+        if(!by[k]){ by[k]={parts:[],key:k}; order.push(k); }
+        by[k].parts.push(a);
+      });
+      return order.map(function(k){
+        var g=by[k].parts;
+        if(g.length===1) return g[0];
+        g.sort(function(x,y){ return (x.from&&y.from)?x.from-y.from:0; });
+        var m={label:g[0].label,name:g[0].name,format:g[0].format,acct:k,from:g[0].from,files:g.length,
+               n:0,inflow:0,outflow:0,net:0,opening:g[0].opening};
+        g.forEach(function(a){ m.n+=a.n; m.inflow+=a.inflow; m.outflow+=a.outflow; m.net+=a.net; });
+        m.closing=m.opening+m.net;
+        m.label=g[0].label+' · '+g.length+' statement files chained';
+        return m;
+      });
+    })(accounts);
+    /* per-period totals */
+    var perIn={},perOut={}; allBank.forEach(function(t){ var k=P.keyOf(t); if(t.amt>=0)perIn[k]=(perIn[k]||0)+t.amt; else perOut[k]=(perOut[k]||0)+t.amt; });
+    /* recon */
+    var rec=null;
+    if(bookFiles.length){
+      var A=allBank.map(function(t){return Object.assign({},t,{num:vnum(t.vno),typ:vtype(t.vno)});});
+      var B0=[]; bookFiles.forEach(function(f){ f.parsed.txns.forEach(function(t){ B0.push(Object.assign({},t,{num:vnum(t.vno),typ:vtype(t.vno)})); }); });
+      var negate=function(arr){return arr.map(function(t){return Object.assign({},t,{amt:Math.round(-t.amt*100)/100});});};
+      var r1=matchEngine(A,B0), r2=matchEngine(A,negate(B0));
+      var score=function(r){return r.matches.length+r.groups.length*2;};
+      var flipped=score(r2)>score(r1); var res=flipped?r2:r1; var B=flipped?negate(B0):B0;
+      var sum=function(arr){return Math.round(arr.reduce(function(s,t){return s+t.amt;},0)*100)/100;};
+      rec={A:A,B:B,flipped:flipped,matches:res.matches,groups:res.groups,aUn:res.aUn,bUn:res.bUn,
+        aOnly:res.aUn.map(function(i){return A[i];}), bOnly:res.bUn.map(function(j){return B[j];}),
+        aOnlySum:sum(res.aUn.map(function(i){return A[i];})), bOnlySum:sum(res.bUn.map(function(j){return B[j];})),
+        matchedSum:sum(res.matches.map(function(m){return A[m.i];})), bookN:B.length};
+    }
+    R2={ent:el('fEnt').value.trim(),legal:el('fLegal').value.trim(),trn:el('fTrn').value.trim(),
+      cur:el('fCur').value.trim()||'AED',
+      from:el('fFrom').value?new Date(el('fFrom').value):P.min, to:el('fTo').value?new Date(el('fTo').value):P.max,
+      sign:el('fSign').value.split(',').map(function(s){return s.trim();}).filter(Boolean),
+      prep:el('fPrep').value.trim(), today:new Date(),
+      txns:allBank,P:P,cats:cats,inflow:inflow,outflow:outflow,net:inflow+outflow,
+      accounts:accounts,perIn:perIn,perOut:perOut,rec:rec,
+      files:bankFiles.map(function(f){return f.name+' ('+f.parsed.format+', '+f.parsed.txns.length+' transactions)';}),
+      bookFilesL:bookFiles.map(function(f){return f.name+' ('+f.parsed.format+', '+f.parsed.txns.length+' transactions)';})};
+    renderReport();
+    renderDash();
+    el('toolbar').style.display='block'; el('dash').style.display='block'; el('report').style.display='block';
+    setStatus('Report ready — review the dashboard and pages below, then Download full PDF. Use “Edit report text” for final touches.');
+    el('dash').scrollIntoView({behavior:'smooth'});
+  }catch(err){ showErr('Could not generate: '+(err.message||err)); console.error(err); }
+}
+
+function pg(title, sub, body, footL, no, total){
+  return '<div class="page"><div class="phead"><div><div class="ent">'+esc(R2.ent)+'</div><div class="st">'+title+'</div><div class="goldline"></div></div>'+
+    '<div class="per">'+sub+'</div></div><div class="inner">'+body+'</div>'+
+    '<div class="foot"><span>'+footL+'</span><span>Page '+no+' of '+total+'</span></div></div>';
+}
+function barChart(P){
+  var W=690,H=240,base=210,top=30; var maxV=1;
+  P.keys.forEach(function(k){ maxV=Math.max(maxV,R2.perIn[k]||0,-(R2.perOut[k]||0)); });
+  var n=P.keys.length, slot=(W-50)/n, bw=Math.min(30,slot*0.34);
+  var s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto"><line x1="42" y1="'+base+'" x2="'+(W-8)+'" y2="'+base+'" stroke="#C9D2DA"/>';
+  s+='<text x="42" y="14" font-size="10" fill="#0A2540" font-weight="bold">Receipts (navy) vs payments (gold) — '+R2.cur+'</text>';
+  P.keys.forEach(function(k,i){
+    var x=50+i*slot, hIn=(R2.perIn[k]||0)/maxV*(base-top), hOut=-(R2.perOut[k]||0)/maxV*(base-top);
+    s+='<rect x="'+x+'" y="'+(base-hIn)+'" width="'+bw+'" height="'+hIn+'" fill="#0A2540" opacity="0.88" rx="2"/>';
+    s+='<rect x="'+(x+bw+2)+'" y="'+(base-hOut)+'" width="'+bw+'" height="'+hOut+'" fill="#C69A3F" opacity="0.92" rx="2"/>';
+    if(n<=18) s+='<text x="'+(x+bw)+'" y="228" font-size="8" text-anchor="middle" fill="#5A6673">'+P.labels[i]+'</text>';
+  });
+  return s+'</svg>';
+}
+
+/* ======== owner / partner auto-detection (v3) ======== */
+var SCANTEXT='';
+function scanAdd(t){ if(!t) return; if(SCANTEXT.length<400000) SCANTEXT+='\n'+String(t); }
+
+var TITLES='(?:Messrs|Mrs|Miss|Ms|Mr|Dr|Eng|Shaikh|Sheikh|H\\.?E\\.?)\\b';
+var OWNER_CUES=[
+ {re:/name\s+of\s+shareholders?/i,      role:'Shareholder'},
+ {re:/(?:the\s+)?shareholders?\s*[:\-]/i, role:'Shareholder'},
+ {role:'Partner',      re:/(?:the\s+)?partners?\s*[:\-]/i},
+ {role:'Owner',        re:/(?:the\s+)?owners?\s*[:\-]/i},
+ {role:'Proprietor',   re:/(?:sole\s+)?proprietor\s*[:\-]/i},
+ {role:'Director',     re:/(?:the\s+)?directors?\s*[:\-]/i},
+ {role:'Manager',      re:/(?:the\s+)?manager\s*[:\-]/i}
+];
+function cleanName(s){
+  s=String(s||'').replace(/\s+/g,' ').trim();
+  s=s.replace(new RegExp('^\\s*'+TITLES+'\\.?\\s+','i'),'');
+  s=s.replace(/[%()\[\]"*]/g,' ');
+  s=s.replace(/^[\-–—:;,\.\s]+/,'').replace(/[\-–—:;,\.\s]+$/,'');
+  s=s.replace(/\b(indian|pakistani|emirati|british|filipino|egyptian|syrian|jordanian|lebanese|bangladeshi|nepali|sri\s?lankan|american|canadian|national(ity)?)\b/ig,'');
+  s=s.replace(/\b\d[\d,\.]*\b/g,'').replace(/\s+/g,' ').trim();
+  return s;
+}
+function plausibleName(s){
+  if(!s) return false;
+  if(s.length<5||s.length>60) return false;
+  var w=s.split(' ').filter(Boolean);
+  if(w.length<2||w.length>6) return false;
+  if(!/^[A-Za-z][A-Za-z\.\'\-\s]+$/.test(s)) return false;
+  if(/\b(total|balance|account|company|trading|limited|llc|fze|fzc|l\.l\.c|statement|report|opinion|audit|bank|invoice|period|december|january|february|march|april|june|july|august|september|october|november|the\s+company)\b/i.test(s)) return false;
+  var caps=w.filter(function(x){return /^[A-Z]/.test(x);}).length;
+  return caps>=2;
+}
+/* returns [{name, role, share}] */
+function detectOwners(){
+  var txt=SCANTEXT; if(!txt) return [];
+  var found={}, order=[];
+  function add(name,role,share){
+    name=cleanName(name); if(!plausibleName(name)) return;
+    var k=name.toLowerCase().replace(/\s+/g,' ');
+    if(found[k]){ if(share&&!found[k].share) found[k].share=share;
+                  if(role&&found[k].role==='Owner') found[k].role=role; return; }
+    found[k]={name:name,role:role||'Owner',share:share||null}; order.push(k);
+  }
+  var lines=txt.split(/\r?\n/);
+  /* pass 1 — a cue line, then names on the following lines */
+  for(var i=0;i<lines.length;i++){
+    var cue=null;
+    for(var c=0;c<OWNER_CUES.length;c++){ if(OWNER_CUES[c].re.test(lines[i])){ cue=OWNER_CUES[c]; break; } }
+    if(!cue) continue;
+    var tail=lines[i].split(/[:\-]/).slice(1).join(' ');
+    if(tail) tail.split(/[,;&]| and /i).forEach(function(p){ add(p,cue.role,pctOf(p)); });
+    for(var j=i+1;j<Math.min(i+9,lines.length);j++){
+      var L=lines[j]; if(!L||!L.trim()) continue;
+      if(/^(total|activities|manager|auditor|bank|licen|legal|date|principal|financial)/i.test(L.trim())) break;
+      var share=pctOf(L);
+      add(L,cue.role,share);
+    }
+  }
+  /* pass 2 — titled names anywhere (Mr X Y), used only if pass 1 found nothing */
+  if(!order.length){
+    var rx=new RegExp(TITLES+'\\.?\\s+([A-Z][A-Za-z.\\-]+(?:\\s+[A-Z][A-Za-z.\\-]+){1,3})','g'), m, tally={};
+    while((m=rx.exec(txt))!==null){ var nm2=cleanName(m[1]); if(plausibleName(nm2)) tally[nm2]=(tally[nm2]||0)+1; }
+    Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];}).slice(0,6).forEach(function(nm3){ add(nm3,'Owner',null); });
+  }
+  return order.map(function(k){return found[k];}).slice(0,8);
+}
+function pctOf(s){
+  var m=String(s).match(/(\d{1,3}(?:\.\d+)?)\s*%/); if(m) return parseFloat(m[1]);
+  var sh=String(s).match(/\b(\d{1,3})\s+shares?\b/i); if(sh) return null;
+  return null;
+}
+function applyDetectedOwners(){
+  var o=detectOwners(); window.DETECTED_OWNERS=o;
+  var box=el('ownerBox');
+  if(!o.length){ if(box){box.style.display='none';} return o; }
+  var f=el('fSign');
+  if(f && !window.FSIGN_TOUCHED) f.value=o.map(function(x){return x.name;}).join(', ');
+  if(box){
+    box.style.display='block';
+    box.innerHTML='<b>Auto-detected from your documents:</b> '+o.length+' '+
+      (o.length===1?'owner':(o[0].role.toLowerCase()+'s'))+' — '+
+      o.map(function(x){return '<span class="oTag">'+esc(x.name)+(x.share?' · '+x.share+'%':'')+'</span>';}).join(' ')+
+      '<br><span class="oHint">The report will carry one column and one signature block for each. Edit the field above to correct or override.</span>';
+  }
+  return o;
+}
+/* owners used by the report — detected, else whatever was typed */
+function reportOwners(){
+  var typed=(el('fSign').value||'').split(',').map(function(s){return s.trim();}).filter(Boolean);
+  var det=window.DETECTED_OWNERS||[];
+  if(typed.length){
+    return typed.map(function(t){
+      var hit=det.filter(function(d){return d.name.toLowerCase()===t.toLowerCase();})[0];
+      return hit||{name:t,role:det.length?det[0].role:'Partner',share:null};
+    });
+  }
+  return det;
+}
+(function(){ var f=document.getElementById('fSign'); if(f) f.addEventListener('input',function(){window.FSIGN_TOUCHED=true;}); })();
+function ownerNoun(n){
+  var O=reportOwners(); var r=(O.length&&O[0].role)?O[0].role.toLowerCase():'owner';
+  if(n===1) return (r==='owner')?'proprietor':r;
+  return r+'s';
+}
+
+/* ======== Big-4 pages: company information, auditor's report, owners' accounts ======== */
+function limitationsFound(){
+  var L=[];
+  if(!R2.rec) L.push({t:'The accounting records were not produced for comparison.',
+    d:'Our work was limited to the bank and cash records uploaded. No general ledger, trial balance or accounting system extract was made available, so we were unable to compare the movements below with the entity&rsquo;s own books.'});
+  L.push({t:'The information is prepared on the cash basis and is not a complete set of financial statements.',
+    d:'Trade receivables, trade payables, inventory, fixed assets, depreciation and accruals are not recognised. The statement of financial position presents cash and bank balances only.'});
+  if(R2.rec && (R2.rec.aUn.length||R2.rec.bUn.length)) L.push({t:'Reconciling items remain unmatched at the reporting date.',
+    d:R2.rec.aUn.length+' bank entries totalling '+R2.cur+' '+moneyR(R2.rec.aOnlySum)+' and '+R2.rec.bUn.length+' book entries totalling '+R2.cur+' '+moneyR(R2.rec.bOnlySum)+' could not be matched. Until they are cleared the completeness of recorded income and expenditure cannot be asserted.'});
+  var uncat=R2.cats['Uncategorised']||R2.cats['Other']||null;
+  if(uncat && Math.abs(uncat.total)>Math.abs(R2.net)*0.05) L.push({t:'A material amount of activity could not be categorised from the narration.',
+    d:R2.cur+' '+moneyR(uncat.total)+' is carried in an uncategorised heading because the bank narration did not identify the nature of the transaction. Management should analyse these items before the information is relied upon.'});
+  if(!R2.txns.length) L.push({t:'No transactions were extracted.',d:'The files uploaded produced no usable transaction rows.'});
+  return L;
+}
+function tocList(hasRec,hasOwners){
+  var L=[['Report of the Independent Chartered Accountants','3'],
+         ['Financial highlights','5'],
+         ['Statement of profit or loss (cash basis)','6'],
+         ['Statement of receipts and payments','7'],
+         ['Schedule of expenses','8'],
+         ['Statement of cash flows','9'],
+         ['Bank accounts &mdash; movement summary','10'],
+         ['Trial balance &amp; statement of financial position','11']];
+  var n=12;
+  if(hasRec) L.push(['Bank reconciliation annexure',String(n++)]);
+  if(hasOwners) L.push([ownersPageTitle(),String(n++)]);
+  L.push(['Notes to the financial information',String(n++)]);
+  L.push(['Approval &amp; signatures',String(n++)]);
+  return {list:L,total:n-1};
+}
+function ownersPageTitle(){
+  var O=reportOwners(); if(!O.length) return "Owners' account";
+  return (O.length===1?'Proprietor&rsquo;s':(O[0].role+'s&rsquo;'))+' account';
+}
+function pageCompanyInfo(perStr,cur,secs,pn,total){
+  var O=reportOwners();
+  var rows=''+
+   tr('Entity name',esc(R2.ent))+
+   (R2.legal?tr('Legal form and place',esc(R2.legal)):'')+
+   (R2.trn?tr('Tax registration number',esc(R2.trn)):'')+
+   tr(O.length===1?'Proprietor':(O.length?O[0].role+'s':'Owners'),
+      O.length?O.map(function(o){return esc(o.name)+(o.share?' &nbsp;('+o.share+'%)':'');}).join(' &nbsp;·&nbsp; ')
+              :'<span class="mut">not stated — no ownership information was found in the documents supplied</span>')+
+   tr('Reporting period',perStr)+
+   tr('Presentation currency',esc(cur))+
+   tr('Records examined',esc(R2.files.concat(R2.bookFilesL).join('; ')||'—'))+
+   tr('Basis of preparation','Cash basis, from the banking and cash records supplied. Not a statutory audit.')+
+   tr('Prepared by',esc(R2.prep||'—'));
+  function tr(a,b){return '<tr><td>'+a+'</td><td>'+b+'</td></tr>';}
+  var toc=tocList(!!R2.rec,reportOwners().length>0).list.map(function(s){return '<tr><td>'+s[0]+'</td><td>'+s[1]+'</td></tr>';}).join('');
+  return pg('Entity information &amp; contents',perStr,
+    '<table class="infoT">'+rows+'</table>'+
+    '<h3 style="margin-top:7mm">Contents</h3><table class="tocT">'+toc+'</table>',
+    'Entity information &amp; contents',pn,total);
+}
+function pageAuditor1(perStr,cur,pn,total){
+  var L=limitationsFound(), O=reportOwners();
+  var addressee = O.length ? ('To the '+(O.length===1?O[0].role:O[0].role+'s')+' of '+esc(R2.ent)) : ('To the management of '+esc(R2.ent));
+  var body='<div class="addr">'+addressee+'</div>'+
+  '<h3>Qualified conclusion</h3>'+
+  '<p>We have examined the accompanying financial information of <b>'+esc(R2.ent)+'</b> (&ldquo;the entity&rdquo;), which comprises the statement of profit or loss on the cash basis, the statement of receipts and payments, the schedule of expenses, the statement of cash flows, the trial balance and the statement of financial position'+(R2.rec?', together with the bank reconciliation annexure':'')+' for '+perStr+', and the notes to that information.</p>'+
+  '<p>In our opinion, <b>except for the effects of the matters described in the Basis for qualified conclusion section below</b>, the accompanying financial information presents fairly, in all material respects, the receipts and payments of the entity for the period then ended and its cash and bank position at the reporting date, in accordance with the cash basis of accounting described in Note 1.</p>'+
+  '<h3>Basis for qualified conclusion</h3>'+
+  '<p>We conducted our examination by reference to the banking records'+(R2.rec?', the accounting records':'')+' and the explanations made available to us. We believe the evidence obtained is sufficient and appropriate to provide a basis for our qualified conclusion. Our conclusion is qualified in respect of the following matters:</p>'+
+  '<ol class="qual">'+L.map(function(x){return '<li><b>'+x.t+'</b> '+x.d+'</li>';}).join('')+'</ol>'+
+  '<h3>Emphasis of matter — basis of accounting</h3>'+
+  '<p>We draw attention to Note 1, which describes the basis of accounting. The financial information is prepared to assist the '+(O.length?ownerNoun(O.length):'management')+' in understanding the money that moved through the entity&rsquo;s accounts during the period. As a result it may not be suitable for another purpose. Our conclusion is not further qualified in respect of this matter.</p>';
+  return pg('Report of the Independent Chartered Accountants',perStr,body,'Report of the Independent Chartered Accountants',pn,total);
+}
+function pageAuditor2(perStr,cur,pn,total){
+  var O=reportOwners();
+  var who=O.length?(O.length===1?'The proprietor is':'The '+O[0].role.toLowerCase()+'s are'):'Management is';
+  var body='<h3>Responsibilities of '+(O.length?(O.length===1?'the proprietor':'the '+O[0].role.toLowerCase()+'s'):'management')+'</h3>'+
+  '<p>'+who+' responsible for the preparation of financial information that presents fairly the receipts, payments and cash position of the entity, for maintaining accounting records adequate to that purpose, for the completeness of the records supplied to us, and for such internal control as '+(O.length===1?'he or she determines':'they determine')+' is necessary to enable the preparation of information free from material misstatement.</p>'+
+  '<h3>Our responsibilities</h3>'+
+  '<p>Our responsibility is to express a conclusion on this financial information based on our examination. We applied the following principal procedures:</p>'+
+  '<ul class="proc">'+
+  '<li><b>Extraction and re-casting.</b> Every transaction line in the '+R2.files.length+' record'+(R2.files.length===1?'':'s')+' supplied was extracted and re-cast, giving '+R2.txns.length+' transactions across '+R2.accounts.length+' account'+(R2.accounts.length===1?'':'s')+'.</li>'+
+  '<li><b>Opening and closing balance agreement.</b> Where the records carried a stated opening balance we agreed the movement through to the closing balance.</li>'+
+  '<li><b>Categorisation review.</b> Each entry was classified from its narration and the resulting categories reviewed for reasonableness against the entity&rsquo;s stated activity.</li>'+
+  (R2.rec?'<li><b>Reconciliation.</b> The banking records were matched line by line against the accounting records supplied, and the unmatched population analysed.</li>':'')+
+  '<li><b>Analytical review</b> of the movement by period, by category and by account.</li>'+
+  '</ul>'+
+  '<p>Our examination was directed to the preparation of this financial information for the '+(O.length?ownerNoun(O.length):'management')+'&rsquo; own purposes. <b>It does not constitute a statutory audit</b> under the law of any jurisdiction, and this report is not to be used for any statutory filing.</p>'+
+  '<h3>Restriction on use</h3>'+
+  '<p>This report is prepared solely for '+(O.length?('the '+(O.length===1?O[0].role.toLowerCase():O[0].role.toLowerCase()+'s')+' of '+esc(R2.ent)):('the management of '+esc(R2.ent)))+' and should not be distributed to or relied upon by any other party without our prior written consent. We accept no duty of care to any third party.</p>'+
+  '<div class="sigRow">'+
+   '<div class="sigBox"><div class="sigLine"></div><div class="sigName">'+esc(R2.prep||'Chartered Accountants')+'</div><div class="sigMeta">Engagement partner<br>Signature and stamp</div></div>'+
+   '<div class="sigBox"><div class="sigLine"></div><div class="sigName">Place</div><div class="sigMeta">Date of report: '+fmtDate(R2.today)+'</div></div>'+
+  '</div>';
+  return pg('Report of the Independent Chartered Accountants <span class="mut" style="font-size:9pt">(continued)</span>',perStr,body,'Report of the Independent Chartered Accountants',pn,total);
+}
+function pageOwners(perStr,cur,pn,total){
+  var O=reportOwners();
+  if(!O.length) return null;
+  var n=O.length, drawTot=0, drawCats=[];
+  Object.keys(R2.cats).forEach(function(c){
+    if(/drawing|dividend|partner|owner|shareholder|remunerat|salary to (?:partner|owner)/i.test(c)){ drawCats.push(c); drawTot+=R2.cats[c].total; }
+  });
+  var share=n?1/n:0;
+  var cards=O.map(function(o){
+    var pctv = o.share!=null ? o.share/100 : share;
+    return '<div class="oCard"><div class="oR">'+esc(o.role)+(o.share!=null?' · '+o.share+'%':' · assumed equal')+'</div>'+
+           '<div class="oN">'+esc(o.name)+'</div>'+
+           '<div class="oS">'+cur+' '+moneyR(Math.abs(drawTot)*pctv)+'</div>'+
+           '<div class="oR" style="margin-top:1mm">indicated share of withdrawals</div></div>';
+  }).join('');
+  var rows=drawCats.length
+    ? drawCats.map(function(c){return '<tr><td>'+esc(c)+'</td><td>'+moneyR(R2.cats[c].total)+'</td></tr>';}).join('')+
+      '<tr class="tot"><td>TOTAL WITHDRAWN THROUGH THE ACCOUNTS</td><td>'+moneyR(drawTot)+'</td></tr>'
+    : '<tr><td class="mut">No withdrawal, drawings or remuneration category was identified in the records supplied.</td><td>—</td></tr>';
+  var body='<div class="callout"><b>'+n+' '+(n===1?'owner was':(O[0].role.toLowerCase()+'s were'))+' identified'+
+    (window.DETECTED_OWNERS&&window.DETECTED_OWNERS.length?' automatically from the documents supplied':' from the information entered')+
+    '.</b> Where the documents state a shareholding it is used; otherwise withdrawals are apportioned equally, which is an assumption and not a fact taken from the records.</div>'+
+    '<table style="max-width:176mm"><tr><th style="width:120mm">Withdrawals identified in the accounts</th><th>'+cur+'</th></tr>'+rows+'</table>'+
+    '<div class="oGrid">'+cards+'</div>'+
+    '<div class="fnote">This page reports money that left the entity&rsquo;s bank and cash accounts to or for the '+ownerNoun(n)+'. It is not a capital account: amounts introduced, profits earned but not withdrawn, and settlements made outside the banking system are not captured on the cash basis. '+
+    (window.DETECTED_OWNERS&&window.DETECTED_OWNERS.length?'The names above were read from the uploaded documents; confirm them before circulating this report.':'')+'</div>';
+  return pg((n===1?'Proprietor&rsquo;s':(O[0].role+'s&rsquo;'))+' account',perStr,body,(n===1?'Proprietor':O[0].role+'s')+' account',pn,total);
+}
+
+function renderReport(){
+  var cur=R2.cur, P=R2.P, perStr=fmtDate(R2.from)+' – '+fmtDate(R2.to);
+  var kp=function(v,l){return '<div class="kpi"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>';};
+  var closing=R2.accounts.reduce(function(s,a){return s+a.closing;},0);
+  var openSum=R2.accounts.reduce(function(s,a){return s+a.opening;},0);
+  var FIN_IN={'Loans & finance received':1,'Capital & partner funds introduced':1};
+  var FIN_OUT={'Loan & finance repayments':1,'Partner / owner drawings':1};
+  var INTERNAL={'Transfers to own accounts':1,'Transfers from own accounts':1,'Cash withdrawals':1,'Cash deposits':1};
+  var allCats=Object.keys(R2.cats);
+  var byAbs=function(a,b){return Math.abs(R2.cats[b].total)-Math.abs(R2.cats[a].total);};
+  var incomeC=allCats.filter(function(c){return !INTERNAL[c]&&!FIN_IN[c]&&!FIN_OUT[c]&&R2.cats[c].total>=0;}).sort(byAbs);
+  var expenseC=allCats.filter(function(c){return !INTERNAL[c]&&!FIN_IN[c]&&!FIN_OUT[c]&&R2.cats[c].total<0;}).sort(byAbs);
+  var finInC=allCats.filter(function(c){return FIN_IN[c];}), finOutC=allCats.filter(function(c){return FIN_OUT[c];}), intC=allCats.filter(function(c){return INTERNAL[c];});
+  var sumC=function(l){return Math.round(l.reduce(function(s,c){return s+R2.cats[c].total;},0)*100)/100;};
+  var totInc=sumC(incomeC), totExp=sumC(expenseC), surplus=Math.round((totInc+totExp)*100)/100;
+  var totFinIn=sumC(finInC), totFinOut=sumC(finOutC), totInt=sumC(intC);
+  var GRP={}; incomeC.forEach(function(c){GRP[c]='inc';}); expenseC.forEach(function(c){GRP[c]='exp';});
+  finInC.forEach(function(c){GRP[c]='fi';}); finOutC.forEach(function(c){GRP[c]='fo';}); intC.forEach(function(c){GRP[c]='int';});
+  var per={inc:{},exp:{},fi:{},fo:{},int:{}};
+  R2.txns.forEach(function(t){ var g=GRP[t.cat]||'inc', k=P.keyOf(t); per[g][k]=(per[g][k]||0)+t.amt; });
+  var hasRec=!!R2.rec, total=tocList(hasRec,reportOwners().length>0).total, pn=2, pages=[];
+  var secs=[['Report on the compilation of the financial information','2'],['Financial highlights','3'],
+    ['Statement of profit or loss (cash basis)','4'],['Statement of receipts and payments','5'],
+    ['Schedule of expenses','6'],['Statement of cash flows','7'],['Bank accounts — movement summary','8'],
+    ['Trial balance &amp; statement of financial position (cash basis)','9']];
+  if(hasRec) secs.push(['Bank reconciliation annexure','10']);
+  secs.push(['Notes to the financial information',hasRec?'11':'10'],['Approval and signatures',String(total)]);
+  pages.push('<div class="page" style="background:#0A2540;color:#fff">'+
+    '<div style="padding:34mm 20mm 0"><div style="width:30mm;height:1.6mm;background:#C69A3F"></div>'+
+    '<div style="font-size:9pt;letter-spacing:3.5px;margin-top:10mm;color:#B9C7D4;text-transform:uppercase">'+esc(R2.ent)+'</div>'+
+    '<div style="font-size:30pt;font-weight:800;line-height:1.12;margin-top:6mm">Financial Report<br>&amp; Statements</div>'+
+    '<div style="font-size:12pt;color:#C69A3F;margin-top:5mm;font-weight:600">'+perStr+'</div>'+
+    '<div style="font-size:9pt;color:#B9C7D4;margin-top:16mm;line-height:1.8">Profit or loss · receipts &amp; payments · expenses · cash flows · trial balance · financial position'+(hasRec?' · bank reconciliation':'')+'<br>Compiled on the cash basis from the entity&rsquo;s bank and cash records · Presentation currency: '+esc(cur)+'</div></div>'+
+    '<div style="position:absolute;bottom:0;left:0;right:0;height:42mm;background:linear-gradient(135deg,#0E2E4E 0%,#0A2540 60%);border-top:1px solid #1E3F63">'+
+    '<div style="padding:8mm 20mm;font-size:8pt;color:#B9C7D4;line-height:1.9">'+esc(R2.legal||'')+(R2.trn?' · TRN '+esc(R2.trn):'')+'<br>'+
+    (R2.sign.length?'Partners: '+esc(R2.sign.join(' · '))+' &nbsp;|&nbsp; ':'')+'Prepared by '+esc(R2.prep)+' · '+fmtDate(R2.today)+'</div></div></div>');
+  var toc='<table style="max-width:150mm"><tr><th style="text-align:left">Section</th><th>Page</th></tr>'+
+    secs.map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>';}).join('')+'</table>';
+  var srcList='<ul style="margin:2mm 0 0 5mm">'+R2.files.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+
+    R2.bookFilesL.map(function(f){return '<li>'+esc(f)+' — books of account</li>';}).join('')+'</ul>';
+  
+  var hi='<div class="kpis">'+kp(compact(totInc),'Income · '+cur)+kp(compact(-totExp),'Expenses · '+cur)+
+    kp(compact(surplus),'Surplus / (deficit)')+kp(compact(closing),'Closing cash &amp; bank')+'</div>'+
+    '<div class="kpis">'+kp(compact(R2.inflow),'Total receipts')+kp(compact(-R2.outflow),'Total payments')+
+    kp(String(R2.txns.length),'Transactions')+(hasRec?kp(String(R2.rec.matches.length)+' / '+(R2.rec.aUn.length+R2.rec.bUn.length),'Reconciled / unmatched'):kp(String(R2.accounts.length),'Accounts / files'))+'</div>'+
+    barChart(P)+
+    '<div class="box" style="margin-top:5mm"><b>The period in one paragraph.</b> Between '+perStr+', '+esc(R2.ent)+
+    ' recorded operating income of '+cur+' '+moneyR(totInc)+' against expenses of '+cur+' '+moneyR(-totExp)+
+    ', a '+(surplus>=0?'surplus':'deficit')+' of '+cur+' '+moneyR(Math.abs(surplus))+' on the cash basis. Total bank movements were '+
+    cur+' '+moneyR(R2.inflow)+' in and '+cur+' '+moneyR(-R2.outflow)+' out, closing at '+cur+' '+moneyR(closing)+'.'+
+    (hasRec?(' '+R2.rec.matches.length+' entries were matched to the books; '+(R2.rec.aUn.length+R2.rec.bUn.length)+' remain unmatched (see annexure).'):'')+'</div>';
+  pages.push(pageCompanyInfo(perStr,cur,secs,pn++,total));
+  pages.push(pageAuditor1(perStr,cur,pn++,total));
+  pages.push(pageAuditor2(perStr,cur,pn++,total));
+  pages.push(pg('Financial Highlights','Unaudited · '+cur+'<br>'+perStr,hi,'Financial Highlights (unaudited)',pn++,total));
+  var plRow=function(c){var v=R2.cats[c].total;
+    var pct=v>=0?(totInc?Math.round(v/totInc*1000)/10+'%':'—'):(totExp?Math.round(v/totExp*1000)/10+'%':'—');
+    return '<tr><td>'+esc(c)+'</td><td>'+moneyR(v)+'</td><td>'+pct+'</td></tr>';};
+  var pl='<table style="max-width:176mm"><tr><th style="width:110mm">Particulars</th><th>'+cur+'</th><th>%</th></tr>'+
+    '<tr class="sec"><td colspan="3">INCOME (operating receipts)</td></tr>'+incomeC.map(plRow).join('')+
+    '<tr class="sub"><td>Total income</td><td>'+moneyR(totInc)+'</td><td>100%</td></tr>'+
+    '<tr class="sec"><td colspan="3">EXPENDITURE (operating payments)</td></tr>'+expenseC.map(plRow).join('')+
+    '<tr class="sub"><td>Total expenditure</td><td>'+moneyR(totExp)+'</td><td>100%</td></tr>'+
+    '<tr class="tot"><td>NET SURPLUS / (DEFICIT) — cash basis</td><td>'+moneyR(surplus)+'</td><td>'+(totInc?Math.round(surplus/totInc*1000)/10+'%':'—')+'</td></tr></table>'+
+    '<h3>Financing &amp; internal movements (excluded from the result above)</h3>'+
+    '<table style="max-width:176mm"><tr><th style="width:110mm">Particulars</th><th>'+cur+'</th><th></th></tr>'+
+    finInC.concat(finOutC).map(function(c){return '<tr><td>'+esc(c)+'</td><td>'+moneyR(R2.cats[c].total)+'</td><td></td></tr>';}).join('')+
+    intC.map(function(c){return '<tr><td>'+esc(c)+' <span class="mut">(internal)</span></td><td>'+moneyR(R2.cats[c].total)+'</td><td></td></tr>';}).join('')+
+    '<tr class="sub"><td>Net financing &amp; internal movements</td><td>'+moneyR(totFinIn+totFinOut+totInt)+'</td><td></td></tr>'+
+    '<tr class="tot"><td>NET MOVEMENT IN CASH &amp; BANK</td><td>'+moneyR(R2.net)+'</td><td></td></tr></table>'+
+    '<p class="small" style="margin-top:2.5mm">Prepared on the cash basis: income = operating money in; expenditure = operating money out. Loans, capital, drawings and transfers between own accounts are excluded from the operating result and shown separately. Accruals, depreciation and non-cash items are not reflected (Note 5).</p>'+
+    '<p class="notes-note">The accompanying notes form an integral part of this financial information.</p>';
+  pages.push(pg('Statement of Profit or Loss <span class="mut" style="font-size:9pt">(cash basis)</span>',cur+'<br>'+perStr,pl,'Statement of Profit or Loss (cash basis)',pn++,total));
+  var th='<tr><th style="width:40mm">Particulars</th>'+P.labels.map(function(l){return '<th>'+l+'</th>';}).join('')+'<th>TOTAL</th></tr>';
+  var catList=allCats.slice().sort(byAbs);
+  var rowFor=function(c){var o=R2.cats[c];
+    return '<tr><td>'+esc(c)+'</td>'+P.keys.map(function(k){return '<td>'+(o.per[k]?moneyR(o.per[k]):'—')+'</td>';}).join('')+'<td><b>'+moneyR(o.total)+'</b></td></tr>';};
+  var inAll=catList.filter(function(c){return R2.cats[c].total>=0;}), outAll=catList.filter(function(c){return R2.cats[c].total<0;});
+  var sp='<table class="tight">'+th+
+    '<tr class="sec"><td colspan="'+(P.keys.length+2)+'">RECEIPTS</td></tr>'+inAll.map(rowFor).join('')+
+    '<tr class="sub"><td>Total receipts</td>'+P.keys.map(function(k){return '<td>'+moneyR(R2.perIn[k]||0)+'</td>';}).join('')+'<td>'+moneyR(R2.inflow)+'</td></tr>'+
+    '<tr class="sec"><td colspan="'+(P.keys.length+2)+'">PAYMENTS</td></tr>'+outAll.map(rowFor).join('')+
+    '<tr class="sub"><td>Total payments</td>'+P.keys.map(function(k){return '<td>'+moneyR(R2.perOut[k]||0)+'</td>';}).join('')+'<td>'+moneyR(R2.outflow)+'</td></tr>'+
+    '<tr class="tot"><td>NET MOVEMENT</td>'+P.keys.map(function(k){return '<td>'+moneyR((R2.perIn[k]||0)+(R2.perOut[k]||0))+'</td>';}).join('')+'<td>'+moneyR(R2.net)+'</td></tr></table>'+
+    '<p class="small" style="margin-top:2.5mm">Categories are assigned automatically from each entry&rsquo;s narration and can be refined on screen before printing (&ldquo;Edit report text&rdquo;).</p>'+
+    '<p class="notes-note">The accompanying notes form an integral part of this financial information.</p>';
+  pages.push(pg('Statement of Receipts and Payments','By '+P.mode+' · '+cur+'<br>'+perStr,sp,'Statement of Receipts and Payments',pn++,total));
+  var expTx=R2.txns.filter(function(t){return GRP[t.cat]==='exp';});
+  var exRow=function(c){
+    var tx=R2.txns.filter(function(t){return t.cat===c;}), tot=R2.cats[c].total;
+    var largest=tx.reduce(function(m,t){return Math.abs(t.amt)>Math.abs(m.amt)?t:m;},tx[0]);
+    return '<tr><td>'+esc(c)+'</td><td>'+tx.length+'</td><td>'+moneyR(tot)+'</td><td>'+moneyR(tot/tx.length)+'</td><td>'+moneyR(largest?largest.amt:0)+'</td><td>'+(totExp?Math.round(tot/totExp*1000)/10+'%':'—')+'</td></tr>';};
+  var big=expTx.slice().sort(function(a,b){return Math.abs(b.amt)-Math.abs(a.amt);}).slice(0,10);
+  var ex='<table><tr><th style="width:64mm">Expense category</th><th>Entries</th><th>Total '+cur+'</th><th>Average</th><th>Largest single</th><th>% of expenses</th></tr>'+
+    expenseC.map(exRow).join('')+
+    '<tr class="tot"><td>Total expenditure</td><td>'+expTx.length+'</td><td>'+moneyR(totExp)+'</td><td>'+moneyR(expTx.length?totExp/expTx.length:0)+'</td><td></td><td>100%</td></tr></table>'+
+    '<h3>Ten largest payments in the period</h3>'+
+    '<table class="tight"><tr><th style="width:22mm">Date</th><th>Description</th><th style="width:34mm">Category</th><th style="width:26mm">'+cur+'</th></tr>'+
+    big.map(function(t){return '<tr><td>'+fmtDate(t.date)+'</td><td style="text-align:left">'+esc((t.part||'').slice(0,55))+'</td><td style="text-align:right">'+esc(t.cat.split(' ')[0].replace(',',''))+'</td><td>'+money2(t.amt)+'</td></tr>';}).join('')+'</table>'+
+    '<p class="notes-note" style="margin-top:2mm">The accompanying notes form an integral part of this financial information.</p>';
+  pages.push(pg('Schedule of Expenses',cur+'<br>'+perStr,ex,'Schedule of Expenses',pn++,total));
+  var running=openSum, opens=[], closes=[];
+  P.keys.forEach(function(k){ opens.push(running);
+    var net=(per.inc[k]||0)+(per.exp[k]||0)+(per.fi[k]||0)+(per.fo[k]||0)+(per.int[k]||0);
+    running=Math.round((running+net)*100)/100; closes.push(running); });
+  var cfRow=function(label,map){return '<tr><td>'+label+'</td>'+
+    P.keys.map(function(k){return '<td>'+moneyR(map[k]||0)+'</td>';}).join('')+'<td><b>'+moneyR(Object.keys(map).reduce(function(s,k){return s+map[k];},0))+'</b></td></tr>';};
+  var cf='<table class="tight"><tr><th style="width:44mm">Particulars</th>'+P.labels.map(function(l){return '<th>'+l+'</th>';}).join('')+'<th>TOTAL</th></tr>'+
+    '<tr class="sec"><td colspan="'+(P.keys.length+2)+'">OPERATING ACTIVITIES</td></tr>'+
+    cfRow('Receipts from operations',per.inc)+cfRow('Payments for operations',per.exp)+
+    '<tr class="sub"><td>Net cash from operations</td>'+P.keys.map(function(k){return '<td>'+moneyR((per.inc[k]||0)+(per.exp[k]||0))+'</td>';}).join('')+'<td>'+moneyR(surplus)+'</td></tr>'+
+    '<tr class="sec"><td colspan="'+(P.keys.length+2)+'">FINANCING &amp; INTERNAL</td></tr>'+
+    cfRow('Loans &amp; capital received',per.fi)+cfRow('Repayments &amp; drawings',per.fo)+cfRow('Own-account transfers (net)',per.int)+
+    '<tr class="sub"><td>Net movement for the '+P.mode+'</td>'+P.keys.map(function(k,i){return '<td>'+moneyR(closes[i]-opens[i])+'</td>';}).join('')+'<td>'+moneyR(R2.net)+'</td></tr>'+
+    '<tr><td>Opening cash &amp; bank</td>'+opens.map(function(v){return '<td>'+moneyR(v)+'</td>';}).join('')+'<td>'+moneyR(openSum)+'</td></tr>'+
+    '<tr class="tot"><td>CLOSING CASH &amp; BANK</td>'+closes.map(function(v){return '<td>'+moneyR(v)+'</td>';}).join('')+'<td>'+moneyR(closing)+'</td></tr></table>'+
+    '<p class="small" style="margin-top:2.5mm">Direct method, compiled from the bank and cash records. Opening balances are as stated in the uploaded files (zero where the statement does not show one).</p>'+
+    '<p class="notes-note">The accompanying notes form an integral part of this financial information.</p>';
+  pages.push(pg('Statement of Cash Flows','Direct method · '+cur+'<br>'+perStr,cf,'Statement of Cash Flows',pn++,total));
+  var ba='<table><tr><th style="width:60mm">Account (as labelled)</th><th>Source format</th><th>Entries</th><th>Opening</th><th>Receipts</th><th>Payments</th><th>Net</th><th>Closing</th></tr>'+
+    R2.accounts.map(function(a){return '<tr><td>'+esc(a.label)+'</td><td style="text-align:right">'+esc(a.format)+'</td><td>'+a.n+'</td><td>'+moneyR(a.opening)+'</td><td>'+moneyR(a.inflow)+'</td><td>'+moneyR(a.outflow)+'</td><td>'+moneyR(a.net)+'</td><td><b>'+moneyR(a.closing)+'</b></td></tr>';}).join('')+
+    '<tr class="tot"><td>Total</td><td></td><td>'+R2.txns.length+'</td><td>'+moneyR(openSum)+'</td><td>'+moneyR(R2.inflow)+'</td><td>'+moneyR(R2.outflow)+'</td><td>'+moneyR(R2.net)+'</td><td>'+moneyR(closing)+'</td></tr></table>'+
+    '<h3>Movement by '+P.mode+'</h3><table class="tight"><tr><th>'+(P.mode==='month'?'Month':'Year')+'</th><th>Receipts</th><th>Payments</th><th>Net movement</th></tr>'+
+    P.keys.map(function(k,i){return '<tr><td>'+P.labels[i]+'</td><td>'+moneyR(R2.perIn[k]||0)+'</td><td>'+moneyR(R2.perOut[k]||0)+'</td><td>'+moneyR((R2.perIn[k]||0)+(R2.perOut[k]||0))+'</td></tr>';}).join('')+
+    '<tr class="tot"><td>Total</td><td>'+moneyR(R2.inflow)+'</td><td>'+moneyR(R2.outflow)+'</td><td>'+moneyR(R2.net)+'</td></tr></table>';
+  pages.push(pg('Bank Accounts — Movement Summary',cur+'<br>'+perStr,ba,'Bank Accounts — Movement Summary',pn++,total));
+  var tbRows='', tbDr=0, tbCr=0;
+  catList.forEach(function(c){ var v=R2.cats[c].total;
+    if(v<0){ tbDr+=-v; tbRows+='<tr><td>'+esc(c)+'</td><td>'+moneyR(-v)+'</td><td>—</td></tr>'; }
+    else { tbCr+=v; tbRows+='<tr><td>'+esc(c)+'</td><td>—</td><td>'+moneyR(v)+'</td></tr>'; } });
+  tbDr+=closing; tbCr+=openSum;
+  var tb='<table style="max-width:176mm" class="tight"><tr><th style="width:100mm">Account / category</th><th>Debit '+cur+'</th><th>Credit '+cur+'</th></tr>'+tbRows+
+    '<tr><td>Cash &amp; bank — closing balances</td><td>'+moneyR(closing)+'</td><td>—</td></tr>'+
+    '<tr><td>Cash &amp; bank — opening balances</td><td>—</td><td>'+moneyR(openSum)+'</td></tr>'+
+    '<tr class="tot"><td>TOTAL</td><td>'+moneyR(tbDr)+'</td><td>'+moneyR(tbCr)+'</td></tr></table>'+
+    '<p class="small" style="margin-top:2mm">Trial balance of the cash book: payment categories are debits, receipt categories credits; the closing cash balance completes the double entry. Totals agree by construction.</p>'+
+    '<h3>Statement of Financial Position (cash basis)</h3>'+
+    '<table style="max-width:176mm" class="tight"><tr><th style="width:110mm">Particulars</th><th>'+cur+'</th></tr>'+
+    '<tr class="sec"><td colspan="2">ASSETS — cash &amp; bank</td></tr>'+
+    R2.accounts.map(function(a){return '<tr><td>'+esc(a.label)+'</td><td>'+moneyR(a.closing)+'</td></tr>';}).join('')+
+    '<tr class="sub"><td>Total cash &amp; bank</td><td>'+moneyR(closing)+'</td></tr>'+
+    '<tr class="sec"><td colspan="2">REPRESENTED BY</td></tr>'+
+    '<tr><td>Opening cash &amp; bank funds</td><td>'+moneyR(openSum)+'</td></tr>'+
+    '<tr><td>Net surplus / (deficit) from operations</td><td>'+moneyR(surplus)+'</td></tr>'+
+    '<tr><td>Net financing (loans, capital, drawings) &amp; internal movements</td><td>'+moneyR(totFinIn+totFinOut+totInt)+'</td></tr>'+
+    '<tr class="tot"><td>TOTAL</td><td>'+moneyR(openSum+surplus+totFinIn+totFinOut+totInt)+'</td></tr></table>'+
+    '<p class="small" style="margin-top:2mm">Receivables, payables, inventory and fixed assets require the entity&rsquo;s double-entry books and are not presented in a cash-basis compilation (Note 5).</p>'+
+    '<p class="notes-note">The accompanying notes form an integral part of this financial information.</p>';
+  pages.push(pg('Trial Balance &amp; Financial Position <span class="mut" style="font-size:9pt">(cash basis)</span>',cur+'<br>As at '+fmtDate(R2.to),tb,'Trial Balance &amp; Statement of Financial Position',pn++,total));
+  if(hasRec){
+    var rc=R2.rec, cap=18;
+    var listTable=function(items,title){
+      var t='<h3>'+title+' — '+items.length+' item(s), '+cur+' '+moneyR(items.reduce(function(s,x){return s+x.amt;},0))+'</h3>';
+      if(!items.length) return t+'<p class="small">None — fully reconciled on this side.</p>';
+      t+='<table class="tight"><tr><th style="width:22mm">Date</th><th>Description</th><th style="width:26mm">Ref</th><th style="width:28mm">Amount</th></tr>'+
+        items.slice(0,cap).map(function(x){return '<tr><td>'+fmtDate(x.date)+'</td><td style="text-align:left">'+esc((x.part||'').slice(0,60))+'</td><td>'+esc(x.vno||'')+'</td><td>'+money2(x.amt)+'</td></tr>';}).join('')+'</table>';
+      if(items.length>cap) t+='<p class="small">… and '+(items.length-cap)+' more — the full list is in the Excel export.</p>';
+      return t;
+    };
+    var rx='<div class="kpis">'+kp(String(rc.matches.length),'Matched items')+kp(String(rc.groups.length),'Group matches (1→many)')+
+      kp(String(rc.aUn.length),'In bank, not in books')+kp(String(rc.bUn.length),'In books, not in bank')+'</div>'+
+      '<p class="small">Matching passes: voucher+amount, number+amount, date+amount, amount within ±3 days, amount-only, voucher with amount difference, and one-to-many group matching within the month. '+(rc.flipped?'The books&rsquo; sign convention was mirrored automatically.':'')+'</p>'+
+      listTable(rc.aOnly,'Items in the bank statement not found in the books')+
+      listTable(rc.bOnly,'Items in the books not found in the bank statement');
+    pages.push(pg('Bank Reconciliation Annexure',cur+'<br>'+perStr,rx,'Bank Reconciliation Annexure',pn++,total));
+  }
+  var nt='<p><b>1 · Basis of preparation.</b> This financial information is compiled on the cash basis from the entity&rsquo;s bank and cash records'+
+    (hasRec?' and books of account':'')+' for the period '+perStr+'. Transactions are recognised when money moved. Presentation currency '+esc(cur)+'.</p>'+
+    '<p><b>2 · Source records.</b> '+esc(R2.files.concat(R2.bookFilesL).join('; '))+'. All files were processed locally in the browser; no data left the preparer&rsquo;s computer.</p>'+
+    '<p><b>3 · Categorisation.</b> Entries are categorised automatically from their narration (salaries/WPS, rent, utilities, government fees, VAT, bank charges, finance, insurance, drawings, transfers) and were reviewed on screen; management may refine them.</p>'+
+    '<p><b>4 · Statement of profit or loss and cash flows.</b> The operating result excludes loans and capital received, loan repayments, partners&rsquo; drawings and transfers between the entity&rsquo;s own accounts, which are presented as financing and internal movements.</p>'+
+    '<p><b>5 · Trial balance and financial position.</b> The trial balance is that of the cash book and balances by construction. The statement of financial position presents cash and bank balances only: trade receivables, trade payables, inventory, fixed assets, depreciation and accruals require the entity&rsquo;s double-entry books and are not recognised in a cash-basis compilation.</p>'+
+    (hasRec?'<p><b>6 · Bank reconciliation.</b> Of '+R2.txns.length+' bank entries and '+R2.rec.bookN+' book entries, '+R2.rec.matches.length+' were matched; '+R2.rec.aUn.length+' bank-only items ('+cur+' '+moneyR(R2.rec.aOnlySum)+') and '+R2.rec.bUn.length+' book-only items ('+cur+' '+moneyR(R2.rec.bOnlySum)+') require management follow-up (see annexure).</p>':'')+
+    '<p><b>'+(hasRec?'7':'6')+' · Limitations.</b> This is a compilation of records provided by management; it is not an audit or review and no assurance is expressed. Scanned PDFs are read by OCR on a best-effort basis and should be agreed to the bank&rsquo;s own records before reliance.</p>';
+  var _op=pageOwners(perStr,cur,pn,total); if(_op){pages.push(_op);pn++;}
+  pages.push(pg('Notes to the Financial Information',perStr,nt,'Notes to the Financial Information',pn++,total));
+  var sig=R2.sign.length?R2.sign:['Authorised signatory'];
+  var ap='<h3 style="margin-top:0">Approval of the financial information</h3>'+
+    '<p>The financial information set out on pages 2 to '+String(total)+' was approved for issue on '+fmtDate(R2.today)+'.</p>'+
+    '<div class="box" style="margin-top:10mm"><table style="max-width:160mm;border-collapse:separate;border-spacing:8mm 0;margin-left:-8mm"><tr>'+
+    sig.map(function(s){return '<td style="border:none;text-align:left;padding-top:14mm;border-top:.5px solid #5A6673">'+esc(s)+'</td>';}).join('')+
+    '</tr></table></div>'+
+    '<div class="box" style="margin-top:14mm;max-width:130mm">Prepared by '+esc(R2.prep)+'<br><span class="mut">Generated with the '+
+    'Zainab Auditor-Style Report Builder — processed entirely in the browser.</span></div>';
+  pages.push(pg('Approval &amp; Signatures',fmtDate(R2.today),ap,'Approval &amp; Signatures',pn++,total));
+  el('report').innerHTML=pages.join('');
+}
+
+function renderDash(){
+  var closing=R2.accounts.reduce(function(s,a){return s+a.closing;},0);
+  var k=function(v,l){return '<div class="dk"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>';};
+  var kpis=k(R2.cur+' '+compact(R2.inflow),'Total receipts')+k(R2.cur+' '+compact(-R2.outflow),'Total payments')+
+    k(R2.cur+' '+compact(R2.net),'Net movement')+k(R2.cur+' '+compact(closing),'Closing balance')+
+    k(String(R2.txns.length),'Transactions')+k(String(R2.accounts.length),'Accounts / files');
+  if(R2.rec) kpis+=k(String(R2.rec.matches.length),'Reconciled')+k(String(R2.rec.aUn.length+R2.rec.bUn.length),'Unmatched');
+  el('dashKpis').innerHTML=kpis;
+  var cats=Object.keys(R2.cats).sort(function(a,b){return Math.abs(R2.cats[b].total)-Math.abs(R2.cats[a].total);}).slice(0,8);
+  var maxAbs=Math.max.apply(null,cats.map(function(c){return Math.abs(R2.cats[c].total);}))||1;
+  el('dashBars').innerHTML=cats.map(function(c){
+    var v=R2.cats[c].total, w=Math.max(2,Math.round(Math.abs(v)/maxAbs*100));
+    return '<div class="dbar"><span class="t">'+esc(c)+'</span><span class="bar"><i style="width:'+w+'%;background:'+(v>=0?'#0A2540':'#C69A3F')+'"></i></span><span class="amt">'+R2.cur+' '+moneyR(v)+'</span></div>';
+  }).join('');
+}
+async function dlPdf(){
+  if(!R2)return;
+  if(typeof html2canvas==='undefined'||typeof jspdf==='undefined'){ showErr('PDF engine still loading — try again in a moment, or use Print / Save as PDF.'); return; }
+  var btn=el('btnPdf'); btn.disabled=true;
+  var r=el('report');
+  if(r.classList.contains('editing')) toggleEdit();
+  r.classList.add('pdfmode');
+  try{
+    var pages=r.querySelectorAll('.page');
+    var pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+    for(var i=0;i<pages.length;i++){
+      btn.textContent='⏳ Building page '+(i+1)+' / '+pages.length+'…';
+      var cv=await html2canvas(pages[i],{scale:2,useCORS:true,backgroundColor:'#ffffff'});
+      if(i>0) pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg',0.95),'JPEG',0,0,210,297);
+    }
+    pdf.save(baseName()+'.pdf');
+  }catch(e){
+    showErr('PDF build failed ('+(e&&e.message||e)+') — use Print / Save as PDF instead.');
+  }
+  r.classList.remove('pdfmode'); btn.disabled=false; btn.textContent='⬇ Download full PDF';
+}
+function toggleEdit(){
+  var r=el('report'), on=r.classList.toggle('editing');
+  r.querySelectorAll('.page').forEach(function(p){p.contentEditable=on?'true':'false';});
+  el('btnEdit').textContent=on?'✓ Done editing':'✎ Edit report text';
+}
+/* ---------- exports ---------- */
+function dl(blob,name){var u=URL.createObjectURL(blob);var a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u);},1500);}
+function baseName(){return (R2?R2.ent.replace(/[^A-Za-z0-9]+/g,'-'):'report')+'-Financial-Report';}
+function txRows(){
+  return [['Date','Account','Description','Ref','Category','Amount']].concat(R2.txns.map(function(t){
+    return [dstr(t.date),t.acct,t.part,t.vno,t.cat,t.amt];}));
+}
+function dlExcel(){
+  if(!R2)return;
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(txRows()),'Bank Transactions');
+  var cs=[['Category','Total '+R2.cur]]; Object.keys(R2.cats).forEach(function(c){cs.push([c,Math.round(R2.cats[c].total*100)/100]);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(cs),'Category Summary');
+  var as=[['Account','Format','Entries','Opening','Receipts','Payments','Net','Closing']];
+  R2.accounts.forEach(function(a){as.push([a.label,a.format,a.n,a.opening,a.inflow,a.outflow,a.net,a.closing]);});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(as),'Accounts');
+  if(R2.rec){
+    var un=[['Side','Date','Description','Ref','Amount']];
+    R2.rec.aOnly.forEach(function(x){un.push(['Bank only',dstr(x.date),x.part,x.vno,x.amt]);});
+    R2.rec.bOnly.forEach(function(x){un.push(['Books only',dstr(x.date),x.part,x.vno,x.amt]);});
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(un),'Recon Unmatched');
+  }
+  XLSX.writeFile(wb,baseName()+'.xlsx');
+}
+function dlCsv(){
+  if(!R2)return;
+  var csv=txRows().map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}).join(',');}).join('\n');
+  dl(new Blob(['﻿'+csv],{type:'text/csv'}),baseName()+'.csv');
+}
+function reportDoc(){
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(R2.ent)+' — Financial Report</title><style>'+
+    ':root{--navy:#0A2540;--rgold:#C69A3F;--rmut:#5A6673;--rline:#D6DDE4;--rpale:#F4F6F8}body{margin:0}'+
+    document.querySelector('style').textContent.split('/* ======== report')[1].replace(/^.*?\*\//,'')+
+    '</style></head><body><div id="report" style="display:block;background:#fff;padding:0">'+el('report').innerHTML+'</div></body></html>';
+}
+function dlHtml(){ if(!R2)return; dl(new Blob([reportDoc()],{type:'text/html'}),baseName()+'.html'); }
+function dlWord(){ if(!R2)return; dl(new Blob(['﻿'+reportDoc()],{type:'application/msword'}),baseName()+'.doc'); }
+/* ---------- sample data ---------- */
+function loadSample(){
+  bankFiles.length=0; bookFiles.length=0;
+  el('fEnt').value='Sample Trading FZE'; el('fLegal').value='FZE — USA &amp; Canada'; el('fCur').value='AED';
+  el('fSign').value='Partner One, Partner Two'; el('fTrn').value='100000000000003';
+  var mk=function(y,m,d){return new Date(y,m,d);}, T=[];
+  var months=[[2026,0],[2026,1],[2026,2],[2026,3],[2026,4],[2026,5]];
+  months.forEach(function(ym,i){
+    T.push({row:0,date:mk(ym[0],ym[1],3),part:'TT REF INV-'+(101+i)+' AL NOOR TRADING',narr:'',vtype:'',vno:'TT'+(4400+i),amt:118000+i*6500});
+    T.push({row:0,date:mk(ym[0],ym[1],9),part:'POS SETTLEMENT NETWORK INTL',narr:'',vtype:'',vno:'PS'+(220+i),amt:23400+i*800});
+    T.push({row:0,date:mk(ym[0],ym[1],27),part:'WPS SALARY TRANSFER STAFF',narr:'',vtype:'',vno:'WPS'+(90+i),amt:-38200});
+    T.push({row:0,date:mk(ym[0],ym[1],5),part:'RENT CHEQUE EJARI OFFICE',narr:'',vtype:'',vno:'CHQ'+(510+i),amt:-15000});
+    T.push({row:0,date:mk(ym[0],ym[1],12),part:'DEWA PAYMENT ONLINE',narr:'',vtype:'',vno:'',amt:-2350-i*40});
+    T.push({row:0,date:mk(ym[0],ym[1],15),part:'TR TO SUPPLIER OCEAN FOODS LLC PO-'+(77+i),narr:'',vtype:'',vno:'TT'+(6600+i),amt:-64200-i*1500});
+    T.push({row:0,date:mk(ym[0],ym[1],20),part:'BANK CHARGES SWIFT FEE',narr:'',vtype:'',vno:'',amt:-157.5});
+    if(i%2===0) T.push({row:0,date:mk(ym[0],ym[1],22),part:'FTA EMARATAX VAT PAYMENT',narr:'',vtype:'',vno:'FTA'+(30+i),amt:-9800});
+    if(i===3) T.push({row:0,date:mk(ym[0],ym[1],25),part:'PARTNER DRAWING TRANSFER',narr:'',vtype:'',vno:'',amt:-50000});
+  });
+  bankFiles.push({name:'sample-bank-statement.csv',label:'Emirates NBD — Current AC',parsed:{format:'Sample bank statement',txns:T,opening:85000,openSide:'Cr'}});
+  var B=T.filter(function(t,i){return i%17!==0;}).map(function(t){return {row:0,date:t.date,part:t.part,narr:'',vtype:'RCT',vno:t.vno,amt:t.amt};});
+  B.push({row:0,date:mk(2026,4,28),part:'JOURNAL ADJUSTMENT NOT IN BANK',narr:'',vtype:'JV',vno:'JV77',amt:-4500});
+  bookFiles.push({name:'sample-ledger.xlsx',label:'Books — bank ledger',parsed:{format:'Sample ERP ledger',txns:B,opening:85000,openSide:'Dr'}});
+  renderList('listA',bankFiles); renderList('listB',bookFiles); gate();
+  setStatus('Sample loaded — click Generate auditor-style report.');
+}
+function clearAll(e){
+  if(e) e.preventDefault();
+  if(!confirm('Clear everything? All uploaded files, details and the generated report will be wiped from this browser tab.')) return;
+  location.reload();
+}
+/* shims used by engine helpers */
+function setStatus(s){el('status').textContent=s;}
+function showErr(s){var b=el('errBox');b.textContent=s;b.style.display='block';}
+function hideErr(){el('errBox').style.display='none';}
+</script>
+<section class="zt-band"><div class="zt-wrap"><img src="../../assets/zainab-avatar.svg" alt="" width="140" height="146">
+<div><h2>Want us to do this for you every month?</h2><p>Zainab Accounting Services keeps books, reconciles accounts and prepares statements for businesses and CPA firms across the USA and Canada.</p>
+<p><a class="zt-btn" href="../../#shop">Shop your services</a> <a class="zt-btn ghost" href="../../#contact">Request a quote</a></p></div></div></section>
+</body>
+</html>

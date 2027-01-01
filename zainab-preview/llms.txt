@@ -1,0 +1,98 @@
+# Zainab Accounting Services
+
+> Outsourced and white-label bookkeeping and accounting for businesses and accounting firms in the USA and Canada. Services can be added to an online cart and sent as a quote request. Free browser-based accounting tools.
+
+- Website: https://zainabaccountingservices.com/
+- Email: info@zainabaccountingservices.com
+- About: https://zainabaccountingservices.com/about/
+- Free tools: https://zainabaccountingservices.com/tools/
+
+## Services (shop)
+- White-Label Bookkeeping: Daily transaction recording, Sales and purchase entries, Expense classification, General ledger maintenance, Bank and credit card reconciliations, Accounts payable and receivable, Journal entries, Accounting records maintenance.
+- Financial Reporting & Management Accounts: Monthly profit and loss statements, Balance sheet preparation, Cash flow statements, Management reports, Financial performance analysis, Budget versus actual reporting, Monthly and quarterly reporting support.
+- Accounts Payable & Accounts Receivable: Supplier invoice processing, Customer invoice processing, Payment tracking, Receivables monitoring, Supplier and customer reconciliations, Outstanding balance reporting, Accounts payable and receivable ledger management.
+- Bank & Account Reconciliation: Bank reconciliations, Credit card reconciliations, Payment gateway reconciliations, Intercompany reconciliations, Balance sheet reconciliations, Investigation of unidentified transactions, Reconciliation discrepancy reporting.
+- Month-End & Year-End Accounting Support: Month-end closing support, Journal adjustments, Accruals and prepayments, Fixed asset schedules, Depreciation calculations, Balance sheet reconciliations, Year-end account preparation, Audit documentation support.
+- Accounting Clean-Up & Catch-Up: Historical transaction processing, Backlog bookkeeping, Bank reconciliation catch-up, General ledger review, Identification of accounting discrepancies, Suspense account review, Financial records clean-up.
+- Payroll Accounting Support: Payroll journal entries, Salary and wage reconciliations, Payroll liability reconciliations, Employee reimbursement accounting, Payroll expense reporting, Payroll documentation support.
+- Financial Documentation Support: Financial document preparation, Supporting schedules, Audit document compilation, Accounts-related administrative support, Financial records organisation, Business documentation assistance.
+- Customize & Connect Your ERP: ERP and accounting software set-up (Zoho Books, Odoo, QuickBooks Online, Xero, Sage, Tally and others), Chart of accounts, tax codes and opening balances configured, Bank feeds and payment gateway connections, Import templates and rules to remove manual data entry, Connections between your sales, inventory and accounting apps, Automated recurring entries and reconciliation rules, User roles, approvals and month-end workflow set-up, Training and a written process guide for your team.
+- White-Label Partnership (CPA & accounting firms): Work delivered under your brand, You keep the client relationship and pricing, Per-client, dedicated, shared-team or project models, Confidentiality and NDA, Internal quality review before delivery, Start with one client or a trial assignment.
+- Free 30-Minute Discovery Call: Review of your current books and software, Where manual entries can be removed, Suggested services and a quote.
+
+## Standards
+- US GAAP (FASB ASC): US clients are kept to US Generally Accepted Accounting Principles as set out in the FASB Accounting Standards Codification.
+- Canada: ASPE and IFRS: Canadian private companies report under ASPE (CPA Canada Handbook, Part II); public and larger entities under IFRS (Part I).
+- Accrual basis accounting: Revenue when earned and expenses when incurred, with accruals, prepayments and deferrals posted at each close. Cash basis on request for small businesses.
+- Revenue recognition (ASC 606 / ASPE 3400 / IFRS 15): Contracts, performance obligations and deferred revenue tracked, so income lands in the right period.
+- Leases (ASC 842 / ASPE 3065 / IFRS 16): Lease schedules, right-of-use assets and lease liabilities where the framework requires them.
+- Fixed assets and depreciation: Fixed asset register, capitalisation policy, straight-line or declining-balance depreciation, and CCA schedules for Canadian tax support.
+- Receivables and credit losses (ASC 326 / ASPE 3856): AR ageing and the allowance for doubtful accounts reviewed at each close.
+- Inventory (ASC 330 / ASPE 3031): Inventory at the lower of cost and net realisable value, with FIFO or weighted-average costing.
+- Income taxes (ASC 740 / ASPE 3465): Tax provision schedules prepared for your CPA or tax adviser. Filing and sign-off stay with your licensed adviser.
+- Cash flow statements (ASC 230 / ASPE 1540): Indirect-method cash flow statements that reconcile to the closing bank balance.
+- Bank, card and balance sheet reconciliations: Every bank, credit card, payment gateway and balance sheet account reconciled, with the difference at zero before reports go out.
+- Sales tax, GST/HST, PST and QST: Sales tax in the US and GST/HST, PST and QST in Canada tracked in the ledger and reconciled to returns prepared by your adviser.
+- Payroll accounting: Payroll journals, FICA, FUTA and SUTA liabilities in the US, and CPP, EI and source deductions in Canada, reconciled to payroll reports.
+- 1099 and T4 / T4A support: Vendor and contractor records kept ready for Form 1099 (US) and T4 / T4A slips (Canada) prepared by your adviser.
+- Internal controls: Segregated approvals, locked periods after close, audit trails and documented month-end checklists.
+- Confidentiality: Permission-based access to your software, secure file sharing and an NDA on request.
+
+## Free tools
+- Trial Balance to Financial Statements: https://zainabaccountingservices.com/tools/tb-to-statements/ (Upload a trial balance and get a US GAAP balance sheet and income statement, or a Canada ASPE or IFRS set. Excel, PDF and Word downloads.)
+- Bank Reconciliation: https://zainabaccountingservices.com/tools/bank-reconciliation/ (Match your bank statement against your ledger in the browser. See matched, unmatched and differences in seconds.)
+- Bank Statement Report: https://zainabaccountingservices.com/tools/bank-statement-report/ (Turn a bank statement (PDF, Excel or CSV) into a clean, auditor-style summary with inflows, outflows and top payees.)
+- Expense Capture: https://zainabaccountingservices.com/tools/expense-capture/ (Upload receipts and get an expense sheet ready to import into QuickBooks, Zoho Books or Tally.)
+- Compare Quotations: https://zainabaccountingservices.com/tools/compare-quotations/ (Drop supplier quotes and compare prices, terms and totals side by side before you buy.)
+
+## Software
+- QuickBooks Online, Xero, Zoho Books, Odoo, NetSuite, MYOB, Sage, Tally, Dext, Buildium, Yardi, Wave, FreshBooks, Stessa
+
+## Areas served
+- USA (all 50 states + DC): https://zainabaccountingservices.com/usa/
+- Canada (all provinces and territories): https://zainabaccountingservices.com/canada/
+
+## How ordering works
+1. Add services to the cart with volume, billing and number of companies.
+2. Fill in the request form (typed or by voice).
+3. Send the cart and form on WhatsApp or by email. A quote follows. No online payment.
+
+## FAQ
+Q: What does Zainab Accounting Services do?
+A: Zainab Accounting Services provides outsourced bookkeeping and accounting for businesses and accounting firms in the USA and Canada. That covers bookkeeping, financial reporting, accounts payable and receivable, bank reconciliation, month-end and year-end support, clean-up and catch-up, payroll accounting support, documentation support and ERP set-up.
+Q: How do I order a service?
+A: Add the services you need to the cart, choose the volume and the number of companies, then fill in the short request form. Once the form is complete, you can send your cart to us on WhatsApp or by email, and we reply with a quote.
+Q: Do you work with CPA and accounting firms under their brand?
+A: Yes. White-label partnership is one of the options in the shop. You keep your brand, clients and pricing, and we do the agreed accounting work behind the scenes.
+Q: What is white-label accounting?
+A: White-label accounting lets your firm offer accounting and bookkeeping under its own brand while a partner does the agreed work behind the scenes.
+Q: How is outsourced accounting different from white-label accounting?
+A: Outsourced accounting is delivered to your business directly. White-label accounting is delivered to an accounting firm, which passes it on to its own clients under its own brand.
+Q: Which accounting software and ERPs do you work in?
+A: QuickBooks Online, Xero, Zoho Books, Odoo, NetSuite, MYOB, Sage, Tally, Dext, Buildium, Yardi, Wave, FreshBooks and Stessa. We adapt to the software you already use.
+Q: Can you set up my ERP so we stop typing entries by hand?
+A: Yes. The Customize & Connect Your ERP service sets up Zoho, Odoo, QuickBooks or your chosen system, connects bank feeds, gateways and sales apps, and adds import rules so manual entries are removed wherever the software allows.
+Q: Do you serve every US state and Canadian province?
+A: Yes. We work remotely with businesses and firms in all 50 US states, Washington DC, and every Canadian province and territory.
+Q: Can I outsource only some accounting tasks?
+A: Yes. You can order a single activity, such as bank reconciliation, or a complete monthly accounting workflow.
+Q: Can I start with one company or a trial month?
+A: Yes. You can start with one company or a trial assignment and add more later.
+Q: How is pricing set?
+A: Pricing is quoted for each request, based on the services in your cart, your monthly transaction volume and the number of companies. There is no charge for sending a request.
+Q: How do you keep our data confidential?
+A: We work with controlled, permission-based access to your software and files, and we can sign an NDA before we start.
+Q: Who handles tax filing?
+A: Services are delivered according to the agreed scope, applicable regulatory requirements and partner responsibilities. Tax filing and sign-off stay with you or your licensed tax adviser unless agreed otherwise.
+Q: Which engagement models do you offer?
+A: Per-client support, dedicated accounting resources, a shared accounting team, project-based assignments, or complete white-label accounting operations.
+Q: How does onboarding work?
+A: Six steps: a short discussion, agreeing the scope, onboarding and secure access, accounting delivery, quality review, and delivery of finished work.
+Q: Which industries do you support?
+A: Real estate and property management, construction and engineering, retail and e-commerce, professional services, hospitality and tourism, trading and distribution, consulting and small and medium-sized businesses.
+Q: Are the free tools really free?
+A: Yes. The free tools for bank reconciliation, bank statement reports, expense capture, trial balance to IFRS and quotation comparison run in your browser, and your files are not uploaded to us.
+Q: How do I contact Zainab Accounting Services?
+A: Fill in the request form on this page or use the voice form. After the form is filled, you can send it on WhatsApp or by email to info@zainabaccountingservices.com.
+
+Last updated: 2027-01-01

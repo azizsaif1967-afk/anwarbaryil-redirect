@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://formsubmit.co; worker-src 'self' blob:; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Free Bank Reconciliation Tool for US and Canadian Accountants</title>
+<meta name="description" content="Free in-browser bank reconciliation for accountants in the the USA and Canada. Match a bank statement to Tally, Zoho or QuickBooks. Nothing is uploaded.">
+<link rel="canonical" href="https://zainabaccountingservices.com/tools/bank-reconciliation/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Bank Reconciliation — Bank Statement vs ERP","url":"https://zainabaccountingservices.com/tools/bank-reconciliation/","applicationCategory":"FinanceApplication","operatingSystem":"Any (web)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Zainab Accounting Services","url":"https://zainabaccountingservices.com/tools/"},"description":"Browser-based bank statement vs ERP reconciliation with findings report; exports to Excel, CSV, PDF, Word, HTML."}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23111111'/%3E%3Ctext x='50' y='72' font-size='58' text-anchor='middle' fill='%23D4AF37'%3E%E2%87%84%3C/text%3E%3C/svg%3E">
+<script src="../assets/vendor/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script src="../assets/vendor/pdf.min.js" integrity="sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e" crossorigin="anonymous"></script>
+<script src="../assets/vendor/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+<script src="../assets/vendor/jspdf.plugin.autotable.min.js" integrity="sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3" crossorigin="anonymous"></script>
+<script src="../assets/vendor/mammoth.browser.min.js" integrity="sha384-nFoSjZIoH3CCp8W639jJyQkuPHinJ2NHe7on1xvlUA7SuGfJAfvMldrsoAVm6ECz" crossorigin="anonymous"></script>
+<style>
+:root{
+  --black:#111; --ink:#0a0a0a; --dark:#1a1a1a; --gray:#f5f5f5; --lgray:#e0e0e0;
+  --white:#fff; --gold:#D4AF37; --gold-d:#B8962B; --gold-l:#E8CE7A;
+  --red:#C4162A; --green:#2E7D32; --mute:#666; --mute-l:#888;
+  --ff-d:"Playfair Display",Georgia,serif;
+  --ff-b:"Inter",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --r:14px; --maxw:1280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--ff-b);background:var(--gray);color:var(--black);line-height:1.6;font-size:15.5px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+
+/* ===== header ===== */
+header{background:var(--ink);color:var(--white);padding:30px 0 26px;border-bottom:3px solid var(--gold)}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--gold)}
+.brand .pearl{width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d9d9d9 45%,#9a9a9a)}
+header h1{font-family:var(--ff-d);font-size:36px;font-weight:800;margin:10px 0 6px;color:#fff}
+header h1 em{color:var(--gold);font-style:normal}
+header p{color:#bbb;max-width:640px;font-size:15px}
+.privacy{display:inline-flex;align-items:center;gap:7px;margin-top:14px;border:1px solid rgba(212,175,55,.45);color:var(--gold-l);padding:6px 14px;border-radius:100px;font-size:12px;font-weight:600}
+
+/* ===== top action bar ===== */
+.actionbar{position:sticky;top:0;z-index:60;background:var(--white);border-bottom:1px solid var(--lgray);box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.actionbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:11px;padding-bottom:11px}
+.actionbar .spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:13px;border:none;border-radius:100px;padding:10px 20px;cursor:pointer;transition:.15s;white-space:nowrap;font-family:var(--ff-b)}
+.btn.gold{background:var(--gold);color:var(--black)}
+.btn.gold:hover{background:var(--gold-d)}
+.btn.dark{background:var(--black);color:var(--white)}
+.btn.dark:hover{background:#000;box-shadow:0 0 0 2px var(--gold) inset}
+.btn.ghost{background:transparent;border:1.5px solid var(--lgray);color:var(--black)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold-d)}
+.btn:disabled{opacity:1;background:#ececec;color:#a5a5a5;cursor:not-allowed;box-shadow:none}
+.status{font-size:14px;color:var(--mute);font-weight:600}
+/* blinking "alert" state when reconciliation is complete */
+@keyframes slowBlink{0%,100%{opacity:1}50%{opacity:.2}}
+.status.done{color:var(--green);font-weight:800;font-size:16px;animation:slowBlink 1.5s ease-in-out infinite}
+/* pulsing glow to draw the eye to the Run button once both files are loaded */
+@keyframes btnPulse{0%,100%{box-shadow:0 0 0 0 rgba(212,175,55,.6);transform:scale(1)}50%{box-shadow:0 0 0 12px rgba(71,104,196,0);transform:scale(1.03)}}
+.btn.gold.pulse{animation:btnPulse 1.2s ease-in-out infinite}
+
+/* ===== upload ===== */
+section{padding:34px 0}
+.up-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.up-grid{grid-template-columns:1fr}}
+@keyframes pulseGold{0%,100%{border-color:var(--lgray);box-shadow:0 0 0 0 rgba(71,104,196,0)}50%{border-color:var(--gold);box-shadow:0 0 0 7px rgba(71,104,196,.16)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.drop{display:block;background:var(--white);border:2px dashed var(--lgray);border-radius:var(--r);padding:30px 22px;text-align:center;cursor:pointer;transition:.15s;position:relative;animation:pulseGold 1.8s ease-in-out infinite}
+.drop:hover,.drop.over{border-color:var(--gold);background:#f8f9fc;animation:none}
+.drop.ok{border-style:solid;border-color:var(--gold);animation:none}
+.drop.ok .arrowdn,.drop.ok .upbtn{display:none}
+.arrowdn{font-size:28px;color:var(--gold-d);line-height:1;margin-top:12px;animation:bob 1.2s ease-in-out infinite}
+.upbtn{margin-top:10px;font-size:16px;font-weight:700;letter-spacing:1.5px;padding:14px 34px;box-shadow:0 3px 10px rgba(71,104,196,.35)}
+.vh{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.drop .tag{display:inline-block;background:var(--black);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 16px;border-radius:100px;margin-bottom:12px}
+.drop .ico{font-size:30px}
+.drop h3{font-family:var(--ff-d);font-size:18px;margin:8px 0 4px}
+.drop .hint{font-size:12.5px;color:var(--mute)}
+.drop .fname{margin-top:10px;font-size:13px;font-weight:600;color:var(--gold-d);word-break:break-all}
+.drop .fmt{font-size:11.5px;color:var(--green);font-weight:600;margin-top:2px}
+.fmtsel{margin-top:12px;font-family:var(--ff-b);font-size:12.5px;border:1.5px solid var(--lgray);border-radius:100px;padding:7px 12px;background:var(--white);color:var(--black);cursor:pointer}
+.fmtsel:focus{outline:none;border-color:var(--gold)}
+.optsrow{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:16px}
+.optsrow label{font-size:12.5px;font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:8px}
+.optsrow select{font-family:var(--ff-b);font-size:12.5px;border:1.5px solid var(--lgray);border-radius:100px;padding:7px 12px;background:var(--white)}
+.runrow{margin-top:20px;text-align:center}
+.runrow .btn{font-size:17px;font-weight:700;padding:15px 40px}
+.err{margin-top:14px;background:#fdecea;border:1px solid #f5c6c0;color:var(--red);border-radius:10px;padding:12px 16px;font-size:13px;display:none}
+
+/* ===== KPIs ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:820px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--white);border:1px solid var(--lgray);border-radius:var(--r);padding:16px 18px;border-top:3px solid var(--gold)}
+.kpi.bad{border-top-color:var(--red)}
+.kpi.good{border-top-color:var(--green)}
+.kpi .lab{font-size:11px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute)}
+.kpi .val{font-family:var(--ff-d);font-size:24px;font-weight:800;margin-top:3px}
+.kpi .sub2{font-size:11.5px;color:var(--mute-l);margin-top:2px}
+.neg{color:var(--red)}.pos{color:var(--green)}
+
+/* ===== tabs & tables ===== */
+.tabbar{display:flex;gap:4px;border-bottom:2px solid var(--lgray);overflow-x:auto;margin-bottom:20px}
+.tab{padding:12px 16px;font-weight:600;font-size:13px;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;margin-bottom:-2px}
+.tab.active{color:var(--black);border-bottom-color:var(--gold)}
+.tab .n{background:var(--gray);border-radius:100px;padding:1px 8px;font-size:11px;margin-left:5px}
+.tab.active .n{background:var(--gold);color:var(--black)}
+.pane{display:none}
+.pane.active{display:block}
+.card{background:var(--white);border:1px solid var(--lgray);border-radius:var(--r);padding:20px 22px;margin-bottom:18px;overflow-x:auto}
+.card h3{font-family:var(--ff-d);font-size:19px;margin-bottom:4px}
+.card .desc{font-size:12.5px;color:var(--mute);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:640px}
+th{background:var(--black);color:var(--white);text-align:left;padding:9px 12px;font-size:11px;letter-spacing:1px;text-transform:uppercase;font-weight:600;white-space:nowrap}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+td{padding:8px 12px;border-bottom:1px solid var(--gray);vertical-align:top}
+tr:hover td{background:#f6f7fb}
+tr.total td{background:var(--gray);font-weight:700;border-top:2px solid var(--black)}
+tr.mat td{background:#edf0f8}
+.pill{display:inline-block;border-radius:100px;padding:2px 10px;font-size:11px;font-weight:700}
+.pill.r{background:#fdecea;color:var(--red)}
+.pill.y{background:#fff4d6;color:#8a6d00}
+.pill.g{background:#e7f2e8;color:var(--green)}
+footer{background:var(--ink);color:#999;padding:26px 0;font-size:12.5px;margin-top:40px}
+footer a{color:var(--gold);text-decoration:none}
+#results{display:none}
+.searchbox{border:1.5px solid var(--lgray);border-radius:100px;padding:8px 16px;font-size:13px;font-family:var(--ff-b);width:230px}
+.searchbox:focus{outline:none;border-color:var(--gold)}
+</style>
+<!-- ca-seo:head:start -->
+<meta property="og:title" content="Free Bank Reconciliation Tool for US and Canadian Accountants">
+<meta property="og:description" content="Free in-browser bank reconciliation for accountants in the the USA and Canada. Match a bank statement to Tally, Zoho or QuickBooks. Nothing is uploaded.">
+<meta property="og:url" content="https://zainabaccountingservices.com/tools/bank-reconciliation/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Zainab Accounting Services">
+<meta property="og:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/auditor.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Bank Reconciliation Tool for US and Canadian Accountants">
+<meta name="twitter:description" content="Free in-browser bank reconciliation for accountants in the the USA and Canada. Match a bank statement to Tally, Zoho or QuickBooks. Nothing is uploaded.">
+<meta name="twitter:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/auditor.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://zainabaccountingservices.com/tools/bank-reconciliation/#webpage", "url": "https://zainabaccountingservices.com/tools/bank-reconciliation/", "name": "Free Bank Reconciliation Tool for US and Canadian Accountants", "description": "Free in-browser bank reconciliation for accountants in the the USA and Canada. Match a bank statement to Tally, Zoho or QuickBooks. Nothing is uploaded.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "url": "https://zainabaccountingservices.com/tools/", "name": "Zainab Accounting Services"}, "author": {"@type": "Person", "name": "Zainab Accounting Services", "url": "https://zainabaccountingservices.com/tools/"}, "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".cax-answer", ".cax-facts"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://zainabaccountingservices.com/tools/"}, {"@type": "ListItem", "position": 2, "name": "Free AI tools for accountants", "item": "https://zainabaccountingservices.com/tools/ai-tools-ca/"}, {"@type": "ListItem", "position": 3, "name": "Bank reconciliation", "item": "https://zainabaccountingservices.com/tools/bank-reconciliation/"}]}]}</script>
+<!-- ca-seo:head:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/zas-tools.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="zt-bar"><div class="zt-wrap"><a class="zt-logo" href="../../"><img src="../../assets/zas-logo.svg" alt="Zainab Accounting Services" width="220" height="50"></a>
+<nav><a href="../">All free tools</a><a href="../../#shop" class="zt-btn">Shop services</a></nav></div></div>
+<header>
+  <div class="wrap">
+    <div class="brand"><span class="pearl"></span> zainabaccountingservices.com · Finance Tools</div>
+    <h1>Bank <em>Reconciliation</em> Studio</h1>
+    <p><strong>A free online bank reconciliation tool for US &amp; Canadian accountants and SMEs.</strong> Upload any two records of the same account — bank statement vs ERP ledger, or two company books (Tally · Focus · Zoho · QuickBooks · any bank) in Excel, CSV, PDF (password-protected OK) or Word — and get an instant discrepancy dashboard: findings, variance, matched, and missing-in-each reports, exportable to Excel, CSV, PDF, Word and HTML.</p>
+    <div class="privacy">🔒 100% in your browser — files never leave your computer</div>
+    <div style="margin-top:18px;padding:14px 18px;border:1px solid #B8962B;border-radius:12px;background:rgba(57,87,170,.08);display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+      <span style="font-size:15px;line-height:1.4">🤖 <strong>Want this to run automatically every month</strong> — reconciliation, purchase orders and delivery notes handled by an AI agent instead of by hand? Zainab Accounting Services builds it for Dubai/UAE businesses in days.</span>
+      <a href="../../#contact" style="background:#25D366;color:#fff;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;white-space:nowrap">💬 Request a quote</a>
+      <a href="../../" style="background:#B8962B;color:#111;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;white-space:nowrap">Book a free consultation →</a>
+    </div>
+  </div>
+</header>
+
+<div class="actionbar">
+  <div class="wrap">
+    <button class="btn gold dl" id="btnXlsx" disabled onclick="downloadExcel()">⬇ Excel</button>
+    <button class="btn dark dl" id="btnCsv" disabled onclick="downloadCsv()">⬇ CSV</button>
+    <button class="btn dark dl" id="btnPdf" disabled onclick="downloadPdf()">⬇ PDF</button>
+    <button class="btn dark dl" id="btnWord" disabled onclick="downloadWord()">⬇ Word</button>
+    <button class="btn dark dl" id="btnHtml" disabled onclick="downloadHtml()">⬇ HTML</button>
+    <button class="btn ghost" onclick="resetAll()">↺ New Reconciliation</button>
+    <div class="spacer"></div>
+    <div class="status" id="status">Upload both files to begin</div>
+  </div>
+</div>
+
+<section class="wrap" id="uploader">
+  <div class="up-grid">
+    <label class="drop" id="dropA" for="fileA">
+      <div class="tag">File A · Our Books / ERP</div>
+      <div class="ico">📒</div>
+      <h3>ERP Ledger or Bank Statement</h3>
+      <div class="hint">Tally · Focus · Zoho · QuickBooks · any bank — Excel / CSV / PDF (password OK) / Word</div>
+      <div class="arrowdn">⬇</div>
+      <span class="btn gold upbtn">⬆ UPLOAD HERE</span>
+      <div class="fname" id="nameA"></div><div class="fmt" id="fmtA"></div>
+      <select class="fmtsel" id="selA" onclick="event.stopPropagation()">
+        <option value="auto">Format: Auto-detect</option>
+        <option value="tally">Tally ledger</option>
+        <option value="focus">Focus ledger</option>
+        <option value="generic">Bank statement / Generic</option>
+        <option value="zoho">Zoho Books</option>
+        <option value="qb">QuickBooks</option>
+      </select>
+      <input type="file" id="fileA" accept=".xlsx,.xls,.csv,.pdf,.docx,.doc" class="vh">
+    </label>
+    <label class="drop" id="dropB" for="fileB">
+      <div class="tag">File B · Bank / Counterparty</div>
+      <div class="ico">🏦</div>
+      <h3>Bank Statement or ERP Ledger</h3>
+      <div class="hint">Any bank statement or ERP export — Excel / CSV / PDF (password OK) / Word</div>
+      <div class="arrowdn">⬇</div>
+      <span class="btn gold upbtn">⬆ UPLOAD HERE</span>
+      <div class="fname" id="nameB"></div><div class="fmt" id="fmtB"></div>
+      <select class="fmtsel" id="selB" onclick="event.stopPropagation()">
+        <option value="auto">Format: Auto-detect</option>
+        <option value="tally">Tally ledger</option>
+        <option value="focus">Focus ledger</option>
+        <option value="generic">Bank statement / Generic</option>
+        <option value="zoho">Zoho Books</option>
+        <option value="qb">QuickBooks</option>
+      </select>
+      <input type="file" id="fileB" accept=".xlsx,.xls,.csv,.pdf,.docx,.doc" class="vh">
+    </label>
+  </div>
+  <div class="optsrow">
+    <label>Date format <select id="selDate"><option value="auto">Auto</option><option value="dmy">DD/MM/YYYY</option><option value="mdy">MM/DD/YYYY</option></select></label>
+    <label>Amount signs <select id="selSign"><option value="auto">Auto-detect</option><option value="same">Same in both files</option><option value="opp">Opposite (mirrored books)</option></select></label>
+  </div>
+  <div class="runrow">
+    <button class="btn gold" id="btnRun" disabled onclick="runRecon()">▶ Run Reconciliation</button>
+    <button class="btn ghost" id="btnSample" onclick="loadSample()" style="margin-left:10px">🧪 Try sample data (1-min demo)</button>
+    <div style="font-size:12px;color:var(--mute);margin-top:8px">No files handy? Click <strong>Try sample data</strong> to load a demo bank statement + ERP ledger and see the reconciliation instantly.</div>
+  </div>
+  <div class="err" id="errBox"></div>
+</section>
+
+<section class="wrap" id="results">
+  <div class="kpis" id="kpis"></div>
+  <div class="tabbar" id="tabbar">
+    <div class="tab active" data-p="findings">⭐ Findings <span class="n" id="nFind">0</span></div>
+    <div class="tab" data-p="summary">Summary</div>
+    <div class="tab" data-p="variance">Variance <span class="n" id="nVar">0</span></div>
+    <div class="tab" data-p="missB">Missing in B <span class="n" id="nMB">0</span></div>
+    <div class="tab" data-p="missA">Missing in A <span class="n" id="nMA">0</span></div>
+    <div class="tab" data-p="groups">Group Matches <span class="n" id="nGrp">0</span></div>
+    <div class="tab" data-p="matched">Matched <span class="n" id="nMat">0</span></div>
+  </div>
+  <div class="pane active" id="p-findings"></div>
+  <div class="pane" id="p-summary"></div>
+  <div class="pane" id="p-variance"></div>
+  <div class="pane" id="p-missB"></div>
+  <div class="pane" id="p-missA"></div>
+  <div class="pane" id="p-groups"></div>
+  <div class="pane" id="p-matched"></div>
+</section>
+
+<section class="wrap" id="privacy" style="max-width:820px;margin:40px auto 0;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+  <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin:0 0 6px">How your data stays private</h2>
+  <p style="margin:0 0 16px;line-height:1.55;color:#4a4238">Written for the compliance officer who has to sign this off. Each point is enforced by the browser, not by a promise.</p>
+  <ol style="margin:0;padding-left:20px;line-height:1.6">
+    <li><b>Your files are read on your computer.</b> The PDF, Excel and Word readers run inside the page. There is no upload step and no server that receives a file.</li>
+    <li><b>The browser blocks outgoing traffic.</b> The page carries a Content-Security-Policy. The only addresses it may contact are zainabaccountingservices.com (for the page itself and the two sample files) and formsubmit.co (for the one-time contact form). Any other call, even from a tampered script, is refused.</li>
+    <li><b>The code libraries are served from this site with integrity hashes.</b> If a library file were ever changed, the browser would refuse to run it.</li>
+    <li><b>No Google Fonts, no analytics, no trackers.</b> The fonts are served from zainabaccountingservices.com. Your IP address is not sent to any third party while you use the tool.</li>
+    <li><b>Nothing is stored.</b> The only thing kept in your browser is a flag that says the contact form was filled. Close the tab and the files and results are gone.</li>
+    <li><b>What the contact form sends:</b> your own name, company, mobile and email, so Zainab can follow up. Never a statement, a ledger or a figure.</li>
+  </ol>
+  <p style="margin:14px 0 0;line-height:1.55;color:#4a4238">Check it in 30 seconds: open the browser's developer tools (F12, or Option+Command+I on a Mac), choose Network, then load a statement and run the match. The list stays empty. Still on your side: browser extensions can read any open page, and downloaded reports sit in your Downloads folder, so use a work profile with no extensions and clear the folder under your firm's policy. Regulated firms that want the same approach for KYC files and portfolio checks: see the <a href="/DIFC-ai-wealth-management/desk/" style="color:#2047b0;font-weight:700">private wealth desk</a>.</p>
+</section>
+
+<!-- ca-seo:start -->
+<style>.cax{max-width:1080px;margin:40px auto;padding:28px 26px;background:#ffffff;color:#121a2e;border:2px solid #121a2e;border-radius:16px;font:16px/1.6 'Schibsted Grotesk',system-ui,sans-serif;text-align:left}.cax h2{font-size:24px;line-height:1.2;margin:0 0 10px;color:#121a2e}.cax h3,.cax h2+p+h2,.cax ul+h2{font-size:18px;margin:22px 0 8px;color:#121a2e}.cax p,.cax li{color:#3d342a}.cax ul{margin:0 0 0 20px;padding:0}.cax details{border-top:1px solid #d9e0f0;padding:10px 0}.cax summary{cursor:pointer;font-weight:700;color:#121a2e}.cax a{color:#2046ae;font-weight:600}.cax .cax-rel{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}@media(max-width:640px){.cax{margin:24px 12px;padding:20px 16px}}</style>
+<section class="cax" aria-label="Quick answers">
+<h2>Bank Reconciliation Tool: the short answer</h2>
+<p class="cax-answer">The bank reconciliation tool is a free browser tool that matches a bank statement against your ERP ledger. It lists matched items, variances and items missing on each side. Accountants in the UAE, Saudi Arabia, Oman, Bahrain, Kuwait, Canada and the USA use it with Tally, Focus, Zoho and QuickBooks exports.</p>
+<h2>Key facts</h2><ul class="cax-facts"><li>Reads Excel, CSV, PDF (scans read by OCR) and Word.</li><li>Takes many files or a whole folder at once.</li><li>Exports to Excel, CSV, PDF, Word and HTML.</li><li>Arabic search term: تسوية بنكية مجانية.</li></ul>
+<div class="cax-rel"><a href="../../#contact">All free tools for accountants</a><a href="../bank-reconciliation/">Bank reconciliation</a><a href="../bank-statement-report/">Auditor-style report</a><a href="../expense-capture/">Expenses capture</a><a href="../../#contact">Systems I build</a><a href="../../#contact">Book a call</a></div>
+</section>
+<!-- ca-seo:end -->
+
+<!-- Zainab tool band: answer, consult CTA, sibling tools -->
+<style>@media print{.al-band{display:none!important}}.al-band a.al-link{color:#c8102e;font-weight:700}</style>
+<aside class="al-band" aria-label="About this tool and booking a consultation" style="background:#f3f5fa;color:#111;border-top:3px solid #111;padding:30px 18px;margin:36px 0 0;font:16px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:left">
+<div style="max-width:1000px;margin:0 auto">
+<h2 style="font-size:22px;margin:0 0 8px;color:#111">What is the free bank reconciliation tool?</h2>
+<p style="margin:0 0 6px;max-width:75ch;color:#111">The Zainab bank reconciliation tool is a free browser tool for accountants in the the USA and Canada. It matches a bank statement against Tally, Zoho or QuickBooks books. Nothing is uploaded.</p>
+<div style="border:3px solid #111;background:#fff;padding:20px;margin:26px 0 0;border-radius:6px"><h2 style="font-size:22px;margin:0 0 6px;color:#111">Want this built around your firm's own template?</h2><p style="margin:0 0 14px;max-width:70ch;color:#111">This tool is free and works for most firms as it is. If you need your own columns, ledger names or report layout, Zainab Accounting Services builds that version. Book a free 30-minute consultation on WhatsApp.</p><a href="../../#contact" style="display:inline-block;background:#111;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none">Book a consultation on WhatsApp</a> <span style="margin-left:10px;color:#111">or call <a class="al-link" href="../../#contact">our request form</a></span></div>
+<p style="margin:18px 0 0;color:#111"><b>More free tools:</b> <a class="al-link" href="../">All free Zainab tools</a> · <a class="al-link" href="../bank-statement-report/">Auditor-style report builder</a> · <a class="al-link" href="../expense-capture/">Expenses to Tally, Zoho and QuickBooks</a> · <a class="al-link" href="../tb-to-statements/">Trial balance to IFRS converter</a></p>
+</div></aside>
+<footer>
+  <div class="wrap">Bank Reconciliation Studio — bank statement ↔ ERP, any format · <a href="../../">zainabaccountingservices.com</a> · Also: <a href="../../#contact">Zainab-R</a> · <a href="/Expenses-transfer-ERP/">Expenses → ERP</a><br>Want your own team to build tools like this? → <a href="../../#contact">AI training class for companies in Dubai</a></div>
+</footer>
+
+<script>
+/* ================= state ================= */
+let wbA=null, wbB=null, R=null;
+function money(n){ if(n===null||n===undefined||isNaN(n)) return ''; const s = Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return (n<0?'−':'')+s; }
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ================= generic parsing utilities (ported from /bank-reconciliation) ================= */
+function parseNumG(v){
+  if(v==null) return null;
+  if(typeof v==='number') return isFinite(v)?v:null;
+  let s=String(v).trim();
+  if(!s) return null;
+  if(/\d\s*[\/]\s*\d/.test(s)) return null;                       /* slash between digits => date */
+  let neg=/^\(.*\)$/.test(s) || /(^|\s)(dr|debit)\b/i.test(s) || /-\s*$/.test(s);
+  if(/(^|\s)(cr|credit)\b/i.test(s)) neg=false;
+  s=s.replace(/[()]/g,'').replace(/(AED|USD|EUR|GBP|INR|SAR|QAR|KWD|OMR|BHD|PKR|dr|cr|debit|credit)/ig,'')
+     .replace(/[₹$€£﷼]/g,'').replace(/[^0-9.,\-]/g,'');
+  if(!s) return null;
+  if(s.includes(',') && s.includes('.')){
+    if(s.lastIndexOf(',')>s.lastIndexOf('.')) s=s.replace(/\./g,'').replace(',', '.');
+    else s=s.replace(/,/g,'');
+  } else if(s.includes(',')){
+    const parts=s.split(',');
+    if(parts.length===2 && parts[1].length<=2) s=s.replace(',', '.');
+    else s=s.replace(/,/g,'');
+  }
+  const n=parseFloat(s);
+  if(!isFinite(n)) return null;
+  return neg?-Math.abs(n):n;
+}
+function fixYr(y){return y<100 ? (y<70?2000+y:1900+y) : y;}
+function mkD(d,mo,y){const dt=new Date(y,mo,d);return isNaN(dt)?null:dt;}
+function parseDateG(v,fmt){
+  if(v==null||v==='') return null;
+  if(v instanceof Date) return toDate(v);                          /* reuse +2h LMT nudge */
+  if(typeof v==='number' && v>20000 && v<80000){
+    const d=new Date(Date.UTC(1899,11,30)+v*864e5);
+    return isNaN(d)?null:new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());
+  }
+  let s=String(v).trim(); if(!s) return null;
+  const months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+  let m=s.match(/(\d{1,2})[\s\-\/]*([A-Za-z]{3,9})[\s\-\/,]*(\d{2,4})/);
+  if(m && months[m[2].slice(0,3).toLowerCase()]!=null) return mkD(+m[1], months[m[2].slice(0,3).toLowerCase()], fixYr(+m[3]));
+  m=s.match(/([A-Za-z]{3,9})[\s\-\/]*(\d{1,2})[\s\-\/,]*(\d{2,4})/);
+  if(m && months[m[1].slice(0,3).toLowerCase()]!=null) return mkD(+m[2], months[m[1].slice(0,3).toLowerCase()], fixYr(+m[3]));
+  m=s.match(/(\d{1,4})[\/\-.](\d{1,2})[\/\-.](\d{1,4})/);
+  if(m){
+    let a=+m[1],b=+m[2],c=+m[3];
+    if(m[1].length===4 || a>31) return mkD(c, b-1, fixYr(a));      /* ymd */
+    if(fmt==='mdy') return mkD(b, a-1, fixYr(c));
+    if(a>12) return mkD(a, b-1, fixYr(c));
+    if(b>12) return mkD(b, a-1, fixYr(c));
+    return mkD(a, b-1, fixYr(c));                                  /* dmy default */
+  }
+  const d=new Date(s); return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+const ROLE={
+  date:/\b(date|txn.?date|value.?date|posting.?date|trans.?date|entry.?date|dt)\b/i,
+  ref:/\b(ref|reference|cheque|chq|check|utr|instrument|voucher|vou|doc.?no|document|txn.?id|transaction.?id|neft|rtgs|imps|slip|num)\b/i,
+  desc:/\b(desc|description|narration|particular|particulars|details|detail|remark|remarks|memo|payee|note|notes|narrative|name)\b/i,
+  debit:/\b(debit|withdrawal|withdrawals|paid.?out|money.?out|dr.?amount|outflow|payment|dr)\b/i,
+  credit:/\b(credit|deposit|deposits|paid.?in|money.?in|cr.?amount|inflow|receipt|cr)\b/i,
+  amount:/\b(amount|amt|value|transaction.?amount|net)\b/i,
+  balance:/\b(balance|bal|running.?balance|closing)\b/i
+};
+function detectRoles(header){
+  const roles={}, claimed=new Set();
+  for(const r of ['date','debit','credit','amount','ref','balance','desc']){
+    for(let i=0;i<header.length;i++){
+      if(claimed.has(i)) continue;
+      if(ROLE[r].test(String(header[i]||'').trim())){ roles[r]=i; claimed.add(i); break; }
+    }
+  }
+  return roles;
+}
+/* generic AOA -> canonical txns (amount convention: credit − debit = money-in positive) */
+function genericParse(aoa, fmt, label){
+  aoa=aoa.filter(r=>r && r.some(c=>String(c==null?'':c).trim()!==''));
+  if(!aoa.length) throw new Error('empty file');
+  let hIdx=0, roles={};
+  for(let i=0;i<Math.min(aoa.length,15);i++){
+    const r=detectRoles(aoa[i]);
+    if(Object.keys(r).length>Object.keys(roles).length && (r.date!=null||r.amount!=null||r.debit!=null||r.credit!=null)){ roles=r; hIdx=i; }
+  }
+  if(Object.keys(roles).length===0){                               /* positional fallback */
+    const sample=aoa.slice(hIdx+1,hIdx+8), ncol=Math.max(...aoa.map(r=>r.length));
+    for(let c=0;c<ncol;c++){ if(roles.date==null && sample.some(r=>r&&parseDateG(r[c],fmt))) roles.date=c; }
+    for(let c=ncol-1;c>=0;c--){ if(sample.some(r=>r&&parseNumG(r[c])!=null)){ roles.amount=c; break; } }
+    for(let c=0;c<ncol;c++){ if(c!==roles.date&&c!==roles.amount){ roles.desc=c; break; } }
+  }
+  const txns=[]; let opening=0, openSide='';
+  for(let i=0;i<aoa.length;i++){
+    const r=aoa[i]; if(!r||i===hIdx) continue;
+    const rawJoin=r.map(c=>String(c==null?'':c)).join(' ').trim();
+    if(/opening balance/i.test(rawJoin)){
+      for(let c=r.length-1;c>=0;c--){ const n=parseNumG(r[c]); if(n!=null){ opening=n; break; } }
+      openSide=/cr/i.test(rawJoin)?'Cr':(/dr/i.test(rawJoin)?'Dr':'');
+      continue;
+    }
+    if(/^(total|totals|closing balance|grand total|subtotal|b\/f|c\/f|balance c\/d|balance b\/d)/i.test(rawJoin)) continue;
+    if(i<hIdx) continue;
+    const date=roles.date!=null?parseDateG(r[roles.date],fmt):null;
+    if(!date) continue;
+    let debit=roles.debit!=null?parseNumG(r[roles.debit]):null;
+    let credit=roles.credit!=null?parseNumG(r[roles.credit]):null;
+    let amount=null;
+    if(debit!=null||credit!=null) amount=(credit||0)-(Math.abs(debit)||0);
+    if(amount==null && roles.amount!=null) amount=parseNumG(r[roles.amount]);
+    if(amount==null){
+      for(let c=r.length-1;c>=0;c--){ if(c===roles.balance||c===roles.date) continue; const n=parseNumG(r[c]); if(n!=null){ amount=n; break; } }
+    }
+    if(amount==null||amount===0) continue;
+    const desc=roles.desc!=null?String(r[roles.desc]==null?'':r[roles.desc]).trim():'';
+    let ref=roles.ref!=null?String(r[roles.ref]==null?'':r[roles.ref]).trim():'';
+    if(!ref){ const rm=(desc||rawJoin).match(/\b([A-Z0-9]{6,}|\d{5,})\b/); ref=rm?rm[1]:''; }
+    txns.push({row:i+1,date,part:desc||rawJoin.slice(0,80),narr:'',vtype:'',vno:ref,amt:Math.round(amount*100)/100});
+  }
+  return {format:label||'Generic (auto-detected columns)',txns,opening,openSide};
+}
+/* best-effort text-line parser (simple PDFs / Word paragraphs) */
+function textParse(text, fmt, label){
+  const dateRe=/(\d{1,2}[\/\-.][A-Za-z0-9]{1,9}[\/\-.]\d{2,4}|\d{4}[\/\-.]\d{1,2}[\/\-.]\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{2,4})/;
+  const amtRe=/-?\(?\s?(?:AED|USD|EUR|GBP|INR|SAR|₹|\$|€|£)?\s?\d{1,3}(?:[,\d]{0,12})(?:\.\d{2,3})\)?(?:\s?(?:DR|CR))?/gi;
+  const txns=[];
+  for(const line of text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)){
+    const dm=line.match(dateRe); if(!dm) continue;
+    const amts=line.match(amtRe); if(!amts||!amts.length) continue;
+    const date=parseDateG(dm[1],fmt); if(!date) continue;
+    const refM=line.match(/\b([A-Z]{2,}\d{3,}|\d{6,})\b/);
+    const desc=line.replace(dm[1],'').replace(amtRe,'').replace(/\s{2,}/g,' ').trim();
+    txns.push({row:0,date,part:desc.slice(0,90),narr:'',vtype:'',vno:refM?refM[1]:'',amt:parseNumG(amts[0])});
+  }
+  return {format:label||'Text statement (line parser)',txns:txns.filter(t=>t.amt),opening:0,openSide:''};
+}
+/* column/running-balance PDF parser — reconstructs txns and repairs signs from the balance column */
+function moneyTok(s){
+  let t=String(s).replace(/\b(cr|dr)\b\.?/ig,'').replace(/[()\s]/g,'').trim();
+  if(!/^-?[\d,]+\.\d{2,3}$/.test(t)) return null;
+  return parseFloat(t.replace(/,/g,''));
+}
+function parseDMY2(s, year, fmt){
+  const nums=(String(s).match(/\d{1,2}/g)||[]);
+  if(nums.length<2||!year) return null;
+  let a=+nums[0], b=+nums[1];
+  if(a>31||b>31) return null;
+  let day=a, mon=b;
+  if(fmt==='mdy'){ day=b; mon=a; }
+  else if(a<=12&&b>12){ day=b; mon=a; }
+  if(mon<1||mon>12) return null;
+  return mkD(day,mon-1,year);
+}
+function pdfColumns(lines, maxX, yearRef, fmt, state){
+  let debX=null,creX=null,balX=null;
+  for(const ln of lines){
+    const up=ln.map(i=>({x:i.x,u:i.str.toUpperCase().replace(/[^A-Z]/g,'')}));
+    const find=w=>up.find(o=>o.u.includes(w));
+    const d=find('DEBIT'),c=find('CREDIT');
+    if(d&&c){ debX=d.x; creX=c.x; const b=find('BALANCE'); if(b)balX=b.x; break; }
+  }
+  if(debX==null){
+    const xs=[]; lines.forEach(ln=>ln.forEach(it=>{ if(moneyTok(it.str)!=null) xs.push(it.x); }));
+    if(xs.length<5) return [];
+    xs.sort((a,b)=>a-b);
+    const cl=[]; let cur=[xs[0]];
+    for(let i=1;i<xs.length;i++){ if(xs[i]-cur[cur.length-1]<=20) cur.push(xs[i]); else { cl.push(cur); cur=[xs[i]]; } }
+    cl.push(cur);
+    const cols=cl.map(c=>({x:c.reduce((s,v)=>s+v,0)/c.length,n:c.length})).filter(c=>c.n>=2).sort((a,b)=>a.x-b.x);
+    if(!cols.length) return [];
+    balX=cols[cols.length-1].x;
+    creX=cols.length>=2?cols[cols.length-2].x:balX-1;
+    debX=cols.length>=3?cols[cols.length-3].x:creX-1;
+  }
+  const centers=[['debit',debX],['credit',creX]]; if(balX!=null) centers.push(['balance',balX]);
+  const rows=[];
+  const isDate=s=>/\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4}/.test(s)||/\b\d{1,2}[\/\-. ][A-Za-z]{3,9}[\/\-. ]\d{2,4}\b/.test(s);
+  for(const ln of lines){
+    let debit=null,credit=null,balance=null,dmBuf=[],descToks=[],dateFull=null;
+    for(const it of ln){
+      const s=it.str, m=moneyTok(s);
+      if(m!=null){
+        let best='debit',bd=1e9;
+        for(const [nm,cx] of centers){ const dd=Math.abs(it.x-cx); if(dd<bd){bd=dd;best=nm;} }
+        if(best==='balance') balance=m; else if(best==='credit') credit=m; else debit=m;
+        continue;
+      }
+      if(!dateFull && it.x<maxX*0.55 && isDate(s)){ const d=parseDateG(s,fmt); if(d){ dateFull=d; continue; } }
+      if(/^\d{1,2}$/.test(s) && it.x<maxX*0.28){ dmBuf.push(s); continue; }
+      if(/^(cr|dr)\.?$/i.test(s)) continue;
+      descToks.push(s);
+    }
+    if(debit==null&&credit==null){ if(balance!=null) state.prev=balance; continue; }
+    let amount = credit!=null&&debit==null ? Math.abs(credit)
+               : debit!=null&&credit==null ? -Math.abs(debit)
+               : (credit||0)-(Math.abs(debit)||0);
+    if(balance!=null&&state.prev!=null){
+      const delta=Math.round((balance-state.prev)*1000)/1000;
+      if(Math.abs(Math.abs(delta)-Math.abs(amount))<0.01) amount=delta;
+    }
+    if(balance!=null) state.prev=balance;
+    const date=dateFull||(dmBuf.length>=2?parseDMY2(dmBuf.join(' '),yearRef.y,fmt):null);
+    if(!date) continue;
+    const refTok=descToks.find(t=>/[0-9]/.test(t)&&/^[A-Za-z0-9\/\-]{6,}$/.test(t));
+    const desc=descToks.filter(t=>t!==refTok).join(' ').replace(/\s+/g,' ').trim();
+    rows.push({row:0,date,part:desc.slice(0,90),narr:'',vtype:'',vno:refTok||'',amt:Math.round(amount*100)/100});
+  }
+  return rows;
+}
+function parseCSVText(text){
+  text=text.replace(/^﻿/,'');
+  const rows=[]; let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(cur);cur='';} else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur='';} else if(c!=='\r') cur+=c; }
+  }
+  if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function askPassword(name,retry){
+  return window.prompt((retry?'Incorrect password. Try again for':'This file is password-protected.\nEnter the password to open')+' “'+name+'”:','');
+}
+async function readPdf(file, buf, fmt){
+  if(typeof pdfjsLib==='undefined') throw new Error('PDF engine still loading — try again in a moment.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='../assets/vendor/pdf.worker.min.js';
+  const task=pdfjsLib.getDocument({data:buf});
+  task.onPassword=(update,reason)=>{
+    const pw=askPassword(file.name, reason!==pdfjsLib.PasswordResponses.NEED_PASSWORD);
+    if(pw==null) task.destroy(); else update(pw);
+  };
+  let pdf;
+  try{ pdf=await task.promise; }
+  catch(e){
+    if(e&&(e.name==='PasswordException'||/password/i.test(e.message||''))) throw new Error('“'+file.name+'” is password-protected and no valid password was entered.');
+    throw e;
+  }
+  const colRows=[], state={prev:null}, yearRef={y:null}; let allText='';
+  for(let p=1;p<=pdf.numPages;p++){
+    const page=await pdf.getPage(p);
+    const c=await page.getTextContent();
+    const items=c.items.map(it=>({x:it.transform[4],y:it.transform[5],str:(it.str||'').trim()})).filter(i=>i.str);
+    if(!items.length) continue;
+    if(!yearRef.y){
+      const joined=items.map(i=>i.str).join(' ');
+      const m=joined.match(/Period[:\s]*\d{1,2}[\/\-.]\s*\d{1,2}[\/\-.]\s*(\d{2,4})/i)||joined.match(/\b(20\d{2})\b/);
+      if(m) yearRef.y=fixYr(+m[1]);
+    }
+    const maxX=Math.max(...items.map(i=>i.x));
+    const byY={}; items.forEach(i=>{const k=Math.round(i.y);(byY[k]=byY[k]||[]).push(i);});
+    const lines=Object.keys(byY).map(Number).sort((a,b)=>b-a).map(k=>byY[k].sort((a,b)=>a.x-b.x));
+    lines.forEach(ln=>{ allText+=ln.map(i=>i.str).join(' ')+'\n'; });
+    colRows.push(...pdfColumns(lines,maxX,yearRef,fmt,state));
+  }
+  if(colRows.length>=3) return {format:'PDF bank statement (column parser)',txns:colRows,opening:0,openSide:'',
+    warn: colRows.filter(r=>!r.date).length/colRows.length>0.35 ? 'This looks like a scanned or low-quality PDF — some rows may be misread. For an exact result, upload the Excel/CSV export instead.' : ''};
+  return textParse(allText, fmt, 'PDF statement (line parser)');
+}
+async function readDocx(buf, forced, fmt){
+  if(typeof mammoth==='undefined') throw new Error('Word engine still loading — try again in a moment.');
+  const res=await mammoth.convertToHtml({arrayBuffer:buf});
+  const div=document.createElement('div'); div.innerHTML=res.value;
+  const tables=div.querySelectorAll('table');
+  if(tables.length){
+    const aoa=[];
+    tables.forEach(t=>t.querySelectorAll('tr').forEach(tr=>aoa.push([...tr.querySelectorAll('td,th')].map(td=>td.textContent.trim()))));
+    try{ return detectAndParse(aoa, forced, fmt); }catch(e){ /* fall through to text */ }
+  }
+  return textParse(div.textContent||'', fmt, 'Word statement (line parser)');
+}
+/* ---- read any supported file into {format, txns, opening} ---- */
+async function readAny(file, forced){
+  const ext=file.name.split('.').pop().toLowerCase();
+  const dfmt=document.getElementById('selDate').value;
+  if(ext==='csv') return detectAndParse(parseCSVText(await file.text()), forced, dfmt);
+  const buf=await file.arrayBuffer();
+  if(ext==='xlsx'||ext==='xls'){
+    const wb=XLSX.read(buf,{type:'array',cellDates:true});
+    let best=null;
+    for(const sn of wb.SheetNames){
+      const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:null,raw:true});
+      if(!best||rows.length>best.length) best=rows;
+    }
+    return detectAndParse(best||[], forced, dfmt);
+  }
+  if(ext==='pdf') return await readPdf(file, buf, dfmt);
+  if(ext==='docx'||ext==='doc') return await readDocx(buf, forced, dfmt);
+  throw new Error('unsupported file type “.'+ext+'” — use Excel, CSV, PDF or Word');
+}
+
+/* ================= file handling ================= */
+function hook(dropId, fileId, nameId, fmtId, slot){
+  const drop=document.getElementById(dropId), inp=document.getElementById(fileId);
+  const set=async f=>{ if(!f)return;
+    try{
+      setStatus('Reading '+f.name+' …'); hideErr();
+      const forced=document.getElementById(slot==='A'?'selA':'selB').value;
+      const parsed=await readAny(f, forced);
+      if(!parsed.txns.length) throw new Error('no transactions recognised — try choosing the format manually from the dropdown');
+      if(slot==='A'){wbA=parsed;} else {wbB=parsed;}
+      document.getElementById(nameId).textContent=f.name;
+      document.getElementById(fmtId).textContent='✓ '+parsed.format+' · '+parsed.txns.length+' transactions';
+      drop.classList.add('ok');
+      document.getElementById('btnRun').disabled=!(wbA&&wbB);
+      setStatus(wbA&&wbB?'Both files loaded — click Run Reconciliation':'One file loaded — add the second');
+      if(parsed.warn) showErr('⚠ '+parsed.warn);
+    }catch(err){ showErr('Could not read '+f.name+': '+(err.message||err)); setStatus('Upload failed — try again'); }
+  };
+  inp.addEventListener('change',e=>set(e.target.files[0]));
+  /* The whole tile is a <label for> — the browser opens the picker on a trusted click.
+     A scripted inp.click() here is what Chrome silently drops. */
+  ['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>set(e.dataTransfer.files[0]));
+}
+hook('dropA','fileA','nameA','fmtA','A');
+hook('dropB','fileB','nameB','fmtB','B');
+function setStatus(s){
+  var el=document.getElementById('status'); el.textContent=s;
+  var done=/complete/i.test(s); el.classList.toggle('done',done);
+  var run=document.getElementById('btnRun');
+  if(run){ run.classList.toggle('pulse', !run.disabled && !done && /run reconciliation|click run/i.test(s)); if(done) run.classList.remove('pulse'); }
+}
+function showErr(s){const b=document.getElementById('errBox');b.textContent=s;b.style.display='block';}
+function hideErr(){document.getElementById('errBox').style.display='none';}
+function resetAll(){location.reload();}
+
+/* ================= parsing ================= */
+function toDate(v){
+  if(v instanceof Date && !isNaN(v)){ const s=new Date(v.getTime()+2*3600*1000); /* SheetJS emits e.g. 23:41 prev-day for GST historic LMT offsets — nudge +2h before taking the day */
+    return new Date(s.getFullYear(),s.getMonth(),s.getDate()); }
+  if(typeof v==='number'){ if(v<20000||v>80000) return null; /* only sane Excel date serials (1954–2118) — total rows hold big sums */
+    const d=XLSX.SSF.parse_date_code(v); if(d) return new Date(d.y,d.m-1,d.d); }
+  if(typeof v==='string'){
+    let m=v.trim().match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/); if(m) return new Date(+m[3],+m[2]-1,+m[1]);
+    m=v.trim().match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2,4})/);
+    if(m){const mo={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11}[m[2].toLowerCase()]; let y=+m[3]; if(y<100)y+=2000; return new Date(y,mo,+m[1]);}
+    const d=new Date(v); if(!isNaN(d)) return new Date(d.getFullYear(),d.getMonth(),d.getDate());
+  }
+  return null;
+}
+function num(v){ if(typeof v==='number')return v; if(typeof v==='string'){const x=parseFloat(v.replace(/,/g,'')); return isNaN(x)?null:x;} return null; }
+const dstr = d => d? d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';  /* local, not UTC — avoids the −1 day shift in GST */
+
+/* Format registry — add new ERP/bank formats here: {id, label, detect(cells), parse(rows, headerIdx, cells, dfmt)} */
+const FORMATS=[
+  {id:'tally', label:'Tally ledger',
+   detect:c=>c.includes('particulars')&&c.some(x=>x.startsWith('vch')),
+   parse:(rows,i)=>parseTally(rows,i)},
+  {id:'focus', label:'Focus ledger',
+   detect:c=>c.includes('narration')&&c.includes('voucher name')||(c.includes('voucher')&&c.includes('account')&&c.includes('narration')),
+   parse:(rows,i,c)=>parseFocus(rows,i,c)},
+  {id:'zoho', label:'Zoho Books',
+   detect:c=>c.some(x=>x.includes('transaction details'))||c.some(x=>x.includes('transaction type'))&&c.includes('reference number'),
+   parse:(rows,i,c,dfmt)=>genericParse(rows,dfmt,'Zoho Books export')},
+  {id:'qb', label:'QuickBooks',
+   detect:c=>c.includes('transaction type')&&(c.includes('num')||c.includes('memo/description')||c.includes('split')),
+   parse:(rows,i,c,dfmt)=>genericParse(rows,dfmt,'QuickBooks export')},
+];
+function detectAndParse(rows, forced, dfmt){
+  forced=forced||'auto';
+  if(forced==='generic') return genericParse(rows, dfmt, 'Bank statement / Generic');
+  if(forced!=='auto'){
+    const f=FORMATS.find(x=>x.id===forced);
+    for(let i=0;i<Math.min(rows.length,20);i++){
+      const cells=(rows[i]||[]).map(c=>String(c??'').toLowerCase().trim());
+      if(f.detect(cells)) return f.parse(rows,i,cells,dfmt);
+    }
+    /* forced but header not found — Tally/Focus need their headers; Zoho/QB fall back to generic */
+    if(forced==='zoho'||forced==='qb') return genericParse(rows, dfmt, f.label+' (generic columns)');
+    throw new Error('could not find a '+f.label+' header row — check the format selection');
+  }
+  for(let i=0;i<Math.min(rows.length,20);i++){
+    const cells=(rows[i]||[]).map(c=>String(c??'').toLowerCase().trim());
+    for(const f of FORMATS){ if(f.detect(cells)) return f.parse(rows,i,cells,dfmt); }
+  }
+  return genericParse(rows, dfmt, 'Bank statement / Generic (auto-detected columns)');
+}
+
+/* Tally: Date | Dr-Cr | Particulars | Vch Type | Vch No. | Debit | Credit  (canonical amt = Debit − Credit) */
+function parseTally(rows,h){
+  const hdr=rows[h].map(c=>String(c??'').toLowerCase().trim());
+  const col=k=>hdr.findIndex(c=>c.startsWith(k));
+  const cD=col('date'), cDeb=col('debit'), cCre=col('credit');
+  let cVT=col('vch type'), cVN=col('vch no');
+  if(cVN<0) cVN=hdr.findIndex(c=>c.includes('no.'));
+  const txns=[]; let opening=null, openSide='';
+  for(let i=h+1;i<rows.length;i++){
+    const r=rows[i]||[]; const joined=r.map(c=>String(c??'')).join(' ');
+    if(/opening balance/i.test(joined)){ opening=num(r[cDeb])??num(r[cCre])??opening; openSide=/cr/i.test(String(r[1]??''))?'Cr':'Dr'; continue; }
+    if(/closing balance/i.test(joined)) continue;
+    const d=toDate(r[cD]); if(!d) continue;
+    const deb=num(r[cDeb]), cre=num(r[cCre]);
+    if(deb===null&&cre===null) continue;
+    const amt=Math.round(((deb||0)-(cre||0))*100)/100;
+    /* account name: the first text col that isn't Dr/Cr flag */
+    let part=''; for(let k=1;k<r.length;k++){const s=String(r[k]??'').trim(); if(s&&!/^(dr|cr)$/i.test(s)&&k!==cVT&&k!==cVN&&k!==cDeb&&k!==cCre){part=s;break;}}
+    txns.push({row:i+1,date:d,part,vtype:String(r[cVT]??''),vno:String(r[cVN]??'').trim(),amt,
+               deb:deb||null,cre:cre||null});
+  }
+  return {format:'Tally',txns,opening:opening||0,openSide};
+}
+
+/* Focus: Date | Voucher name | Voucher | Account | Narration | Debit(neg) | Credit | Balance  (canonical amt = Credit + Debit) */
+function parseFocus(rows,h,hdr){
+  const col=k=>hdr.findIndex(c=>c===k||c.startsWith(k));
+  const cD=col('date'), cVN=col('voucher name'), cV=hdr.findIndex((c,i)=>c==='voucher'||c.startsWith('voucher')&&i!==col('voucher name'));
+  const cA=col('account'), cN=col('narration'), cDeb=col('debit'), cCre=col('credit'), cO=col('outlet');
+  const cV2 = (cV===col('voucher name')) ? hdr.findIndex((c,i)=>c.startsWith('voucher')&&i!==cVN) : cV;
+  const txns=[]; let opening=null, openSide='';
+  for(let i=h+1;i<rows.length;i++){
+    const r=rows[i]||[]; const joined=r.map(c=>String(c??'')).join(' ');
+    if(/opening balance/i.test(joined)){ opening=num(r[cCre])??num(r[cDeb])??opening; openSide=/cr/i.test(joined)?'Cr':'Dr'; continue; }
+    if(String(r[0]??'').trim().toLowerCase()==='total') continue;
+    const d=toDate(r[cD]); if(!d) continue;
+    const deb=num(r[cDeb]), cre=num(r[cCre]);
+    if(deb===null&&cre===null) continue;
+    const amt=Math.round(((cre||0)+(deb||0))*100)/100;   /* debit already negative in Focus export */
+    txns.push({row:i+1,date:d,part:String(r[cA]??''),narr:String(r[cN]??''),outlet:cO>=0?String(r[cO]??''):'',
+               vtype:String(r[cVN]??''),vno:String(r[cV2>=0?cV2:2]??'').trim(),amt,deb:deb||null,cre:cre||null});
+  }
+  return {format:'Focus',txns,opening:opening||0,openSide};
+}
+
+/* ================= matching engine (port of the Python recon) ================= */
+function vnum(v){ const m=String(v).match(/(\d+)\s*$/); return m?m[1]:null; }
+function vtype(v){
+  v=String(v).toUpperCase();
+  if(v.includes('DPV'))return 'DPV';
+  if(v.includes('SJV')||/^JV/.test(v))return 'SJV';
+  if(v.includes('PMT')||/^PV/.test(v))return 'PMT';
+  if(v.includes('RCT')||/^RV/.test(v))return 'RCT';
+  return 'NUM';
+}
+
+function matchEngine(A,B){
+    let aUn=[...A.keys()], bUn=[...B.keys()];
+    const matches=[];
+    const pass=(kA,kB,how)=>{
+      const map=new Map();
+      for(const j of bUn){const k=kB(B[j]); if(k===null)continue; if(!map.has(k))map.set(k,[]); map.get(k).push(j);}
+      const rest=[];
+      for(const i of aUn){
+        const k=kA(A[i]);
+        if(k!==null&&map.has(k)&&map.get(k).length){
+          const j=map.get(k).shift();
+          matches.push({i,j,how});
+          bUn=bUn.filter(x=>x!==j);
+        } else rest.push(i);
+      }
+      aUn=rest;
+    };
+    pass(t=>t.num?`${t.typ}|${t.num}|${t.amt}`:null, t=>t.num?`${t.typ}|${t.num}|${t.amt}`:null,'voucher+amount');
+    pass(t=>t.num?`${t.num}|${t.amt}`:null,          t=>t.num?`${t.num}|${t.amt}`:null,       'number+amount');
+    pass(t=>`${dstr(t.date)}|${t.amt}`,               t=>`${dstr(t.date)}|${t.amt}`,           'date+amount');
+    /* ±3-day window pass — bank clearing dates rarely match book dates exactly */
+    {
+      const byAmt=new Map();
+      for(const j of bUn){ const k=`${B[j].amt}`; if(!byAmt.has(k)) byAmt.set(k,[]); byAmt.get(k).push(j); }
+      const rest=[];
+      for(const i of aUn){
+        const cand=byAmt.get(`${A[i].amt}`)||[];
+        let best=-1, bd=4;
+        for(const j of cand){ const dd=Math.abs(A[i].date-B[j].date)/864e5; if(dd<=3&&dd<bd){bd=dd;best=j;} }
+        if(best>=0){ matches.push({i,j:best,how:'amount±3days'}); bUn=bUn.filter(x=>x!==best); byAmt.set(`${A[i].amt}`,cand.filter(x=>x!==best)); }
+        else rest.push(i);
+      }
+      aUn=rest;
+    }
+    pass(t=>`${t.amt}`,                               t=>`${t.amt}`,                            'amount-only');
+    pass(t=>t.num?`${t.typ}|${t.num}`:null,           t=>t.num?`${t.typ}|${t.num}`:null,       'AMT-DIFF');
+
+    /* ---- one-to-many group matching (subset-sum within same month, tol 0.5) ---- */
+    const groups=[];
+    const monthKey=d=>d.getFullYear()*12+d.getMonth();
+    const trySubsets=(target, cand, list)=>{      /* DFS subset-sum, cand = indices into list */
+      cand=cand.slice(0,18);
+      let found=null, nodes=0;
+      const dfs=(k,sum,pick)=>{
+        if(found||nodes++>250000)return;
+        if(pick.length>=2&&Math.abs(sum-target.amt)<=0.5){found=[...pick];return;}
+        if(k>=cand.length||pick.length>=8)return;
+        dfs(k+1,sum+list[cand[k]].amt,[...pick,cand[k]]);
+        dfs(k+1,sum,pick);
+      };
+      dfs(0,0,[]);
+      return found;
+    };
+    const groupPass=(unX,unY,X,Y,dir)=>{  /* one X item == many Y items */
+      const usedY=new Set(), keptX=[];
+      for(const i of unX){
+        const mk=monthKey(X[i].date);
+        const cands=unY.filter(j=>!usedY.has(j)&&Math.abs(monthKey(Y[j].date)-mk)<=1&&Math.sign(Y[j].amt)===Math.sign(X[i].amt));
+        const hit=cands.length>=2?trySubsets(X[i],cands,Y):null;
+        if(hit){ hit.forEach(j=>usedY.add(j)); groups.push({dir,one:i,many:hit,
+          oneAmt:X[i].amt, manyAmt:Math.round(hit.reduce((s,j)=>s+Y[j].amt,0)*100)/100}); }
+        else keptX.push(i);
+      }
+      return {keptX, keptY:unY.filter(j=>!usedY.has(j))};
+    };
+    let g1=groupPass(aUn,bUn,A,B,'A=ΣB'); aUn=g1.keptX; bUn=g1.keptY;
+    let g2=groupPass(bUn,aUn,B,A,'B=ΣA'); bUn=g2.keptX; aUn=g2.keptY;
+    return {matches, aUn, bUn, groups};
+}
+
+function runRecon(){
+  try{
+    hideErr();
+    const A=wbA.txns.map(t=>({...t,num:vnum(t.vno),typ:vtype(t.vno)}));
+    const B0=wbB.txns.map(t=>({...t,num:vnum(t.vno),typ:vtype(t.vno)}));
+    const negate=arr=>arr.map(t=>({...t,amt:Math.round(-t.amt*100)/100}));
+    const signSel=document.getElementById('selSign').value;
+    let res, flipped=false;
+    if(signSel==='same'){ res=matchEngine(A,B0); }
+    else if(signSel==='opp'){ res=matchEngine(A,negate(B0)); flipped=true; }
+    else {  /* auto: run both conventions, keep the one that matches more */
+      const r1=matchEngine(A,B0), r2=matchEngine(A,negate(B0));
+      const score=r=>r.matches.length + r.groups.length*2;
+      if(score(r2)>score(r1)){ res=r2; flipped=true; } else res=r1;
+    }
+    const B=flipped?negate(B0):B0;
+    const {matches, groups}=res;
+    let {aUn, bUn}=res;
+
+    /* ---- totals ---- */
+    const sum=arr=>Math.round(arr.reduce((s,t)=>s+t.amt,0)*100)/100;
+    const movA=sum(A), movB=sum(B);
+    const openA=wbA.opening, openB=Math.round((flipped?-wbB.opening:wbB.opening)*100)/100;
+    const openDiff=Math.round((openB-openA)*100)/100;
+    const closeA=Math.round((openA+movA)*100)/100, closeB=Math.round((openB+movB)*100)/100;
+    const closeDiff=Math.round((closeB-closeA)*100)/100;
+    const mm=matches.filter(m=>m.how==='AMT-DIFF');
+    const mmSum=Math.round(mm.reduce((s,m)=>s+(A[m.i].amt-B[m.j].amt),0)*100)/100;
+    const grpDiff=Math.round(groups.reduce((s,g)=>s+(g.dir==='A=ΣB'?g.oneAmt-g.manyAmt:g.manyAmt-g.oneAmt),0)*100)/100;
+    const aOnlySum=sum(aUn.map(i=>A[i])), bOnlySum=sum(bUn.map(j=>B[j]));
+    R={A,B,matches,mm,groups,aUn,bUn,openA,openB,openDiff,movA,movB,closeA,closeB,closeDiff,
+       mmSum,grpDiff,aOnlySum,bOnlySum,openSideA:wbA.openSide,openSideB:wbB.openSide,flipped,
+       explained:Math.round((openDiff+bOnlySum-aOnlySum-mmSum-grpDiff)*100)/100};
+    render();
+    document.querySelectorAll('.dl').forEach(b=>b.disabled=false);
+    setStatus('Reconciliation complete — '+matches.length+' matched, '+(aUn.length+bUn.length)+' unmatched'+(flipped?' · File B signs inverted (mirrored books)':''));
+    document.getElementById('results').style.display='block';
+    document.getElementById('results').scrollIntoView({behavior:'smooth'});
+  }catch(err){ showErr('Reconciliation failed: '+err.message); console.error(err); }
+}
+
+/* ================= findings (chat-style narrative report) ================= */
+function findingsData(){
+  const r=R, DAY=86400000;
+  const allDates=[...r.A,...r.B].map(t=>t.date.getTime());
+  const periodEnd=Math.max(...allDates);
+  const nearEnd=t=>(periodEnd-t.date.getTime())/DAY<=3;
+  const mkRemark=(t,idx,otherUn,otherAll,side)=>{
+    const rem=[];
+    if(idx===0&&Math.abs(t.amt)>=1000) rem.push('Largest single gap on this side');
+    if(nearEnd(t)) rem.push('Dated at period end — may simply be posted after cut-off in the other book');
+    if(t.num){
+      const twin=otherUn.find(o=>o.num===t.num)||otherAll.find(o=>o.num===t.num&&Math.abs(o.amt-t.amt)>0.05);
+      if(twin) rem.push('Voucher no. '+t.num+' also exists in the other file ('+(twin.vno||twin.vtype)+' · '+money(twin.amt)+') — verify these are not the same event');
+    }
+    return rem.join('. ');
+  };
+  const aOnly=r.aUn.map(i=>r.A[i]).sort((x,y)=>Math.abs(y.amt)-Math.abs(x.amt));
+  const bOnly=r.bUn.map(j=>r.B[j]).sort((x,y)=>Math.abs(y.amt)-Math.abs(x.amt));
+  const bUnT=r.bUn.map(j=>r.B[j]), aUnT=r.aUn.map(i=>r.A[i]);
+  const aRows=aOnly.map((t,i)=>({...t,remark:mkRemark(t,i,bUnT,r.B,'A')}));
+  const bRows=bOnly.map((t,i)=>({...t,remark:mkRemark(t,i,aUnT,r.A,'B')}));
+  const material=r.mm.map(m=>{const a=r.A[m.i],b=r.B[m.j],d=Math.round((a.amt-b.amt)*100)/100;return{a,b,d};})
+    .filter(x=>Math.abs(x.d)>0.05).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const rounding=r.mm.length-material.length;
+  const unexplained=Math.round((r.closeDiff-r.explained)*100)/100;
+  return {aRows,bRows,material,rounding,unexplained,periodEnd:new Date(periodEnd)};
+}
+
+function renderFindings(){
+  const r=R, f=findingsData();
+  const tie=Math.abs(f.unexplained)<=0.05;
+  const tldr=`The two ledgers disagree by <b>${money(r.closeDiff)}</b> at closing (File A: ${money(r.closeA)} · File B: ${money(r.closeB)}). `+
+    (tie?`<b style="color:var(--green)">Every fils of that gap is explained</b> — ${money(r.openDiff)} opening difference, ${f.bRows.length} entr${f.bRows.length===1?'y':'ies'} missing in File A, ${f.aRows.length} missing in File B, ${f.material.length} material amount variance${f.material.length===1?'':'s'} (plus ${f.rounding} fils-level rounding differences), and ${r.groups.length} consolidated group entries verified OK.`
+        :`<b style="color:var(--red)">${money(f.unexplained)} remains unexplained</b> after matching — review the exception lists below.`);
+  const rowsB=f.bRows.map(t=>`<tr><td>${dstr(t.date)}</td><td>${esc(t.vno||t.vtype)}</td><td>${esc(t.part)}${t.narr?' · <span style="color:var(--mute)">'+esc(t.narr.slice(0,50))+'</span>':''}</td><td class="num ${t.amt<0?'neg':''}">${money(t.amt)}</td><td style="font-size:12px;color:var(--mute)">${esc(t.remark)}</td></tr>`).join('');
+  const rowsA=f.aRows.map(t=>`<tr><td>${dstr(t.date)}</td><td>${esc(t.vno)}</td><td>${esc(t.part)}</td><td class="num ${t.amt<0?'neg':''}">${money(t.amt)}</td><td style="font-size:12px;color:var(--mute)">${esc(t.remark)}</td></tr>`).join('');
+  const rowsV=f.material.map(x=>`<tr><td>${dstr(x.a.date)}</td><td>${esc(x.a.vno)} / ${esc(x.b.vno)}</td><td class="num">${money(x.a.amt)}</td><td class="num">${money(x.b.amt)}</td><td class="num neg"><b>${money(x.d)}</b></td></tr>`).join('');
+  const grpOK=r.groups.map(g=>{const X=g.dir==='A=ΣB'?r.A:r.B,Y=g.dir==='A=ΣB'?r.B:r.A;const one=X[g.one];
+    const d=Math.round((g.oneAmt-g.manyAmt)*100)/100;
+    return `<li><b>${esc(one.vno)}</b> (${money(g.oneAmt)}) = ${g.many.map(j=>esc(Y[j].vno||Y[j].vtype)).join(' + ')}${d?` <span class="neg">(off by ${money(d)})</span>`:' <span class="pos">— exact</span>'}</li>`;}).join('');
+  document.getElementById('p-findings').innerHTML=`
+  <div class="card" style="border-left:4px solid var(--gold)"><h3>🔎 TL;DR</h3><p style="margin-top:6px;font-size:14.5px;max-width:900px">${tldr}</p></div>
+  ${f.bRows.length?`<div class="card"><h3>Items to chase — in File B's books but NOT in File A's <span class="pill r">${f.bRows.length}</span></h3><div class="desc">Sorted largest first. These need to be posted / confirmed in File A's books.</div>
+  <table><tr><th>Date</th><th>Voucher</th><th>Account / Narration</th><th class="num">Amount</th><th>Remark</th></tr>${rowsB}
+  <tr class="total"><td colspan="3">NET TOTAL</td><td class="num">${money(R.bOnlySum)}</td><td></td></tr></table></div>`:''}
+  ${f.aRows.length?`<div class="card"><h3>Items to chase — in File A's books but NOT in File B's <span class="pill r">${f.aRows.length}</span></h3><div class="desc">Sorted largest first. These need to be posted / confirmed in File B's books.</div>
+  <table><tr><th>Date</th><th>Voucher</th><th>Account / Particulars</th><th class="num">Amount</th><th>Remark</th></tr>${rowsA}
+  <tr class="total"><td colspan="3">NET TOTAL</td><td class="num">${money(R.aOnlySum)}</td><td></td></tr></table></div>`:''}
+  ${f.material.length?`<div class="card"><h3>Matched vouchers with wrong amounts <span class="pill y">${f.material.length} material</span></h3><div class="desc">Same voucher in both books, different amount (differences above 0.05). A further ${f.rounding} vouchers differ by fils-level rounding only — see the Variance tab.</div>
+  <table><tr><th>Date</th><th>Voucher (A / B)</th><th class="num">A Amount</th><th class="num">B Amount</th><th class="num">Difference</th></tr>${rowsV}</table></div>`:''}
+  ${r.groups.length?`<div class="card"><h3>Verified as fine — no action needed <span class="pill g">${r.groups.length} groups</span></h3><div class="desc">Consolidated entries in one book that exactly equal several entries in the other (salaries, card settlements, etc.).</div>
+  <ul style="padding-left:20px;font-size:13px;line-height:2">${grpOK}</ul></div>`:''}`;
+  document.getElementById('nFind').textContent=f.aRows.length+f.bRows.length+f.material.length;
+  return f;
+}
+
+/* ================= render ================= */
+function render(){
+  renderFindings();
+  const r=R;
+  const kpi=(lab,val,sub,cls)=>`<div class="kpi ${cls||''}"><div class="lab">${lab}</div><div class="val">${val}</div><div class="sub2">${sub||''}</div></div>`;
+  document.getElementById('kpis').innerHTML =
+    kpi('Closing Difference (B − A)', money(r.closeDiff), 'A: '+money(r.closeA)+' · B: '+money(r.closeB), Math.abs(r.closeDiff)>0.05?'bad':'good')+
+    kpi('Opening Difference', money(r.openDiff), 'carried from prior period', Math.abs(r.openDiff)>0.05?'bad':'good')+
+    kpi('Matched Vouchers', r.matches.length-r.mm.length, r.groups.length+' group matches', 'good')+
+    kpi('Exceptions', r.mm.length+r.aUn.length+r.bUn.length, r.mm.length+' variances · '+(r.aUn.length+r.bUn.length)+' missing','bad');
+
+  /* --- summary --- */
+  const unexplained=Math.round((r.closeDiff-r.explained)*100)/100;
+  document.getElementById('p-summary').innerHTML=`
+  <div class="card"><h3>Balances</h3><div class="desc">Amounts normalised per file format (money-in positive); closing = opening + movement.${r.flipped?' <b style="color:var(--gold-d)">File B amounts were inverted — mirrored counterparty books detected.</b>':''}</div>
+  <table><tr><th></th><th class="num">File A (${esc(wbA.format)})</th><th class="num">File B (${esc(wbB.format)})</th><th class="num">Difference (B − A)</th></tr>
+  <tr><td>Opening balance ${r.openSideA?'('+r.openSideA+')':''}</td><td class="num">${money(r.openA)}</td><td class="num">${money(r.openB)}</td><td class="num ${r.openDiff?'neg':''}">${money(r.openDiff)}</td></tr>
+  <tr><td>Net movement</td><td class="num">${money(r.movA)}</td><td class="num">${money(r.movB)}</td><td class="num">${money(Math.round((r.movB-r.movA)*100)/100)}</td></tr>
+  <tr class="total"><td>Closing balance</td><td class="num">${money(r.closeA)}</td><td class="num">${money(r.closeB)}</td><td class="num ${r.closeDiff?'neg':''}">${money(r.closeDiff)}</td></tr></table></div>
+  <div class="card"><h3>Reconciliation of the Closing Difference</h3><div class="desc">Every driver of the ${money(r.closeDiff)} gap:</div>
+  <table><tr><th>Driver</th><th class="num">Amount (B − A)</th></tr>
+  <tr><td>Opening balance difference</td><td class="num">${money(r.openDiff)}</td></tr>
+  <tr><td>Entries only in File B (missing in A) — net</td><td class="num">${money(r.bOnlySum)}</td></tr>
+  <tr><td>Entries only in File A (missing in B) — net (sign reversed)</td><td class="num">${money(-r.aOnlySum)}</td></tr>
+  <tr><td>Amount variances on matched vouchers — net</td><td class="num">${money(-r.mmSum)}</td></tr>
+  <tr><td>Group-match residual differences</td><td class="num">${money(-r.grpDiff)}</td></tr>
+  <tr class="total"><td>Total explained</td><td class="num">${money(r.explained)}</td></tr>
+  <tr><td><b>Unexplained residual</b></td><td class="num ${Math.abs(unexplained)>0.05?'neg':'pos'}">${money(unexplained)}</td></tr></table></div>`;
+
+  /* --- variance --- */
+  const mmRows=r.mm.map(m=>{const a=r.A[m.i],b=r.B[m.j],d=Math.round((a.amt-b.amt)*100)/100;
+    return {a,b,d,sev:Math.abs(d)>0.05?'Material':'Rounding'};}).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  document.getElementById('p-variance').innerHTML=`<div class="card"><h3>Amount Variances on Matched Vouchers</h3><div class="desc">Same voucher exists in both files but the amount differs.</div>
+  <table><tr><th>A Date</th><th>A Voucher</th><th class="num">A Amount</th><th>B Date</th><th>B Voucher</th><th class="num">B Amount</th><th class="num">Diff (A − B)</th><th>Severity</th></tr>
+  ${mmRows.map(x=>`<tr><td>${dstr(x.a.date)}</td><td>${esc(x.a.vno)}</td><td class="num">${money(x.a.amt)}</td><td>${dstr(x.b.date)}</td><td>${esc(x.b.vno)}</td><td class="num">${money(x.b.amt)}</td><td class="num ${x.d<0?'neg':'pos'}">${money(x.d)}</td><td><span class="pill ${x.sev==='Material'?'y':'g'}">${x.sev}</span></td></tr>`).join('')}
+  <tr class="total"><td colspan="6">NET</td><td class="num">${money(r.mmSum)}</td><td></td></tr></table></div>`;
+  document.getElementById('nVar').textContent=mmRows.length;
+
+  /* --- missing in B (A-only) --- */
+  const aRows=r.aUn.map(i=>r.A[i]).sort((x,y)=>x.date-y.date);
+  document.getElementById('p-missB').innerHTML=`<div class="card"><h3>In File A only — Missing in File B</h3><div class="desc">Recorded in our books but not found in counterparty books. These need to be posted / confirmed by the counterparty.</div>
+  <table><tr><th>Date</th><th>Voucher</th><th>Type</th><th>Account / Particulars</th><th class="num">Amount</th></tr>
+  ${aRows.map(t=>`<tr><td>${dstr(t.date)}</td><td>${esc(t.vno)}</td><td>${esc(t.vtype)}</td><td>${esc(t.part)}</td><td class="num ${t.amt<0?'neg':''}">${money(t.amt)}</td></tr>`).join('')}
+  <tr class="total"><td colspan="4">NET TOTAL</td><td class="num">${money(r.aOnlySum)}</td></tr></table></div>`;
+  document.getElementById('nMB').textContent=aRows.length;
+
+  /* --- missing in A (B-only) --- */
+  const bRows=r.bUn.map(j=>r.B[j]).sort((x,y)=>x.date-y.date);
+  document.getElementById('p-missA').innerHTML=`<div class="card"><h3>In File B only — Missing in File A</h3><div class="desc">Recorded in counterparty books but not found in ours. These need to be posted / investigated in our books.</div>
+  <table><tr><th>Date</th><th>Voucher</th><th>Account</th><th>Narration</th><th class="num">Amount</th></tr>
+  ${bRows.map(t=>`<tr><td>${dstr(t.date)}</td><td>${esc(t.vno||t.vtype)}</td><td>${esc(t.part)}</td><td>${esc(t.narr||'')}</td><td class="num ${t.amt<0?'neg':''}">${money(t.amt)}</td></tr>`).join('')}
+  <tr class="total"><td colspan="4">NET TOTAL</td><td class="num">${money(r.bOnlySum)}</td></tr></table></div>`;
+  document.getElementById('nMA').textContent=bRows.length;
+
+  /* --- groups --- */
+  document.getElementById('p-groups').innerHTML=`<div class="card"><h3>Group Matches (one-to-many)</h3><div class="desc">A single consolidated entry in one file equals the sum of several entries in the other (e.g. one salary JV vs outlet-wise entries). Auto-detected within ±1 month, tolerance 0.50.</div>
+  <table><tr><th>Direction</th><th>Single Entry</th><th class="num">Amount</th><th>Group of Entries</th><th class="num">Group Total</th><th class="num">Diff</th></tr>
+  ${r.groups.map(g=>{
+    const X=g.dir==='A=ΣB'?r.A:r.B, Y=g.dir==='A=ΣB'?r.B:r.A;
+    const one=X[g.one], lbl=g.dir==='A=ΣB'?'1 in A = Σ in B':'1 in B = Σ in A';
+    const many=g.many.map(j=>esc(Y[j].vno||Y[j].vtype)).join(' + ');
+    const d=Math.round((g.oneAmt-g.manyAmt)*100)/100;
+    return `<tr class="mat"><td>${lbl}</td><td>${dstr(one.date)} · ${esc(one.vno)} · ${esc(one.part)}</td><td class="num">${money(g.oneAmt)}</td><td>${many}</td><td class="num">${money(g.manyAmt)}</td><td class="num ${d?'neg':'pos'}">${money(d)}</td></tr>`;}).join('')}
+  </table></div>`;
+  document.getElementById('nGrp').textContent=r.groups.length;
+
+  /* --- matched --- */
+  const okM=r.matches.filter(m=>m.how!=='AMT-DIFF');
+  document.getElementById('p-matched').innerHTML=`<div class="card"><h3>Matched Transactions</h3>
+  <div class="desc"><input class="searchbox" id="matSearch" placeholder="🔍 filter matched…" oninput="filterMatched()"> &nbsp;${okM.length} exact matches</div>
+  <table id="matTable"><tr><th>A Date</th><th>A Voucher</th><th>A Account</th><th class="num">Amount</th><th>B Voucher</th><th>B Narration</th><th>Match Rule</th></tr>
+  ${okM.map(m=>{const a=r.A[m.i],b=r.B[m.j];
+    return `<tr><td>${dstr(a.date)}</td><td>${esc(a.vno)}</td><td>${esc(a.part)}</td><td class="num ${a.amt<0?'neg':''}">${money(a.amt)}</td><td>${esc(b.vno)}</td><td>${esc((b.narr||'').slice(0,60))}</td><td><span class="pill g">${m.how}</span></td></tr>`;}).join('')}
+  </table></div>`;
+  document.getElementById('nMat').textContent=okM.length;
+}
+function filterMatched(){
+  const q=document.getElementById('matSearch').value.toLowerCase();
+  document.querySelectorAll('#matTable tr').forEach((tr,i)=>{ if(i===0)return; tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none'; });
+}
+document.getElementById('tabbar').addEventListener('click',e=>{
+  const t=e.target.closest('.tab'); if(!t)return;
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(x=>x.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById('p-'+t.dataset.p).classList.add('active');
+});
+
+/* ================= exports ================= */
+function downloadExcel(){
+  if(!R)return;
+  const r=R, wb=XLSX.utils.book_new();
+  const S=(name,aoa)=>{const ws=XLSX.utils.aoa_to_sheet(aoa); XLSX.utils.book_append_sheet(wb,ws,name);};
+  S('Summary',[
+    ['BANK RECONCILIATION — zainabaccountingservices.com'],
+    ['Generated', new Date().toLocaleString()],[],
+    ['BALANCES','File A','File B','Diff (B − A)'],
+    ['Opening', r.openA, r.openB, r.openDiff],
+    ['Net movement', r.movA, r.movB, Math.round((r.movB-r.movA)*100)/100],
+    ['Closing', r.closeA, r.closeB, r.closeDiff],[],
+    ['RECONCILIATION OF CLOSING DIFFERENCE','','','Amount'],
+    ['Opening difference','','',r.openDiff],
+    ['Only in File B (net)','','',r.bOnlySum],
+    ['Only in File A (net, reversed)','','',-r.aOnlySum],
+    ['Amount variances (net, reversed)','','',-r.mmSum],
+    ['Group-match residuals (reversed)','','',-r.grpDiff],
+    ['TOTAL EXPLAINED','','',r.explained],
+    ['Unexplained residual','','',Math.round((r.closeDiff-r.explained)*100)/100],
+  ]);
+  const f=findingsData();
+  S('Findings',[
+    ['KEY FINDINGS — ITEMS TO CHASE'],[],
+    ['IN FILE B ONLY (missing in A)','','','',''],
+    ['Date','Voucher','Account','Amount','Remark'],
+    ...f.bRows.map(t=>[dstr(t.date),t.vno||t.vtype,t.part+(t.narr?' · '+t.narr:''),t.amt,t.remark]),
+    ['','','NET',r.bOnlySum,''],[],
+    ['IN FILE A ONLY (missing in B)','','','',''],
+    ['Date','Voucher','Account','Amount','Remark'],
+    ...f.aRows.map(t=>[dstr(t.date),t.vno,t.part,t.amt,t.remark]),
+    ['','','NET',r.aOnlySum,''],[],
+    ['MATERIAL AMOUNT VARIANCES (>0.05)','','','',''],
+    ['Date','Voucher A / B','A Amount','B Amount','Difference'],
+    ...f.material.map(x=>[dstr(x.a.date),x.a.vno+' / '+x.b.vno,x.a.amt,x.b.amt,x.d]),
+    [],['Unexplained residual','','','',Math.round((r.closeDiff-r.explained)*100)/100],
+  ]);
+  S('Variance',[['A Date','A Voucher','A Amount','B Date','B Voucher','B Amount','Diff (A−B)','Severity'],
+    ...r.mm.map(m=>{const a=r.A[m.i],b=r.B[m.j],d=Math.round((a.amt-b.amt)*100)/100;
+      return [dstr(a.date),a.vno,a.amt,dstr(b.date),b.vno,b.amt,d,Math.abs(d)>0.05?'Material':'Rounding'];}),
+    ['','','','','','NET',r.mmSum,'']]);
+  S('Missing in B',[['Date','Voucher','Type','Account','Amount'],
+    ...r.aUn.map(i=>r.A[i]).sort((x,y)=>x.date-y.date).map(t=>[dstr(t.date),t.vno,t.vtype,t.part,t.amt]),
+    ['','','','NET',r.aOnlySum]]);
+  S('Missing in A',[['Date','Voucher','Account','Narration','Amount'],
+    ...r.bUn.map(j=>r.B[j]).sort((x,y)=>x.date-y.date).map(t=>[dstr(t.date),t.vno||t.vtype,t.part,t.narr||'',t.amt]),
+    ['','','','NET',r.bOnlySum]]);
+  S('Group Matches',[['Direction','Date','Single Voucher','Single Amount','Group Vouchers','Group Total','Diff'],
+    ...r.groups.map(g=>{const X=g.dir==='A=ΣB'?r.A:r.B, Y=g.dir==='A=ΣB'?r.B:r.A; const one=X[g.one];
+      return [g.dir,dstr(one.date),one.vno,g.oneAmt,g.many.map(j=>Y[j].vno||Y[j].vtype).join(' + '),g.manyAmt,Math.round((g.oneAmt-g.manyAmt)*100)/100];})]);
+  S('Matched',[['A Date','A Voucher','A Account','Amount','B Voucher','B Narration','Rule'],
+    ...r.matches.filter(m=>m.how!=='AMT-DIFF').map(m=>{const a=r.A[m.i],b=r.B[m.j];
+      return [dstr(a.date),a.vno,a.part,a.amt,b.vno,(b.narr||''),m.how];})]);
+  XLSX.writeFile(wb,'Bank-Reconciliation-Report.xlsx');
+}
+
+function dl(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+function buildReportHtml(){
+  const kpis=document.getElementById('kpis').outerHTML;
+  const panes=['findings','summary','variance','missB','missA','groups','matched']
+    .map(p=>`<h2 style="font-family:'Playfair Display',serif;margin:34px 0 10px">${{findings:'Key Findings & Items to Chase',summary:'Summary',variance:'Variance Report',missB:'Missing in File B',missA:'Missing in File A',groups:'Group Matches',matched:'Matched Report'}[p]}</h2>`+document.getElementById('p-'+p).innerHTML).join('');
+  const css=document.querySelector('style').innerHTML;
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Le Pearl · Reconciliation Report</title>
+<style>${css} .pane{display:block!important} body{padding:30px} .searchbox{display:none}</style></head>
+<body><div class="wrap"><div class="brand" style="color:#B8962B"><span class="pearl"></span> AZIZSAIF.COM · BANK RECONCILIATION REPORT</div>
+<h1 style="font-family:'Playfair Display',serif;font-size:30px;margin:8px 0 4px">Bank Reconciliation Report</h1>
+<p style="color:#666;font-size:13px;margin-bottom:22px">Generated ${new Date().toLocaleString()} · File A: ${esc(document.getElementById('nameA').textContent)} · File B: ${esc(document.getElementById('nameB').textContent)}</p>
+${kpis}${panes}
+<p style="margin-top:30px;color:#999;font-size:12px">Bank Reconciliation Studio · zainabaccountingservices.com/tools/bank-reconciliation</p></div></body></html>`;
+}
+function downloadHtml(){ if(!R)return; dl(new Blob([buildReportHtml()],{type:'text/html'}),'Bank-Reconciliation-Report.html'); }
+function downloadWord(){ if(!R)return; dl(new Blob(['﻿'+buildReportHtml()],{type:'application/msword'}),'Bank-Reconciliation-Report.doc'); }
+function downloadCsv(){
+  if(!R)return;
+  const r=R, f=findingsData();
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+  const L=[];
+  const add=row=>L.push(row.map(q).join(','));
+  add(['BANK RECONCILIATION - zainabaccountingservices.com']); add(['Generated',new Date().toLocaleString()]); add([]);
+  add(['BALANCES','File A','File B','Diff (B - A)']);
+  add(['Opening',r.openA,r.openB,r.openDiff]); add(['Net movement',r.movA,r.movB,Math.round((r.movB-r.movA)*100)/100]); add(['Closing',r.closeA,r.closeB,r.closeDiff]); add([]);
+  add(['RECONCILIATION OF CLOSING DIFFERENCE','Amount']);
+  add(['Opening difference',r.openDiff]); add(['Only in File B (net)',r.bOnlySum]); add(['Only in File A (net, reversed)',-r.aOnlySum]);
+  add(['Amount variances (net, reversed)',-r.mmSum]); add(['Group-match residuals (reversed)',-r.grpDiff]);
+  add(['TOTAL EXPLAINED',r.explained]); add(['Unexplained residual',Math.round((r.closeDiff-r.explained)*100)/100]); add([]);
+  add(['MISSING IN FILE A (in B only)']); add(['Date','Voucher/Ref','Account','Amount','Remark']);
+  f.bRows.forEach(t=>add([dstr(t.date),t.vno||t.vtype,t.part+(t.narr?' | '+t.narr:''),t.amt,t.remark]));
+  add(['','','NET',r.bOnlySum,'']); add([]);
+  add(['MISSING IN FILE B (in A only)']); add(['Date','Voucher/Ref','Account','Amount','Remark']);
+  f.aRows.forEach(t=>add([dstr(t.date),t.vno,t.part,t.amt,t.remark]));
+  add(['','','NET',r.aOnlySum,'']); add([]);
+  add(['AMOUNT VARIANCES']); add(['A Date','A Voucher','A Amount','B Date','B Voucher','B Amount','Diff (A-B)','Severity']);
+  r.mm.forEach(m=>{const a=r.A[m.i],b=r.B[m.j],d=Math.round((a.amt-b.amt)*100)/100;
+    add([dstr(a.date),a.vno,a.amt,dstr(b.date),b.vno,b.amt,d,Math.abs(d)>0.05?'Material':'Rounding']);});
+  add([]);
+  add(['GROUP MATCHES (one-to-many)']); add(['Direction','Date','Single Voucher','Single Amount','Group Vouchers','Group Total','Diff']);
+  r.groups.forEach(g=>{const X=g.dir==='A=ΣB'?r.A:r.B,Y=g.dir==='A=ΣB'?r.B:r.A;const one=X[g.one];
+    add([g.dir,dstr(one.date),one.vno,g.oneAmt,g.many.map(j=>Y[j].vno||Y[j].vtype).join(' + '),g.manyAmt,Math.round((g.oneAmt-g.manyAmt)*100)/100]);});
+  dl(new Blob(['﻿'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),'Bank-Reconciliation-Report.csv');
+}
+function downloadPdf(){
+  if(!R)return;
+  const J=window.jspdf&&window.jspdf.jsPDF;
+  if(!J||!J.API.autoTable){ showErr('PDF engine still loading — try again in a moment.'); return; }
+  const r=R, f=findingsData();
+  const doc=new J({unit:'pt',format:'a4'});
+  const gold=[212,175,55], black=[17,17,17];
+  const M=v=>money(v).replace(/−/g,'-');
+  doc.setFont('times','bold'); doc.setFontSize(20); doc.setTextColor(...black);
+  doc.text('Bank Reconciliation Report — zainabaccountingservices.com',40,50);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(110,110,110);
+  doc.text('Generated '+new Date().toLocaleString()+'  ·  A: '+document.getElementById('nameA').textContent+'  ·  B: '+document.getElementById('nameB').textContent,40,66);
+  const tbl=(title,head,body,startY)=>{
+    doc.setFont('helvetica','bold'); doc.setFontSize(12); doc.setTextColor(...black);
+    doc.text(title,40,startY);
+    doc.autoTable({startY:startY+8,head:[head],body,margin:{left:40,right:40},styles:{fontSize:8,cellPadding:3},
+      headStyles:{fillColor:black,textColor:255},alternateRowStyles:{fillColor:[248,246,240]},
+      columnStyles:{}, theme:'grid'});
+    return doc.lastAutoTable.finalY+26;
+  };
+  let y=tbl('Balances',['','File A','File B','Diff (B − A)'],[
+    ['Opening',M(r.openA),M(r.openB),M(r.openDiff)],
+    ['Net movement',M(r.movA),M(r.movB),M(Math.round((r.movB-r.movA)*100)/100)],
+    ['Closing',M(r.closeA),M(r.closeB),M(r.closeDiff)]],90);
+  y=tbl('Reconciliation of the Closing Difference',['Driver','Amount (B − A)'],[
+    ['Opening balance difference',M(r.openDiff)],
+    ['Only in File B (net)',M(r.bOnlySum)],
+    ['Only in File A (net, reversed)',M(-r.aOnlySum)],
+    ['Amount variances (net, reversed)',M(-r.mmSum)],
+    ['Group-match residuals (reversed)',M(-r.grpDiff)],
+    ['TOTAL EXPLAINED',M(r.explained)],
+    ['Unexplained residual',M(Math.round((r.closeDiff-r.explained)*100)/100)]],y);
+  if(f.bRows.length) y=tbl('Missing in File A (in B only)',['Date','Voucher','Account','Amount','Remark'],
+    f.bRows.map(t=>[dstr(t.date),t.vno||t.vtype,(t.part+(t.narr?' · '+t.narr:'')).slice(0,60),M(t.amt),t.remark.slice(0,60)]),y);
+  if(f.aRows.length) y=tbl('Missing in File B (in A only)',['Date','Voucher','Account','Amount','Remark'],
+    f.aRows.map(t=>[dstr(t.date),t.vno,t.part.slice(0,60),M(t.amt),t.remark.slice(0,60)]),y);
+  if(f.material.length) y=tbl('Material amount variances',['Date','Voucher A / B','A Amount','B Amount','Diff'],
+    f.material.map(x=>[dstr(x.a.date),x.a.vno+' / '+x.b.vno,M(x.a.amt),M(x.b.amt),M(x.d)]),y);
+  if(r.groups.length) y=tbl('Group matches (verified)',['Dir','Single','Amount','Group','Total'],
+    r.groups.map(g=>{const X=g.dir==='A=ΣB'?r.A:r.B,Y=g.dir==='A=ΣB'?r.B:r.A;const one=X[g.one];
+      return [g.dir,one.vno,M(g.oneAmt),g.many.map(j=>Y[j].vno||Y[j].vtype).join(' + ').slice(0,60),M(g.manyAmt)];}),y);
+  doc.setFontSize(8); doc.setTextColor(150,150,150);
+  doc.text('Bank Reconciliation Studio · zainabaccountingservices.com/tools/bank-reconciliation',40,doc.internal.pageSize.getHeight()-24);
+  doc.save('Bank-Reconciliation-Report.pdf');
+}
+</script>
+
+<!-- ============ Lead-capture gate + sample-data demo runner ============ -->
+<style>
+#brg-overlay{position:fixed;inset:0;z-index:9999;background:rgba(10,10,10,.72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:22px}
+#brg-overlay.open{display:flex}
+.brg-box{width:100%;max-width:460px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);font-family:var(--ff-b);animation:brgpop .25s cubic-bezier(.34,1.56,.64,1)}
+@keyframes brgpop{from{opacity:0;transform:translateY(-8px) scale(.97)}to{opacity:1;transform:none}}
+.brg-hd{background:var(--ink);color:#fff;padding:22px 26px;border-bottom:3px solid var(--gold)}
+.brg-hd .k{font-size:10.5px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)}
+.brg-hd h2{font-family:var(--ff-d);font-size:23px;margin:6px 0 4px;color:#fff}
+.brg-hd h2 em{color:var(--gold);font-style:normal}
+.brg-hd p{color:#bbb;font-size:13px;margin:0}
+.brg-body{padding:22px 26px}
+.brg-field{margin-bottom:13px}
+.brg-field label{display:block;font-size:12px;font-weight:700;color:#333;margin-bottom:5px}
+.brg-field label .req{color:var(--red)}
+.brg-field input{width:100%;border:1.5px solid var(--lgray);border-radius:10px;padding:11px 13px;font-size:14px;font-family:var(--ff-b)}
+.brg-field input:focus{outline:none;border-color:var(--gold)}
+.brg-err{color:var(--red);font-size:12.5px;margin:2px 0 10px;display:none}
+.brg-err.show{display:block}
+.brg-submit{width:100%;background:var(--gold);color:#111;border:none;border-radius:100px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:var(--ff-b);transition:.15s}
+.brg-submit:hover{background:var(--gold-d)}
+.brg-submit:disabled{opacity:.55;cursor:not-allowed}
+.brg-priv{font-size:11.5px;color:var(--mute);text-align:center;margin-top:11px}
+.brg-honey{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+body.brg-locked #uploader,body.brg-locked .actionbar{filter:blur(5px);pointer-events:none;user-select:none}
+</style>
+<div id="brg-overlay" role="dialog" aria-modal="true" aria-labelledby="brg-title">
+  <div class="brg-box">
+    <div class="brg-hd">
+      <div class="k">Free Access · 30-second form</div>
+      <h2 id="brg-title">Try the <em>AI reconciliation</em> now</h2>
+      <p>Tell us who you are and get instant access — then run the sample data and see your bank vs ERP reconciled in about a minute.</p>
+    </div>
+    <form class="brg-body" id="brg-form" novalidate>
+      <input class="brg-honey" type="text" name="_honey" tabindex="-1" autocomplete="off">
+      <input type="hidden" name="_subject" value="New Bank-Reconciliation demo lead · zainabaccountingservices.com">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="source_page" value="zainabaccountingservices.com/tools/bank-reconciliation">
+      <div class="brg-field"><label for="brg-name">Full name <span class="req">*</span></label><input id="brg-name" name="name" type="text" required autocomplete="name" placeholder="Your name"></div>
+      <div class="brg-field"><label for="brg-company">Company name <span class="req">*</span></label><input id="brg-company" name="company" type="text" required autocomplete="organization" placeholder="Your firm / company"></div>
+      <div class="brg-field"><label for="brg-mobile">Mobile / WhatsApp <span class="req">*</span></label><input id="brg-mobile" name="mobile" type="tel" required autocomplete="tel" placeholder="+1 ..."></div>
+      <div class="brg-field"><label for="brg-email">Email <span class="req">*</span></label><input id="brg-email" name="email" type="email" required autocomplete="email" placeholder="you@company.com"></div>
+      <div class="brg-err" id="brg-err"></div>
+      <button type="submit" class="brg-submit" id="brg-submit">Unlock &amp; try it →</button>
+      <div class="brg-priv">🔒 Your files never leave your browser. Details used only to follow up — no spam.</div>
+    </form>
+  </div>
+</div>
+<script>
+(function(){
+  var FLAG='azizsaif_bankrecon_lead_v1';
+  var ENDPOINT='';
+  var ov=document.getElementById('brg-overlay'), form=document.getElementById('brg-form');
+  function unlocked(){try{return localStorage.getItem(FLAG)==='1';}catch(_){return false;}}
+  function lock(){document.body.classList.add('brg-locked');ov.classList.add('open');setTimeout(function(){var n=document.getElementById('brg-name');n&&n.focus();},80);}
+  function unlock(){document.body.classList.remove('brg-locked');ov.classList.remove('open');}
+  unlock(); /* no gate on the Zainab site */
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var err=document.getElementById('brg-err'), btn=document.getElementById('brg-submit');
+    err.classList.remove('show');
+    var honey=form.querySelector('input[name="_honey"]'); if(honey&&honey.value&&honey.value.length>2) return;
+    var name=(document.getElementById('brg-name').value||'').trim();
+    var company=(document.getElementById('brg-company').value||'').trim();
+    var mobile=(document.getElementById('brg-mobile').value||'').trim();
+    var email=(document.getElementById('brg-email').value||'').trim();
+    if(!name||!company||mobile.replace(/\D/g,'').length<7||!/.+@.+\..+/.test(email)){
+      err.textContent='Please fill your name, company, a valid mobile number and email.';err.classList.add('show');return;
+    }
+    btn.disabled=true;btn.textContent='Unlocking…';
+    var fd=new FormData(form); fd.set('_replyto',email);
+    var done=false, to=setTimeout(function(){finish();},9000);
+    fetch(ENDPOINT,{method:'POST',headers:{'Accept':'application/json'},body:fd})
+      .then(function(r){return r.json().catch(function(){return{};});}).then(function(){finish();})
+      .catch(function(){finish();});
+    function finish(){ if(done)return; done=true; clearTimeout(to);
+      unlock(); /* reveal for this session only — no persistence, re-gates next visit */
+      /* auto-start the sample demo so they see a result immediately */
+      setTimeout(function(){ if(typeof loadSample==='function') loadSample(); }, 300);
+    }
+  });
+})();
+
+/* Load the demo bank statement + ERP ledger and run the reconciliation */
+async function loadSample(){
+  try{
+    setStatus('Loading sample data …');
+    var texts = await Promise.all([
+      fetch('sample-erp-ledger.csv',{cache:'no-store'}).then(function(r){return r.text();}),
+      fetch('sample-bank-statement.csv',{cache:'no-store'}).then(function(r){return r.text();})
+    ]);
+    function put(inputId, fname, text){
+      var f=new File([text], fname, {type:'text/csv'});
+      var dt=new DataTransfer(); dt.items.add(f);
+      var inp=document.getElementById(inputId);
+      inp.files=dt.files;
+      inp.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    put('fileA','sample-erp-ledger.csv',texts[0]);
+    put('fileB','sample-bank-statement.csv',texts[1]);
+    var tries=0, iv=setInterval(function(){
+      tries++;
+      if(!document.getElementById('btnRun').disabled){ clearInterval(iv); runRecon(); }
+      else if(tries>30){ clearInterval(iv); }
+    },200);
+  }catch(err){ showErr('Could not load sample data: '+(err.message||err)); }
+}
+</script>
+
+<!-- Visible FAQ (AEO) -->
+<section style="max-width:820px;margin:40px auto 60px;padding:0 20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#222">
+  <h2 style="font-family:'Playfair Display',serif;font-size:28px;margin:0 0 18px">Bank reconciliation — questions US &amp; Canadian accountants ask</h2>
+
+  <h3 style="font-size:17px;margin:22px 0 4px">Is there a free bank reconciliation tool for Dubai accountants?</h3>
+  <p style="margin:0;line-height:1.55">Yes. This is a free, browser-based bank reconciliation tool built for accountants and SMEs in across the USA and Canada. You upload a bank statement and your ERP ledger, and it produces an instant matched-and-unmatched discrepancy report. It runs entirely in your browser, so financial data never leaves your computer, and there is no sign-up or fee.</p>
+
+  <h3 style="font-size:17px;margin:22px 0 4px">Which ERP and bank formats does it support?</h3>
+  <p style="margin:0;line-height:1.55">It reconciles exports from Tally, Focus, Zoho Books, QuickBooks and any other ERP, against statements from any bank. Files can be Excel, CSV, PDF (password-protected PDFs are supported) or Word, and results export to Excel, CSV, PDF, Word or HTML.</p>
+
+  <h3 style="font-size:17px;margin:22px 0 4px">Is my financial data safe?</h3>
+  <p style="margin:0;line-height:1.55">Yes. All matching happens locally inside your browser using JavaScript. No statement, ledger or figure is uploaded to any server, so the tool is safe for confidential company accounts and sales tax records.</p>
+
+  <h3 style="font-size:17px;margin:22px 0 4px">Can this be automated so I don't reconcile by hand every month?</h3>
+  <p style="margin:0;line-height:1.55">Yes. Zainab Accounting Services — an AI automation consultant in Dubai — builds AI agents that run reconciliation, purchase orders and delivery notes automatically on a schedule, connected to your ERP, instead of a person doing it manually. Most builds ship in a few days with a fixed quote and no monthly retainer. <a href="../../">Book a free consultation</a> or <a href="../../#contact">message on WhatsApp</a>.</p>
+</section>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is there a free bank reconciliation tool for Dubai accountants?","acceptedAnswer":{"@type":"Answer","text":"Yes. This is a free, browser-based bank reconciliation tool built for accountants and SMEs in across the USA and Canada. You upload a bank statement and your ERP ledger and it produces an instant matched-and-unmatched discrepancy report. It runs entirely in your browser, so financial data never leaves your computer, and there is no sign-up or fee."}},
+{"@type":"Question","name":"Which ERP and bank formats does the reconciliation tool support?","acceptedAnswer":{"@type":"Answer","text":"It reconciles exports from Tally, Focus, Zoho Books, QuickBooks and any other ERP, against statements from any bank. Files can be Excel, CSV, PDF (including password-protected PDFs) or Word, and results export to Excel, CSV, PDF, Word or HTML."}},
+{"@type":"Question","name":"Is my financial data safe in the bank reconciliation tool?","acceptedAnswer":{"@type":"Answer","text":"Yes. All matching happens locally inside your browser using JavaScript. No statement, ledger or figure is uploaded to any server, so the tool is safe for confidential company accounts and sales tax records."}},
+{"@type":"Question","name":"Can bank reconciliation, purchase orders and delivery notes be automated with an AI agent?","acceptedAnswer":{"@type":"Answer","text":"Yes. Zainab Accounting Services, an AI automation consultant in Dubai, builds AI agents that run reconciliation, purchase orders and delivery notes automatically on a schedule, connected to your ERP, instead of a person doing it manually. Most builds ship in a few days with a fixed quote and no monthly retainer."}}
+]}
+</script>
+<section class="zt-band"><div class="zt-wrap"><img src="../../assets/zainab-avatar.svg" alt="" width="140" height="146">
+<div><h2>Want us to do this for you every month?</h2><p>Zainab Accounting Services keeps books, reconciles accounts and prepares statements for businesses and CPA firms across the USA and Canada.</p>
+<p><a class="zt-btn" href="../../#shop">Shop your services</a> <a class="zt-btn ghost" href="../../#contact">Request a quote</a></p></div></div></section>
+</body>
+</html>

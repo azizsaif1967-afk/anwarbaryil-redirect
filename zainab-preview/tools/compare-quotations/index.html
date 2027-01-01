@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Quotation Comparison Tool for US and Canadian Buyers</title>
+<meta name="description" content="Upload quotations as PDF, scans, Excel, CSV, Word or ZIP and compare every price, part number and term on one screen. Free and private, runs in your browser.">
+<link rel="canonical" href="https://zainabaccountingservices.com/tools/compare-quotations/">
+<meta property="og:title" content="Free Quotation Comparison Tool for US and Canadian Buyers">
+<meta property="og:description" content="Upload quotations as PDF, scans, Excel, CSV, Word or ZIP and compare every price, part number and term on one screen. Free and private, runs in your browser.">
+<meta property="og:url" content="https://zainabaccountingservices.com/tools/compare-quotations/">
+<meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Quotation & Invoice Comparison Dashboard","url":"https://zainabaccountingservices.com/tools/compare-quotations/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Zainab Accounting Services","url":"https://zainabaccountingservices.com/tools/"},"featureList":["Upload PDF, scanned PDF, Excel, CSV, Word, ZIP and image quotations","Automatic capture of company name, reference number, date, part numbers, prices and terms","Search and filter every captured field","Part-by-part price comparison across suppliers","Weighted supplier evaluation and decision frame","Export to Excel, CSV, Word, PDF and HTML"],"description":"Browser-based quotation and invoice comparison: extracts dates, companies, part numbers, reference numbers, prices and terms from mixed-format documents into one searchable dashboard with exports."}</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2317181A'/%3E%3Ctext x='50' y='71' font-size='54' text-anchor='middle' fill='%238FBDAB'%3E%E2%9A%96%3C/text%3E%3C/svg%3E">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+  <script src="../assets/upload-active.js" defer></script>
+<!-- ca-seo:head:start -->
+<meta property="og:site_name" content="Zainab Accounting Services">
+<meta property="og:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/quotations.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Free Quotation Comparison Tool for US and Canadian Buyers">
+<meta name="twitter:description" content="Upload quotations as PDF, scans, Excel, CSV, Word or ZIP and compare every price, part number and term on one screen. Free and private, runs in your browser.">
+<meta name="twitter:image" content="https://zainabaccountingservices.com/tools/portfolio-thumbs/peek/quotations.jpg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://zainabaccountingservices.com/tools/compare-quotations/#webpage", "url": "https://zainabaccountingservices.com/tools/compare-quotations/", "name": "Free Quotation Comparison Tool for US and Canadian Buyers", "description": "Upload quotations as PDF, scans, Excel, CSV, Word or ZIP and compare every price, part number and term on one screen. Free and private, runs in your browser.", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "url": "https://zainabaccountingservices.com/tools/", "name": "Zainab Accounting Services"}, "author": {"@type": "Person", "name": "Zainab Accounting Services", "url": "https://zainabaccountingservices.com/tools/"}, "speakable": {"@type": "SpeakableSpecification", "cssSelector": [".cax-answer", ".cax-facts"]}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://zainabaccountingservices.com/tools/"}, {"@type": "ListItem", "position": 2, "name": "Zainab free tools", "item": "https://zainabaccountingservices.com/tools/"}, {"@type": "ListItem", "position": 3, "name": "Quotation comparison", "item": "https://zainabaccountingservices.com/tools/compare-quotations/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What does the quotation comparison tool extract?", "acceptedAnswer": {"@type": "Answer", "text": "Company names, reference numbers, dates, part numbers, prices and terms and conditions from each quote."}}, {"@type": "Question", "name": "Which formats can I upload?", "acceptedAnswer": {"@type": "Answer", "text": "PDF including scans, Excel in any version, CSV, Word, ZIP files and photos of printed quotes."}}, {"@type": "Question", "name": "Is it private?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every file is read inside your browser. Nothing is uploaded, stored or sent."}}]}]}</script>
+<!-- ca-seo:head:end -->
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/zas-tools.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="zt-bar"><div class="zt-wrap"><a class="zt-logo" href="../../"><img src="../../assets/zas-logo.svg" alt="Zainab Accounting Services" width="220" height="50"></a>
+<nav><a href="../">All free tools</a><a href="../../#shop" class="zt-btn">Shop services</a></nav></div></div>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="pearl"></span> Zainab Accounting Services · Dubai</div>
+    <h1>Quotation &amp; Invoice <em>Comparison Dashboard</em></h1>
+    <p>Drop in every quotation you have collected — PDF, scanned PDF, Excel (any version), CSV, Word, ZIP or a photo of a printed quote. This page reads each one, pulls out the company, reference number, date, part numbers, prices and terms &amp; conditions, and puts them all on one searchable screen so you can compare like for like and decide in one click.</p>
+    <span class="privacy">🔒 Every file is read inside your browser. Nothing is uploaded, stored or sent anywhere.</span>
+  </div>
+</header>
+
+<div class="actionbar">
+  <div class="wrap">
+    <label class="btn dark" id="addBtn" for="fileInput" tabindex="0" role="button">＋ Add files</label>
+    <button class="btn gold" id="evalBtn" disabled>Evaluate all — one click</button>
+    <span class="status" id="status"></span>
+    <span class="spacer"></span>
+    <span class="expgrp">
+      <span class="lab">Export</span>
+      <button class="btn ghost sm" id="expExcel" disabled>Excel</button>
+      <button class="btn ghost sm" id="expCsv" disabled>CSV</button>
+      <button class="btn ghost sm" id="expWord" disabled>Word</button>
+      <button class="btn ghost sm" id="expPdf" disabled>PDF</button>
+      <button class="btn ghost sm" id="expHtml" disabled>HTML</button>
+      <button class="btn ghost sm" id="expScreen" disabled>On screen</button>
+      <button class="btn ghost sm" id="expPrint" disabled>Print</button>
+    </span>
+    <button class="btn danger" id="resetBtn">🗑 Clear all</button>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="drop" id="drop">
+      <div class="dropintro">
+        <span class="tag">Step 1 · Upload your quotations</span>
+        <h3>Drop every quotation and invoice here</h3>
+        <div class="hint">PDF · scanned PDF · Excel (.xlsx .xls .xlsm .xlsb) · CSV · Word (.docx) · ZIP folders · JPG / PNG photos — as many files at once as you like</div>
+        <label class="btn gold upbtn" id="pickBtn" for="fileInput" tabindex="0" role="button">CHOOSE FILES</label>
+        <div class="hint opts">
+          <label><input type="checkbox" id="optOcr" checked> Read scanned pages &amp; photos with OCR</label>
+          <label><input type="checkbox" id="optSheet"> Treat each Excel sheet as a separate quotation</label>
+        </div>
+      </div>
+      <div class="dropmini"><label class="btn ghost sm" for="fileInput" tabindex="0" role="button">＋ Add more files</label></div>
+      <div class="files" id="chips"></div>
+      <div id="clearRow" style="display:none;margin-top:12px">
+        <button class="btn danger sm" id="clearBtn">🗑 Clear all files and start fresh</button>
+      </div>
+      <div class="bar" id="bar"><i></i></div>
+      <div class="hint demorow">No files handy? <button class="btn ghost sm" id="demoBtn">Load 3 sample quotes</button></div>
+    </div>
+    <input type="file" id="fileInput" class="vh" multiple accept=".pdf,.xlsx,.xls,.xlsm,.xlsb,.csv,.tsv,.txt,.doc,.docx,.rtf,.zip,.png,.jpg,.jpeg,.webp,.tif,.tiff,.bmp">
+    <div class="err" id="err"></div>
+  </div>
+</section>
+
+<section id="dash" style="display:none;padding-top:0">
+  <div class="wrap">
+
+    <div class="kpis" id="kpis"></div>
+
+    <div class="filters">
+      <div class="fhead"><h3>Search everything</h3><span class="spacer" style="flex:1"></span>
+        <button class="btn ghost sm" id="clearF">Clear filters</button></div>
+      <div class="searchrow">
+        <input type="search" id="q" placeholder="Search any word or number — company, part no, reference, price, a phrase from the terms…">
+      </div>
+      <div class="fgrid">
+        <div><label>Company</label><select id="fVendor"></select></div>
+        <div><label>Document type</label><select id="fType"></select></div>
+        <div><label>Year</label><select id="fYear"></select></div>
+        <div><label>Month</label><select id="fMonth"></select></div>
+        <div><label>Currency</label><select id="fCur"></select></div>
+        <div><label>Part / item no</label><input type="text" id="fPart" placeholder="e.g. CHK-BRST"></div>
+        <div><label>Reference no</label><input type="text" id="fRef" placeholder="e.g. QT-2481"></div>
+        <div><label>Terms contain</label><input type="text" id="fTerms" placeholder="e.g. 30 days"></div>
+        <div><label>Min total</label><input type="text" id="fMin" placeholder="0"></div>
+        <div><label>Max total</label><input type="text" id="fMax" placeholder="any"></div>
+        <div><label>Date from</label><input type="date" id="fFrom"></div>
+        <div><label>Date to</label><input type="date" id="fTo"></div>
+      </div>
+      <div class="fx" id="fx">
+        <div class="fxrow">
+          <div class="fxi"><label>Compare everything in</label><select id="fxBase"></select></div>
+          <div id="fxRates" style="display:flex;flex-wrap:wrap;gap:12px"></div>
+        </div>
+        <div class="hintline">Your quotations are in more than one currency. Edit any rate to match the rate you would actually get — every total, comparison and score below updates instantly.</div>
+      </div>
+    </div>
+
+    <div class="tabbar">
+      <button class="tab active" data-t="summary">Quotations <span class="n" id="nSummary">0</span></button>
+      <button class="tab" data-t="rank">Evaluation &amp; ranking <span class="n" id="nRank">0</span></button>
+      <button class="tab" data-t="decision">Decision frame</button>
+      <button class="tab" data-t="parts">Part-by-part prices <span class="n" id="nParts">0</span></button>
+      <button class="tab" data-t="terms">Terms &amp; conditions <span class="n" id="nTerms">0</span></button>
+      <button class="tab" data-t="contacts">Companies &amp; contacts <span class="n" id="nContacts">0</span></button>
+      <button class="tab" data-t="items">Line items <span class="n" id="nItems">0</span></button>
+      <button class="tab" data-t="raw">What was read <span class="n" id="nRaw">0</span></button>
+      <button class="tab" data-t="report">Full report</button>
+    </div>
+
+    <div class="pane active" id="paneSummary"></div>
+    <div class="pane" id="paneRank"></div>
+    <div class="pane" id="paneDecision"></div>
+    <div class="pane" id="paneParts"></div>
+    <div class="pane" id="paneTerms"></div>
+    <div class="pane" id="paneContacts"></div>
+    <div class="pane" id="paneItems"></div>
+    <div class="pane" id="paneRaw"></div>
+    <div class="pane" id="paneReport">
+      <div class="card"><div class="cardhead"><div><h3>Full report, on screen</h3>
+        <div class="desc">The same report that downloads as PDF, Word or HTML — press “On screen” in the export bar to build it from whatever is currently filtered.</div></div></div>
+        <iframe id="reportFrame" title="Quotation comparison report"></iframe></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ca-seo:start -->
+<style>.cax{max-width:1080px;margin:40px auto;padding:28px 26px;background:#ffffff;color:#121a2e;border:2px solid #121a2e;border-radius:16px;font:16px/1.6 'Schibsted Grotesk',system-ui,sans-serif;text-align:left}.cax h2{font-size:24px;line-height:1.2;margin:0 0 10px;color:#121a2e}.cax h3,.cax h2+p+h2,.cax ul+h2{font-size:18px;margin:22px 0 8px;color:#121a2e}.cax p,.cax li{color:#3d342a}.cax ul{margin:0 0 0 20px;padding:0}.cax details{border-top:1px solid #d9e0f0;padding:10px 0}.cax summary{cursor:pointer;font-weight:700;color:#121a2e}.cax a{color:#2046ae;font-weight:600}.cax .cax-rel{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:16px;font-size:14px}@media(max-width:640px){.cax{margin:24px 12px;padding:20px 16px}}</style>
+<section class="cax" aria-label="Quick answers">
+<h2>Quotation Comparison Tool: the short answer</h2>
+<p class="cax-answer">The quotation comparison tool is a free browser tool that reads every supplier quote you upload and puts them on one screen. It pulls out the company, reference number, date, part numbers, prices and terms. Buyers in the UAE, Saudi Arabia, Oman, Bahrain, Kuwait, Canada and the USA can compare like for like and rank suppliers.</p>
+<h2>Key facts</h2><ul class="cax-facts"><li>Reads PDF (including scanned), Excel, CSV, Word, ZIP and photos of printed quotes.</li><li>Extracts company, reference, date, part numbers, prices and terms.</li><li>Exports to Excel, CSV, Word, PDF or HTML.</li><li>Every file is read in the browser. Nothing is uploaded.</li></ul>
+<h2>Questions people ask</h2>
+<details><summary>What does the quotation comparison tool extract?</summary><p>Company names, reference numbers, dates, part numbers, prices and terms and conditions from each quote.</p></details>
+<details><summary>Which formats can I upload?</summary><p>PDF including scans, Excel in any version, CSV, Word, ZIP files and photos of printed quotes.</p></details>
+<details><summary>Is it private?</summary><p>Yes. Every file is read inside your browser. Nothing is uploaded, stored or sent.</p></details>
+<div class="cax-rel"><a href="../../#contact">All free tools for accountants</a><a href="../bank-reconciliation/">Bank reconciliation</a><a href="../bank-statement-report/">Auditor-style report</a><a href="../expense-capture/">Expenses capture</a><a href="../../#contact">Systems I build</a><a href="../../#contact">Book a call</a></div>
+</section>
+<!-- ca-seo:end -->
+
+<!-- Zainab tool band: answer, consult CTA, sibling tools -->
+<style>@media print{.al-band{display:none!important}}.al-band a.al-link{color:#c8102e;font-weight:700}</style>
+<aside class="al-band" aria-label="About this tool and booking a consultation" style="background:#f3f5fa;color:#111;border-top:3px solid #111;padding:30px 18px;margin:36px 0 0;font:16px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:left">
+<div style="max-width:1000px;margin:0 auto">
+<h2 style="font-size:22px;margin:0 0 8px;color:#111">What is the free quotation comparison tool?</h2>
+<p style="margin:0 0 6px;max-width:75ch;color:#111">The Zainab quotation comparison tool is a free browser tool for US and Canadian buyers. Upload quotations as PDF, scans, Excel, CSV, Word or ZIP and compare every price, part number and term on one screen.</p>
+<div style="border:3px solid #111;background:#fff;padding:20px;margin:26px 0 0;border-radius:6px"><h2 style="font-size:22px;margin:0 0 6px;color:#111">Want this built around your firm's own template?</h2><p style="margin:0 0 14px;max-width:70ch;color:#111">This tool is free and works for most firms as it is. If you need your own columns, ledger names or report layout, Zainab Accounting Services builds that version. Book a free 30-minute consultation on WhatsApp.</p><a href="../../#contact" style="display:inline-block;background:#111;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none">Book a consultation on WhatsApp</a> <span style="margin-left:10px;color:#111">or call <a class="al-link" href="../../#contact">our request form</a></span></div>
+<p style="margin:18px 0 0;color:#111"><b>More free tools:</b> <a class="al-link" href="../">All free Zainab tools</a> · <a class="al-link" href="../expense-capture/">Expenses to Tally, Zoho and QuickBooks</a> · <a class="al-link" href="../bank-reconciliation/">Bank reconciliation tool</a> · <a class="al-link" href="../bank-statement-report/">Auditor-style report builder</a></p>
+</div></aside>
+<footer class="bot">
+  <div class="wrap fr">
+    <span>Quotation &amp; Invoice Comparison Dashboard — built by <a href="../../">Zainab Accounting Services</a>, Dubai.</span>
+    <span class="spacer"></span>
+    <a href="../bank-reconciliation/">Bank reconciliation tool</a>
+    <a href="../../">Statement reconciler</a>
+    <a href="../../">AI training class for companies</a>
+    <a href="../../">zainabaccountingservices.com</a>
+  </div>
+</footer>
+
+<script>if(window.pdfjsLib){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';}</script>
+<script src="extract.js"></script>
+<script src="app.js"></script>
+<!-- GoatCounter — privacy-friendly, no cookies, no consent banner -->
+<script src="../assets/chapter-bar.js" data-ch="tools" defer></script>
+<style>/* phone width */@media(max-width:640px){.expgrp{flex-wrap:wrap;max-width:100%}}</style>
+<section class="zt-band"><div class="zt-wrap"><img src="../../assets/zainab-avatar.svg" alt="" width="140" height="146">
+<div><h2>Want us to do this for you every month?</h2><p>Zainab Accounting Services keeps books, reconciles accounts and prepares statements for businesses and CPA firms across the USA and Canada.</p>
+<p><a class="zt-btn" href="../../#shop">Shop your services</a> <a class="zt-btn ghost" href="../../#contact">Request a quote</a></p></div></div></section>
+</body>
+</html>

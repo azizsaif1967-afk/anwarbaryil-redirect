@@ -1,0 +1,13 @@
+Date,Description,Reference,Debit,Credit
+01/06/2026,Deposit - Al Futtaim Group,INV1001,,25000
+03/06/2026,Cheque paid - Emaar rent,CHQ2001,18000,
+05/06/2026,Outward TT - Gulf Trading,TT3001,42000,
+08/06/2026,WPS salary transfer,WPS4001,63000,
+10/06/2026,Inward remittance - Majid Al Futtaim,INV1002,,38000
+12/06/2026,DEWA direct debit,DD5001,2350,
+15/06/2026,Inward remittance - Landmark Group,INV1003,,51000
+18/06/2026,Service charge,BC6001,150,
+20/06/2026,TT - Jumbo Electronics,TT3002,12750,
+22/06/2026,Inward remittance - Sharaf DG,INV1004,,29050
+27/06/2026,Bank interest credit,INT8001,,620
+28/06/2026,Inward remittance - Carrefour,INV1005,,47000

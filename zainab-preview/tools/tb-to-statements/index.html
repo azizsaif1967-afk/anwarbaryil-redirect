@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Trial Balance to Financial Statements: US GAAP, ASPE, IFRS | Zainab</title>
+<meta name="description" content="Free browser tool for US and Canadian accountants: upload a trial balance from QuickBooks, Xero, Zoho, Sage or Excel and get a US GAAP balance sheet and income statement, or Canada ASPE or IFRS statements. Nothing uploaded.">
+<link rel="canonical" href="https://zainabaccountingservices.com/tools/tb-to-statements/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zainabaccountingservices.com/tools/tb-to-statements/">
+<meta property="og:title" content="Free Trial Balance to IFRS Statements Converter">
+<meta property="og:description" content="Upload a trial balance from Tally, Zoho, QuickBooks or Excel and get draft IFRS statements in the IFRS 18 layout. Free. Nothing uploaded or saved.">
+<meta property="og:image" content="https://zainabaccountingservices.com/assets/og-zas.png">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Trial Balance to US GAAP, ASPE and IFRS Statements","applicationCategory":"BusinessApplication","operatingSystem":"Any (browser)","url":"https://zainabaccountingservices.com/tools/tb-to-statements/","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Upload a trial balance and get a statement of financial position, profit or loss in IFRS 18 layout and changes in equity. Runs only in your browser.","author":{"@type":"Person","name":"Zainab Accounting Services","url":"https://zainabaccountingservices.com/tools/"}}</script>
+<style>
+:root{--ink:#111;--red:#c8102e;--line:#ddd;--soft:#f6f6f6}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{border-bottom:3px solid var(--ink);padding:18px 0}
+header a{color:var(--ink);text-decoration:none;font-weight:700}
+h1{font-size:30px;line-height:1.15;margin:22px 0 6px}
+h1 span{color:var(--red)}
+h2{font-size:20px;margin:28px 0 8px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.lead{font-size:17px;max-width:70ch}
+.safe{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:700;padding:4px 10px;border-radius:4px;margin:8px 0}
+.drop{border:2px dashed var(--ink);border-radius:8px;padding:28px;text-align:center;margin:16px 0;cursor:pointer;background:var(--soft)}
+.drop.on{background:#fff0f2;border-color:var(--red)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:3px}
+input[type=text],select{font:inherit;padding:6px 8px;border:1px solid #999;border-radius:4px}
+button{font:inherit;font-weight:700;padding:8px 14px;border:2px solid var(--ink);background:#fff;border-radius:999px;cursor:pointer}
+button.pri{background:var(--ink);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:14px}
+th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--red)}
+tr.h td{font-weight:800;background:var(--soft)}
+tr.s td{font-weight:700;border-top:1px solid var(--ink)}
+tr.g td{font-weight:800;border-top:2px solid var(--ink);border-bottom:3px double var(--ink)}
+tr.guess td{background:#fff6d6}
+.msg{padding:10px 12px;border-radius:6px;margin:8px 0;font-weight:600}
+.ok{background:#e9f7ec;color:#145a22}
+.bad{background:#fde8eb;color:var(--red)}
+.muted{color:#666;font-size:13px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:14px 0}
+.steps div{border:1px solid var(--line);border-radius:8px;padding:12px}
+.steps b{color:var(--red)}
+#out{display:none}
+footer{margin:40px 0 0;padding:20px 0;border-top:3px solid var(--ink);font-size:13px}
+footer a{color:var(--red)}
+.print-head{display:none}
+@media print{
+  header,.noprint,footer,#mapSec{display:none!important}
+  .print-head{display:block}
+  body{font-size:11px}
+  h2{page-break-after:avoid}
+  .stmt{page-break-inside:avoid}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/zas-tools.css">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="zt-bar"><div class="zt-wrap"><a class="zt-logo" href="../../"><img src="../../assets/zas-logo.svg" alt="Zainab Accounting Services" width="220" height="50"></a>
+<nav><a href="../">All free tools</a><a href="../../#shop" class="zt-btn">Shop services</a></nav></div></div>
+<header class="noprint" data-old-menu><div class="wrap"><a href="../">← Zainab free tools</a> &nbsp;·&nbsp; <a href="../../">zainabaccountingservices.com</a></div></header>
+<main class="wrap">
+<section class="noprint">
+  <h1>Trial balance in. <span>US GAAP, ASPE or IFRS statements out.</span></h1>
+  <p class="lead">Drop your trial balance from QuickBooks Online, Xero, Zoho Books, Sage, NetSuite or Excel. Choose US GAAP (USA), ASPE (Canadian private companies) or IFRS. You get a balance sheet, an income statement and a statement of equity or retained earnings in the standard layout. Download as Excel, PDF, Word or HTML.</p>
+  <div class="safe">Nothing is uploaded. Nothing is saved. The file is read inside your own browser and is gone when you close the tab.</div>
+  <div class="steps">
+    <div><b>1.</b> Drop the trial balance: Excel, CSV, PDF, Word, HTML or text. Columns needed: account name, then debit and credit, or one balance column.</div>
+    <div><b>2.</b> Check the mapping. Each account gets a statement line. Yellow rows are guesses, so change them in the dropdown.</div>
+    <div><b>3.</b> Take the statements out as Excel, PDF, Word or HTML.</div>
+  </div>
+
+  <div class="drop" id="drop">
+    <b>Drop the trial balance here</b> or click to choose a file<br>
+    <span class="muted">.xlsx · .xls · .csv · .ods · .pdf · .docx · .html · .txt</span>
+    <input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv,.ods,.pdf,.docx,.html,.htm,.txt,.tsv" hidden>
+  </div>
+  <p class="muted">No file to hand? <a href="#" id="sample">Load a sample trial balance</a> (made-up "Maple &amp; Pine Co.", in USD).</p>
+  <div id="status"></div>
+</section>
+
+<section id="out">
+  <div class="row noprint">
+    <label>Framework <select id="fw"><option value="usgaap">US GAAP (USA)</option><option value="aspe">ASPE (Canada, private)</option><option value="ifrs">IFRS (Canada public / international)</option></select></label>
+    <label>Entity name <input type="text" id="ent" value="Your Company Inc."></label>
+    <label>Period end <input type="text" id="pend" value="31 December 2026"></label>
+    <label>Currency <input type="text" id="cur" value="USD" size="5"></label>
+    <button class="pri" id="xl">Download Excel</button>
+    <button id="pdf">Download PDF</button>
+    <button id="doc">Download Word</button>
+    <button id="htm">Download HTML</button>
+  </div>
+  <div id="checks"></div>
+
+  <div class="print-head"><div id="phEnt" style="font-size:30px;font-weight:800;line-height:1.15;margin:22px 0 6px"></div><p id="phSub"></p></div>
+  <div class="stmt"><h2 id="h-bs">Balance sheet</h2><div id="sofp"></div></div>
+  <div class="stmt"><h2 id="h-pl">Income statement</h2><div id="pl"></div></div>
+  <div class="stmt"><h2 id="h-eq">Statement of stockholders' equity</h2><div id="soce"></div></div>
+  <div class="stmt"><h2>Notes</h2><div id="fwnotes"></div></div>
+
+  <section id="mapSec" class="noprint">
+    <h2>Account mapping</h2>
+    <p class="muted">Change any line and every statement updates. Yellow = guessed from the sign of the balance, please check.</p>
+    <div id="map"></div>
+  </section>
+</section>
+</main>
+
+<!-- Zainab tool band: answer, consult CTA, sibling tools -->
+<style>@media print{.al-band{display:none!important}}.al-band a.al-link{color:#c8102e;font-weight:700}</style>
+<aside class="al-band" aria-label="About this tool and booking a consultation" style="background:#f3f5fa;color:#111;border-top:3px solid #111;padding:30px 18px;margin:36px 0 0;font:16px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;text-align:left">
+<div style="max-width:1000px;margin:0 auto">
+<h2 style="font-size:22px;margin:0 0 8px;color:#111">What is the free trial balance to financial statements tool?</h2>
+<p style="margin:0 0 6px;max-width:75ch;color:#111">The Zainab trial balance tool is a free browser tool for accountants and business owners in the USA and Canada. It turns a trial balance from QuickBooks, Xero, Zoho Books, Sage or Excel into a draft US GAAP balance sheet and income statement, or ASPE or IFRS statements for Canada. Nothing is uploaded or saved.</p>
+<h2 style="font-size:22px;margin:26px 0 8px">How to use it (step by step)</h2><ol style="margin:0;padding-left:22px;max-width:75ch">
+<li>Export the trial balance from your software. QuickBooks Online: Reports, Trial Balance, Export to Excel. Xero: Accounting, Reports, Trial Balance, Export. Zoho Books: Reports, Trial Balance, Export as XLSX.</li>
+<li>Drop the file on this page, or load the sample.</li>
+<li>Choose the framework: US GAAP for US companies, ASPE for Canadian private companies, IFRS for Canadian public or international reporting.</li>
+<li>Type the entity name, the period end and the currency (USD or CAD).</li>
+<li>Check the two green checks: debits equal credits, and the balance sheet balances.</li>
+<li>Check the yellow rows in the mapping and change any line with the dropdown.</li>
+<li>Download Excel, PDF, Word or HTML and have your accountant review the draft.</li></ol>
+<h2 style="font-size:22px;margin:26px 0 8px;color:#111">How it works</h2><ol style="margin:0;padding-left:22px;max-width:75ch;color:#111"><li>Drop your trial balance. Excel, CSV, PDF, Word, HTML or text all work.</li><li>Check the mapping. Each account gets a statement line. Yellow rows are guesses you can change.</li><li>Read the checks. The tool confirms debits equal credits and the balance sheet balances.</li><li>Download the statements as Excel, PDF, Word or HTML.</li></ol>
+<h2 style="font-size:22px;margin:26px 0 10px;color:#111">Questions people ask</h2>
+<details style="border-top:1px solid #ddd;padding:10px 0"><summary style="font-weight:700;cursor:pointer;color:#111">Is the trial balance to IFRS converter free?</summary><p style="margin:8px 0 0;color:#111">Yes. It is free, with no sign-up and no card. You get the draft statements as Excel, PDF, Word or HTML.</p></details>
+<details style="border-top:1px solid #ddd;padding:10px 0"><summary style="font-weight:700;cursor:pointer;color:#111">Is my trial balance uploaded anywhere?</summary><p style="margin:8px 0 0;color:#111">No. Your browser reads the file on your own computer. Nothing is saved. Close the tab and the data is gone.</p></details>
+<details style="border-top:1px solid #ddd;padding:10px 0"><summary style="font-weight:700;cursor:pointer;color:#111">Which file formats can I import?</summary><p style="margin:8px 0 0;color:#111">Excel (.xlsx, .xls), CSV, ODS, PDF, Word (.docx), HTML and plain text. The file needs an account name column, then debit and credit columns or one balance column.</p></details>
+<details style="border-top:1px solid #ddd;padding:10px 0"><summary style="font-weight:700;cursor:pointer;color:#111">Which standards does it follow?</summary><p style="margin:8px 0 0;color:#111">US GAAP uses the classified balance sheet and the multi-step income statement. ASPE (CPA Canada Handbook, Part II) uses a balance sheet, statement of income and statement of retained earnings. IFRS uses the IFRS 18 categories from 1 January 2027.</p></details>
+<details style="border-top:1px solid #ddd;padding:10px 0"><summary style="font-weight:700;cursor:pointer;color:#111">Does the tool check my numbers?</summary><p style="margin:8px 0 0;color:#111">Yes. It checks that total debits equal total credits and that the statement of financial position balances. Accounts it could not map with confidence show in yellow for you to check.</p></details>
+<details style="border-top:1px solid #ddd;padding:10px 0"><summary style="font-weight:700;cursor:pointer;color:#111">Does it make IFRS adjustments?</summary><p style="margin:8px 0 0;color:#111">No. It presents the trial balance as supplied. Depreciation, end-of-service provision, leases, expected credit losses and cash flows need judgment, so a qualified accountant should review the draft.</p></details>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the trial balance to IFRS converter free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It is free, with no sign-up and no card. You get the draft statements as Excel, PDF, Word or HTML."}}, {"@type": "Question", "name": "Is my trial balance uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Your browser reads the file on your own computer. Nothing is saved. Close the tab and the data is gone."}}, {"@type": "Question", "name": "Which file formats can I import?", "acceptedAnswer": {"@type": "Answer", "text": "Excel (.xlsx, .xls), CSV, ODS, PDF, Word (.docx), HTML and plain text. The file needs an account name column, then debit and credit columns or one balance column."}}, {"@type": "Question", "name": "Which standards does it follow?", "acceptedAnswer": {"@type": "Answer", "text": "US GAAP uses the classified balance sheet and the multi-step income statement. ASPE (CPA Canada Handbook, Part II) uses a balance sheet, statement of income and statement of retained earnings. IFRS uses the IFRS 18 categories from 1 January 2027."}}, {"@type": "Question", "name": "Does the tool check my numbers?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. It checks that total debits equal total credits and that the statement of financial position balances. Accounts it could not map with confidence show in yellow for you to check."}}, {"@type": "Question", "name": "Does it make IFRS adjustments?", "acceptedAnswer": {"@type": "Answer", "text": "No. It presents the trial balance as supplied. Depreciation, end-of-service provision, leases, expected credit losses and cash flows need judgment, so a qualified accountant should review the draft."}}]}</script>
+<div style="border:3px solid #111;background:#fff;padding:20px;margin:26px 0 0;border-radius:6px"><h2 style="font-size:22px;margin:0 0 6px;color:#111">Want this built around your firm's own template?</h2><p style="margin:0 0 14px;max-width:70ch;color:#111">This tool is free and works for most firms as it is. If you need your own columns, ledger names or report layout, Zainab Accounting Services builds that version. Book a free 30-minute consultation on WhatsApp.</p><a href="../../#contact" style="display:inline-block;background:#111;color:#fff;font-weight:700;padding:12px 20px;border-radius:999px;text-decoration:none">Book a consultation on WhatsApp</a> <span style="margin-left:10px;color:#111">or call <a class="al-link" href="../../#contact">our request form</a></span></div>
+<p style="margin:18px 0 0;color:#111"><b>More free tools:</b> <a class="al-link" href="../">All free Zainab tools</a> · <a class="al-link" href="../bank-statement-report/">Auditor-style report builder</a> · <a class="al-link" href="../bank-reconciliation/">Bank reconciliation tool</a> · <a class="al-link" href="../expense-capture/">Expenses to Tally, Zoho and QuickBooks</a></p>
+</div></aside>
+<footer class="noprint"><div class="wrap">
+  Free tool by <a href="../../">Zainab Accounting Services</a>, part of <a href="../">Zainab</a>. Need it in your own template or for another country's rules? WhatsApp <a href="../../#contact">our request form</a>.
+  Draft output for an accountant to review. Not an audit opinion.
+</div></footer>
+
+<script>
+// IFRS lines: st = nca|ca|eq|ncl|cl|pl ; cat for P&L (IFRS 18)
+var LINES = {
+  ppe:{st:'nca',l:'Property, plant and equipment'},
+  intang:{st:'nca',l:'Intangible assets'},
+  rou:{st:'nca',l:'Right-of-use assets'},
+  invest:{st:'nca',l:'Investments'},
+  inventory:{st:'ca',l:'Inventories'},
+  receivables:{st:'ca',l:'Trade and other receivables'},
+  prepay:{st:'ca',l:'Prepayments, deposits and advances'},
+  related_r:{st:'ca',l:'Due from related parties'},
+  cash:{st:'ca',l:'Cash and bank balances'},
+  share_capital:{st:'eq',l:'Share capital'},
+  reserves:{st:'eq',l:'Statutory and other reserves'},
+  retained:{st:'eq',l:'Retained earnings brought forward'},
+  drawings:{st:'eq',l:'Drawings / owners current account'},
+  eosb:{st:'ncl',l:'Provision for end-of-service benefits'},
+  lease_l:{st:'ncl',l:'Lease liabilities'},
+  loans_ncl:{st:'ncl',l:'Borrowings (non-current)'},
+  payables:{st:'cl',l:'Trade and other payables'},
+  accruals:{st:'cl',l:'Accruals'},
+  contract_l:{st:'cl',l:'Contract liabilities (advances from customers)'},
+  related_p:{st:'cl',l:'Due to related parties'},
+  loans_cl:{st:'cl',l:'Borrowings and overdrafts (current)'},
+  tax_p:{st:'cl',l:'VAT and tax payable'},
+  revenue:{st:'pl',cat:'op',l:'Revenue'},
+  cogs:{st:'pl',cat:'op',l:'Cost of sales'},
+  staff:{st:'pl',cat:'op',l:'Employee benefits'},
+  rent:{st:'pl',cat:'op',l:'Rent and premises'},
+  depn:{st:'pl',cat:'op',l:'Depreciation and amortisation'},
+  opex:{st:'pl',cat:'op',l:'Other operating expenses'},
+  oinc:{st:'pl',cat:'op',l:'Other operating income'},
+  inv_inc:{st:'pl',cat:'inv',l:'Interest and investment income'},
+  fin_cost:{st:'pl',cat:'fin',l:'Finance costs'},
+  tax:{st:'pl',cat:'tax',l:'Income tax'}
+};
+// first match wins, so specific patterns sit above broad ones
+var RULES = [
+  [/accum\w*\.? *dep|acc\.? *dep|provision for dep/, 'ppe'],
+  [/amorti[sz]ation\b.*(accum|acc)|accum\w* amort/, 'intang'],
+  [/right[- ]of[- ]use|\brou\b/, 'rou'],
+  [/lease liabil/, 'lease_l'],
+  [/goodwill|intangible|software|trademark/, 'intang'],
+  [/capital work|\bcwip\b|furniture|equipment|vehicle|motor|machiner|building|fixed asset|plant|leasehold|fit[- ]?out|fixture|computer|\bppe\b/, 'ppe'],
+  [/end[- ]of[- ]service|\beosb\b|gratuity/, 'eosb'],
+  [/corporate tax|income tax|tax expense/, 'tax'],
+  [/\bvat\b|tax payable|output tax|input tax/, 'tax_p'],
+  [/overdraft/, 'loans_cl'],
+  [/bank (charge|fee|commission)s?|card (fee|commission)s?|merchant fee/, 'opex'],
+  [/interest (income|received)|dividend income|investment income|gain on investment/, 'inv_inc'],
+  [/interest|finance (cost|charge)|loan charge/, 'fin_cost'],
+  [/investment/, 'invest'],
+  [/cost of (sales|goods|revenue)|\bcogs\b|purchase|direct cost|opening stock|closing stock|freight in/, 'cogs'],
+  [/inventor|\bstock\b|goods in transit|raw material/, 'inventory'],
+  [/depreciation|amorti[sz]ation/, 'depn'],
+  [/advance (from|received)|received in advance|unearned|deferred revenue|customer deposit/, 'contract_l'],
+  [/(due|loan) (from|to) (related|director|partner|shareholder|sister)|related part/, null], // resolved by sign below
+  [/receivable|debtor|\bcustomer/, 'receivables'],
+  [/prepa|deposit|advance/, 'prepay'],
+  [/payable|creditor|supplier/, 'payables'],
+  [/accru/, 'accruals'],
+  [/\bloan|borrowing|finance lease|mortgage/, 'loans_ncl'],
+  [/share capital|paid[- ]up|^capital\b|capital account|owners? capital|partners? capital/, 'share_capital'],
+  [/retained|accumulated (profit|loss)|profit and loss account|p ?& ?l account/, 'retained'],
+  [/reserve/, 'reserves'],
+  [/drawing|(partner|owner|director|shareholder|proprietor)s?'?s? current account/, 'drawings'],
+  [/\bcash\b|\bbank\b|petty|current account|savings? account|call account|fixed deposit|\b(enbd|nbd|adcb|fab|mashreq|adib|dib|rakbank|cbd|hsbc|citi|snb|al rajhi|bank muscat)\b/, 'cash'],
+  [/sales|revenue|turnover|service income|fee income|commission (income|received)/, 'revenue'],
+  [/other income|misc\w* income|discount received|gain\b|rental income/, 'oinc'],
+  [/salar|wage|staff|employee|payroll|bonus|visa|labour|commission paid/, 'staff'],
+  [/\brent\b|\brents\b|premises|service charge/, 'rent'],
+  [/utilit|electric|water|telephone|internet|insurance|repair|maintenance|advertis|marketing|travel|fuel|printing|stationery|professional|legal|audit|licen[cs]e|bank charge|office|general|admin|expense/, 'opex']
+];
+
+var rows = [], fname = '';
+var $ = function(id){ return document.getElementById(id); };
+var esc = function(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+var fmt = function(v){ var a = Math.abs(v) < 0.005 ? 0 : v; var s = Math.abs(a).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return a < 0 ? '(' + s + ')' : s; };
+var num = function(v){
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  var s = String(v == null ? '' : v).trim(); if (!s) return 0;
+  var neg = /^\(.*\)$/.test(s) || /\bcr\b/i.test(s) || /^-/.test(s);
+  var n = parseFloat(s.replace(/[^0-9.]/g,'')); return isNaN(n) ? 0 : (neg ? -n : n);
+};
+
+function classify(name, bal){
+  var a = name.toLowerCase();
+  for (var i = 0; i < RULES.length; i++) {
+    if (RULES[i][0].test(a)) {
+      if (RULES[i][1]) return [RULES[i][1], false];
+      return [bal >= 0 ? 'related_r' : 'related_p', false];
+    }
+  }
+  return [bal >= 0 ? 'opex' : 'oinc', true]; // unknown: guess P&L by sign, flagged yellow
+}
+
+// find header row with account + (debit & credit | balance); fall back to col 0/1/2
+function parseSheet(aoa){
+  var hi = -1, ca = 0, cd = -1, cc = -1, cb = -1;
+  for (var r = 0; r < Math.min(aoa.length, 30) && hi < 0; r++) {
+    var h = aoa[r].map(function(x){ return String(x).toLowerCase().trim(); });
+    var d = h.findIndex(function(x){ return /^(debit|dr|debits)\b/.test(x) || x === 'debit amount'; });
+    var c = h.findIndex(function(x){ return /^(credit|cr|credits)\b/.test(x) || x === 'credit amount'; });
+    var b = h.findIndex(function(x){ return /^(closing )?(balance|amount|net)/.test(x); });
+    if ((d >= 0 && c >= 0) || b >= 0) {
+      hi = r; cd = d; cc = c; cb = (d >= 0 && c >= 0) ? -1 : b;
+      var an = h.findIndex(function(x){ return /account|particular|ledger|name|description/.test(x); });
+      ca = an >= 0 ? an : 0;
+    }
+  }
+  if (hi < 0) { hi = -1; ca = 0; cd = 1; cc = 2; }
+  var out = [];
+  out.head = aoa.slice(0, Math.max(hi, 0)).map(function(x){ return x.join(' '); }).join(' ');
+  for (var i = hi + 1; i < aoa.length; i++) {
+    var row = aoa[i], name = String(row[ca] == null ? '' : row[ca]).trim();
+    if (!name || /^(grand )?total\b/i.test(name)) continue;
+    var bal = cb >= 0 ? num(row[cb]) : num(row[cd]) - num(row[cc]);
+    if (Math.abs(bal) < 0.005) continue;
+    out.push({name: name, bal: bal});
+  }
+  return out;
+}
+
+function guessEntity(t){
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  var m = t.split(/\s[-–|:]\s|\btrial balance\b|\btb\b/i)[0].trim();
+  return m.length > 2 && m.length < 80 && /\b(l\.?l\.?c|ltd|limited|fze|fzco|fz-llc|pjsc|plc|inc|est|establishment|trading|company|co|group|enterprises?)\b\.?$/i.test(m) ? m : '';
+}
+function pickSheet(list){
+  var best = [], bestTb = false;
+  list.forEach(function(aoa){ var r = parseSheet(aoa); if (!r.length) return; r.title = aoa.title || r.head;
+    if ((aoa.tb && !bestTb) || (!!aoa.tb === bestTb && r.length > best.length)) { best = r; bestTb = !!aoa.tb; } });
+  if (best.length) best.title = best.title || '';
+  return best;
+}
+// PDF: group text by line, numbers go to Debit or Credit by nearest header x
+async function pdfRows(bytes){
+  if (typeof pdfjsLib === 'undefined') throw new Error('PDF engine still loading, try again.');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  var doc = await pdfjsLib.getDocument({data: bytes}).promise, out = [['Account','Debit','Credit']], xd = null, xc = null;
+  for (var p = 1; p <= doc.numPages; p++) {
+    var items = (await (await doc.getPage(p)).getTextContent()).items.filter(function(i){ return i.str.trim(); }), lines = {};
+    items.forEach(function(i){ var y = Math.round(i.transform[5] / 3); (lines[y] = lines[y] || []).push(i); });
+    Object.keys(lines).sort(function(a,b){ return b - a; }).forEach(function(y){
+      var L = lines[y].sort(function(a,b){ return a.transform[4] - b.transform[4]; }), name = [], nums = [];
+      L.forEach(function(i){ var t = i.str.trim(), x = i.transform[4] + (i.width || 0);
+        if (/^debit|^dr\b/i.test(t)) xd = x; else if (/^credit|^cr\b/i.test(t)) xc = x;
+        if (/^\(?-?[\d,]+(\.\d+)?\)?$/.test(t) && /\d/.test(t) && name.length) nums.push([num(t), x]); else if (!nums.length) name.push(t); });
+      if (!nums.length && xd == null && !out.title && name.length) out.title = name.join(' ');
+      if (!name.length || !nums.length) return;
+      var dr = 0, cr = 0;
+      if (nums.length >= 2) { dr = nums[nums.length-2][0]; cr = nums[nums.length-1][0]; }
+      else if (xd != null && xc != null) { if (Math.abs(nums[0][1]-xd) <= Math.abs(nums[0][1]-xc)) dr = nums[0][0]; else cr = nums[0][0]; }
+      else dr = nums[0][0];
+      out.push([name.join(' '), dr, cr]);
+    });
+  }
+  return out;
+}
+function load(buf, name){
+  if (typeof XLSX === 'undefined') { status('Spreadsheet engine still loading. Try again in a second.', false); return; }
+  try {
+    var best = pickSheet(buf.aoa ? [buf.aoa] : (function(wb){ return wb.SheetNames.map(function(sn){ var a = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header:1, raw:true, defval:''}); a.tb = /trial|\btb\b/i.test(sn); return a; }); })(XLSX.read(buf.html || buf, {type: buf.html ? 'string' : 'array'})));
+    if (!best.length) { status('No accounts with balances found. The file needs an account column plus debit and credit, or one balance column.', false); return; }
+    fname = name;
+    rows = best.map(function(x){ var c = classify(x.name, x.bal); return {name:x.name, bal:x.bal, line:c[0], guess:c[1]}; });
+    var t = name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
+    status('Read ' + rows.length + ' accounts from ' + esc(name) + '.', true);
+    var en = guessEntity(buf.title) || guessEntity(best.title);
+    if (en) $('ent').value = en;
+    else if ($('ent').value === 'Your Company LLC' && /llc|ltd|fze|fzco|company|trading/i.test(t)) $('ent').value = t.replace(/\b(tb|trial balance)\b.*$/i, '').trim();
+    $('out').style.display = 'block';
+    render();
+  } catch (e) { status('Could not read that file: ' + esc(e.message), false); }
+}
+function status(m, ok){ $('status').innerHTML = '<div class="msg ' + (ok ? 'ok' : 'bad') + '">' + m + '</div>'; }
+
+function model(){
+  var by = {}; Object.keys(LINES).forEach(function(k){ by[k] = 0; });
+  rows.forEach(function(r){ by[r.line] += r.bal; });
+  var sum = function(st, sign){ return Object.keys(LINES).reduce(function(s,k){ return LINES[k].st === st ? s + sign * by[k] : s; }, 0); };
+  var cat = function(c){ return -Object.keys(LINES).reduce(function(s,k){ return LINES[k].cat === c ? s + by[k] : s; }, 0); };
+  var m = {by:by, nca:sum('nca',1), ca:sum('ca',1), ncl:sum('ncl',-1), cl:sum('cl',-1), eqOpen:sum('eq',-1),
+           op:cat('op'), inv:cat('inv'), fin:cat('fin'), tx:cat('tax')};
+  m.profit = m.op + m.inv + m.fin + m.tx;
+  m.ta = m.nca + m.ca; m.eq = m.eqOpen + m.profit; m.tle = m.eq + m.ncl + m.cl;
+  m.dr = rows.reduce(function(s,r){ return s + (r.bal > 0 ? r.bal : 0); }, 0);
+  m.cr = rows.reduce(function(s,r){ return s + (r.bal < 0 ? -r.bal : 0); }, 0);
+  return m;
+}
+
+// statement rows as [label, value, kind] so HTML and Excel share one source
+function stmts(m){
+  var lines = function(st, sign){ return Object.keys(LINES).filter(function(k){ return LINES[k].st === st && Math.abs(m.by[k]) > 0.005; }).map(function(k){ return [LINES[k].l, sign * m.by[k], '']; }); };
+  var plLines = function(c){ var r = Object.keys(LINES).filter(function(k){ return LINES[k].cat === c && Math.abs(m.by[k]) > 0.005; }).map(function(k){ return [LINES[k].l, -m.by[k], '']; }); return r.length ? r : [['None in period', null, '']]; };
+  var sofp = [].concat([['ASSETS',null,'h'],['Non-current assets',null,'h']], lines('nca',1), [['Total non-current assets',m.nca,'s'],['Current assets',null,'h']], lines('ca',1),
+    [['Total current assets',m.ca,'s'],['TOTAL ASSETS',m.ta,'g'],['EQUITY AND LIABILITIES',null,'h'],['Equity',null,'h']], lines('eq',-1),
+    [['Profit / (loss) for the period',m.profit,''],['Total equity',m.eq,'s'],['Non-current liabilities',null,'h']], lines('ncl',-1),
+    [['Total non-current liabilities',m.ncl,'s'],['Current liabilities',null,'h']], lines('cl',-1), [['Total current liabilities',m.cl,'s'],['TOTAL EQUITY AND LIABILITIES',m.tle,'g']]);
+  var pl = [].concat([['OPERATING CATEGORY',null,'h']], plLines('op'), [['Operating profit / (loss)',m.op,'s'],['INVESTING CATEGORY',null,'h']], plLines('inv'),
+    [['Profit / (loss) before financing and income taxes',m.op+m.inv,'s'],['FINANCING CATEGORY',null,'h']], plLines('fin'),
+    [['Profit / (loss) before income taxes',m.op+m.inv+m.fin,'s'],['INCOME TAX',null,'h']], plLines('tax'), [['PROFIT / (LOSS) FOR THE PERIOD',m.profit,'g']]);
+  var soce = [].concat(lines('eq',-1), [['Balance as per trial balance',m.eqOpen,'s'],['Profit / (loss) for the period',m.profit,''],['Closing equity',m.eq,'g']]);
+  return {sofp:sofp, pl:pl, soce:soce};
+}
+
+function table(rs){
+  var cur = esc($('cur').value || 'USD');
+  return '<table><tr><th></th><th style="text-align:right">' + cur + '</th></tr>' + rs.map(function(r){
+    return '<tr class="' + r[2] + '"><td>' + esc(r[0]) + '</td><td class="n' + (r[1] < 0 ? ' neg' : '') + '">' + (r[1] == null ? '' : fmt(r[1])) + '</td></tr>';
+  }).join('') + '</table>';
+}
+
+function render(){
+  var m = model(), s = stmts(m), g = rows.filter(function(r){ return r.guess; }).length;
+  var tbOk = Math.abs(m.dr - m.cr) < 0.01, bsOk = Math.abs(m.ta - m.tle) < 0.01;
+  $('checks').innerHTML =
+    '<div class="msg ' + (tbOk ? 'ok' : 'bad') + '">Trial balance: debits ' + fmt(m.dr) + ' vs credits ' + fmt(m.cr) + (tbOk ? ' — balanced.' : ' — difference ' + fmt(m.dr - m.cr) + '. Fix the source file first.') + '</div>' +
+    '<div class="msg ' + (bsOk ? 'ok' : 'bad') + '">Statement of financial position ' + (bsOk ? 'balances.' : 'is off by ' + fmt(m.ta - m.tle) + '.') + '</div>' +
+    (g ? '<div class="msg bad">' + g + ' account(s) guessed (yellow in the mapping below). Please check them.</div>' : '');
+  $('sofp').innerHTML = table(s.sofp); $('pl').innerHTML = table(s.pl); $('soce').innerHTML = table(s.soce);
+  $('phEnt').textContent = $('ent').value; $('phSub').textContent = 'Draft IFRS financial statements, ' + $('pend').value + ' (' + $('cur').value + ')';
+  var opts = Object.keys(LINES).map(function(k){ return '<option value="' + k + '">' + esc(LINES[k].l) + ' [' + LINES[k].st.toUpperCase() + ']</option>'; }).join('');
+  $('map').innerHTML = '<table><tr><th>Account</th><th style="text-align:right">Balance (Dr +)</th><th>Statement line</th></tr>' + rows.map(function(r, i){
+    return '<tr class="' + (r.guess ? 'guess' : '') + '"><td>' + esc(r.name) + '</td><td class="n' + (r.bal < 0 ? ' neg' : '') + '">' + fmt(r.bal) + '</td><td><select data-i="' + i + '">' + opts.replace('value="' + r.line + '"', 'value="' + r.line + '" selected') + '</select></td></tr>';
+  }).join('') + '</table>';
+}
+
+$('map').addEventListener('change', function(e){ var i = e.target.getAttribute('data-i'); if (i == null) return; rows[i].line = e.target.value; rows[i].guess = false; render(); });
+['ent','pend','cur'].forEach(function(id){ $(id).addEventListener('input', render); });
+
+function readFile(f){
+  if (!f) return; var ext = (f.name.split('.').pop() || '').toLowerCase();
+  status('Reading ' + esc(f.name) + ' …', true);
+  f.arrayBuffer().then(async function(ab){
+    var u = new Uint8Array(ab);
+    try {
+      if (ext === 'pdf') return load({aoa: await pdfRows(u)}, f.name);
+      if (ext === 'docx') { if (typeof mammoth === 'undefined') throw new Error('Word engine still loading, try again.');
+        var h = (await mammoth.convertToHtml({arrayBuffer: ab})).value; return load({html: h, title: h.split('<table')[0].replace(/<[^>]+>/g, ' ')}, f.name); }
+      if (ext === 'txt' || ext === 'tsv') { var t = new TextDecoder().decode(u);
+        return load({aoa: t.split(/\r?\n/).map(function(l){ return l.indexOf('\t') >= 0 ? l.split('\t') : l.split(/\s{2,}|,(?=\s*[-(\d])/); })}, f.name); }
+      load(u, f.name);
+    } catch (e) { status('Could not read that file: ' + esc(e.message), false); }
+  });
+}
+var drop = $('drop'), fi = $('file');
+drop.addEventListener('click', function(e){ if (e.target !== fi) fi.click(); });
+fi.addEventListener('change', function(){ readFile(fi.files[0]); fi.value = ''; });
+drop.addEventListener('dragover', function(e){ e.preventDefault(); drop.classList.add('on'); });
+drop.addEventListener('dragleave', function(){ drop.classList.remove('on'); });
+drop.addEventListener('drop', function(e){ e.preventDefault(); drop.classList.remove('on'); readFile(e.dataTransfer.files[0]); });
+$('sample').addEventListener('click', function(e){
+  e.preventDefault();
+  fetch('Sample-Maple-Co-TB-2026.csv').then(function(r){ return r.arrayBuffer(); }).then(function(b){ $('ent').value = 'Maple & Pine Co. (sample)'; load(new Uint8Array(b), 'Sample-Maple-Co-TB-2026.csv'); });
+});
+
+function title(){ return [$('ent').value, 'Draft IFRS financial statements, ' + $('pend').value + ' (' + $('cur').value + ')']; }
+function fileBase(){ return ($('ent').value || 'Company').replace(/[^\w]+/g,'-') + '-IFRS-Statements'; }
+function save(blob, fn){ var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000); }
+function standalone(){
+  var s = stmts(model()), t = title(), sec = function(h, rs){ return '<h2>' + h + '</h2>' + table(rs); };
+  return '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(t[0]) + '</title><style>body{font:13px Arial,sans-serif;color:#111;max-width:800px;margin:20px auto}h1{font-size:22px}h2{font-size:16px;border-bottom:2px solid #111}table{border-collapse:collapse;width:100%}td,th{padding:4px 6px;border-bottom:1px solid #ddd;text-align:left}td.n{text-align:right}.neg{color:#c8102e}tr.h td{font-weight:bold;background:#f3f3f3}tr.s td{font-weight:bold;border-top:1px solid #111}tr.g td{font-weight:bold;border-top:2px solid #111;border-bottom:3px double #111}</style></head><body>' +
+    '<h1>' + esc(t[0]) + '</h1><p>' + esc(t[1]) + '</p>' + sec(HEADS[FW][0], s.sofp) + sec(HEADS[FW][1], s.pl) + sec(HEADS[FW][2], s.soce) +
+    '<p style="font-size:11px;color:#555">Draft built from the trial balance as supplied, grouped into statement lines. Adjustments not applied. Made with the free Zainab trial balance tool, zainabaccountingservices.com/tools/tb-to-statements.</p></body></html>';
+}
+
+var FW = 'usgaap';
+var LBL = {
+ usgaap:{ppe:'Property and equipment, net',intang:'Intangible assets, net (incl. goodwill)',rou:'Operating lease right-of-use assets',invest:'Long-term investments',
+  inventory:'Inventory',receivables:'Accounts receivable, net',prepay:'Prepaid expenses and other current assets',related_r:'Due from related parties',cash:'Cash and cash equivalents',
+  share_capital:'Common stock and additional paid-in capital',reserves:'Other equity reserves',retained:'Retained earnings, beginning of period',drawings:'Distributions / owner draws',
+  eosb:'Other long-term liabilities',lease_l:'Lease liabilities',loans_ncl:'Long-term debt, net of current portion',payables:'Accounts payable',accruals:'Accrued liabilities',
+  contract_l:'Deferred revenue (contract liabilities)',related_p:'Due to related parties',loans_cl:'Short-term debt and current portion of long-term debt',tax_p:'Sales tax and income taxes payable',
+  revenue:'Revenue',cogs:'Cost of revenue',staff:'Salaries, wages and benefits',rent:'Rent and occupancy',depn:'Depreciation and amortization',opex:'Selling, general and administrative',
+  oinc:'Other income',inv_inc:'Interest and investment income',fin_cost:'Interest expense',tax:'Provision for income taxes'},
+ aspe:{ppe:'Property, plant and equipment, net',intang:'Intangible assets and goodwill',rou:'Assets under capital lease',invest:'Long-term investments',
+  inventory:'Inventories',receivables:'Accounts receivable',prepay:'Prepaid expenses and deposits',related_r:'Due from related parties',cash:'Cash',
+  share_capital:'Share capital',reserves:'Contributed surplus',retained:'Retained earnings, beginning of year',drawings:'Dividends / owner withdrawals',
+  eosb:'Other long-term liabilities',lease_l:'Obligations under capital lease',loans_ncl:'Long-term debt',payables:'Accounts payable and accrued liabilities',accruals:'Accrued liabilities',
+  contract_l:'Deferred revenue',related_p:'Due to shareholders / related parties',loans_cl:'Bank indebtedness and current portion of long-term debt',tax_p:'GST/HST, PST and income taxes payable',
+  revenue:'Revenue',cogs:'Cost of sales',staff:'Salaries, wages and benefits',rent:'Rent and occupancy',depn:'Amortization',opex:'General and administrative expenses',
+  oinc:'Other income',inv_inc:'Interest and investment income',fin_cost:'Interest on long-term debt',tax:'Income taxes'},
+ ifrs:{}
+};
+function L(k){ return (LBL[FW] && LBL[FW][k]) || LINES[k].l; }
+RULES.unshift(
+  [/income tax(es)? payable|taxes payable|\bgst\b|\bhst\b|\bpst\b|\bqst\b|sales tax/, 'tax_p'],
+  [/401\(?k|payroll tax|\bfica\b|\bfuta\b|\bsuta\b|\bcpp\b|\bei\b expense|workers.? comp|employee benefit/, 'staff'],
+  [/common stock|preferred stock|additional paid|\bapic\b|contributed surplus/, 'share_capital'],
+  [/owner.?s? (draw|distribution)|distributions?\b|dividends? (paid|declared)/, 'drawings'],
+  [/line of credit|credit card payable|\bloc\b/, 'loans_cl'],
+  [/\b(chase|wells fargo|bank of america|boa|citibank|pnc|us bank|capital one|td bank|rbc|bmo|scotiabank|cibc|desjardins|mercury|brex|svb)\b/, 'cash'],
+  [/undeposited funds|stripe|paypal|square/, 'cash'],
+  [/software (subscription|expense|licen)|subscriptions?\b|saas/, 'opex']
+);
+function stmtsGaap(m){
+  var v = function(k, s){ return s * m.by[k]; };
+  var pick = function(keys, s){ return keys.filter(function(k){ return Math.abs(m.by[k]) > 0.005; }).map(function(k){ return [L(k), v(k, s), '']; }); };
+  var CA = ['cash','receivables','inventory','prepay','related_r'], NCA = ['ppe','rou','intang','invest'];
+  var CL = ['payables','accruals','contract_l','tax_p','loans_cl','related_p'], NCL = ['loans_ncl','lease_l','eosb'], EQ = ['share_capital','reserves','retained','drawings'];
+  var rev = -m.by.revenue, cogs = m.by.cogs, gp = rev - cogs;
+  var opx = ['staff','rent','depn','opex'], opTot = opx.reduce(function(s,k){ return s + m.by[k]; }, 0), opInc = gp - opTot;
+  var oth = -(m.by.oinc + m.by.inv_inc + m.by.fin_cost), pbt = opInc + oth, tx = m.by.tax, ni = pbt - tx;
+  var bs = [].concat([['ASSETS',null,'h'],['Current assets',null,'h']], pick(CA,1), [['Total current assets',m.ca,'s']],
+    pick(NCA,1), [['TOTAL ASSETS',m.ta,'g'],[FW==='usgaap'?"LIABILITIES AND STOCKHOLDERS' EQUITY":"LIABILITIES AND SHAREHOLDERS' EQUITY",null,'h'],['Current liabilities',null,'h']],
+    pick(CL,-1), [['Total current liabilities',m.cl,'s']], pick(NCL,-1), [['Total liabilities',m.cl+m.ncl,'s'],[FW==='usgaap'?"Stockholders' equity":"Shareholders' equity",null,'h']],
+    pick(EQ,-1), [['Net income (loss) for the period',m.profit,''],[FW==='usgaap'?"Total stockholders' equity":"Total shareholders' equity",m.eq,'s'],
+    [FW==='usgaap'?"TOTAL LIABILITIES AND STOCKHOLDERS' EQUITY":"TOTAL LIABILITIES AND SHAREHOLDERS' EQUITY",m.tle,'g']]);
+  var pl = [].concat([[L('revenue'),rev,''],[L('cogs'),-cogs,''],['Gross profit',gp,'s'],['Operating expenses',null,'h']],
+    pick(opx,-1), [['Total operating expenses',-opTot,'s'],['Operating income (loss)',opInc,'s'],['Other income (expense)',null,'h']],
+    pick(['oinc','inv_inc','fin_cost'],-1), [['Total other income (expense)',oth,'s'],['Income (loss) before income taxes',pbt,'s'],[L('tax'),-tx,''],['NET INCOME (LOSS)',ni,'g']]);
+  var eqRows = FW==='aspe'
+    ? [].concat([[L('retained'),-m.by.retained,''],['Net income (loss) for the year',m.profit,''],[L('drawings'),-m.by.drawings,''],['Retained earnings, end of year',-m.by.retained-m.by.drawings+m.profit,'g']])
+    : [].concat(pick(EQ,-1), [['Balance per trial balance',m.eqOpen,'s'],['Net income (loss) for the period',m.profit,''],["Ending stockholders' equity",m.eq,'g']]);
+  return {sofp:bs, pl:pl, soce:eqRows};
+}
+var _stmts = stmts;
+stmts = function(m){ return FW === 'ifrs' ? _stmts(m) : stmtsGaap(m); };
+var NOTES = {
+ usgaap:'<p><b>Basis of preparation.</b> Draft statements built from the trial balance as supplied, on the accrual basis, grouped into US GAAP presentation lines (FASB ASC 205 and 210 presentation, ASC 220 income statement). No figures have been changed.</p><p><b>Not done by this tool.</b> Adjustments that need judgment: revenue recognition (ASC 606), leases (ASC 842), credit losses (ASC 326, CECL), inventory valuation (ASC 330), income taxes (ASC 740), the current / long-term split of debt, and the cash flow statement (ASC 230). A qualified accountant should review the draft.</p>',
+ aspe:'<p><b>Basis of preparation.</b> Draft statements built from the trial balance as supplied, on the accrual basis, grouped into ASPE presentation lines (CPA Canada Handbook, Part II, Sections 1400, 1505 and 1521). No figures have been changed.</p><p><b>Not done by this tool.</b> Adjustments that need judgment: revenue (Section 3400), leases (Section 3065), financial instruments and impairment (Section 3856), inventories (Section 3031), income taxes (Section 3465) and the cash flow statement (Section 1540). A qualified accountant should review the draft.</p>',
+ ifrs:'<p><b>Basis of preparation.</b> Draft statements built from the trial balance as supplied, on the accrual basis, grouped into IFRS presentation lines. Profit or loss follows the IFRS 18 categories (operating, investing, financing, income tax), which apply from 1 January 2027.</p><p><b>Not done by this tool.</b> IFRS adjustments such as depreciation not booked (IAS 16), leases (IFRS 16), expected credit losses (IFRS 9), current versus non-current split of loans and cash flows (IAS 7). A qualified accountant should review the draft.</p>'
+};
+var HEADS = {usgaap:['Balance sheet','Income statement',"Statement of stockholders' equity"], aspe:['Balance sheet','Statement of income','Statement of retained earnings'],
+  ifrs:['Statement of financial position','Statement of profit or loss (IFRS 18 categories)','Statement of changes in equity']};
+var _render = render;
+render = function(){
+  _render();
+  var h = HEADS[FW]; $('h-bs').textContent = h[0]; $('h-pl').textContent = h[1]; $('h-eq').textContent = h[2];
+  $('fwnotes').innerHTML = NOTES[FW];
+  var nm = {usgaap:'US GAAP', aspe:'ASPE', ifrs:'IFRS'}[FW];
+  $('phSub').textContent = 'Draft ' + nm + ' financial statements, ' + $('pend').value + ' (' + $('cur').value + ')';
+  Array.prototype.forEach.call(document.querySelectorAll('#map select option'), function(o){ if (LINES[o.value]) o.textContent = L(o.value) + ' [' + LINES[o.value].st.toUpperCase() + ']'; });
+};
+title = function(){ var nm = {usgaap:'US GAAP', aspe:'ASPE', ifrs:'IFRS'}[FW]; return [$('ent').value, 'Draft ' + nm + ' financial statements, ' + $('pend').value + ' (' + $('cur').value + ')']; };
+fileBase = function(){ return ($('ent').value || 'Company').replace(/[^\w]+/g,'-') + '-' + {usgaap:'US-GAAP', aspe:'ASPE', ifrs:'IFRS'}[FW] + '-Statements'; };
+$('fw').addEventListener('change', function(){ FW = this.value; $('cur').value = FW === 'usgaap' ? 'USD' : (FW === 'aspe' ? 'CAD' : $('cur').value); if (rows.length) render(); });
+
+$('htm').addEventListener('click', function(){ if (rows.length) save(new Blob([standalone()], {type:'text/html'}), fileBase() + '.html'); });
+$('doc').addEventListener('click', function(){ if (rows.length) save(new Blob(['\ufeff' + standalone().replace('<html>', '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">')], {type:'application/msword'}), fileBase() + '.doc'); });
+$('pdf').addEventListener('click', function(){
+  if (!rows.length) return;
+  if (!window.jspdf) { window.print(); return; } // shortcut: falls back to print dialog if jsPDF CDN blocked
+  var d = new window.jspdf.jsPDF({unit:'pt', format:'a4'}), s = stmts(model()), t = title(), first = true;
+  [[HEADS[FW][0], s.sofp], [HEADS[FW][1], s.pl], [HEADS[FW][2], s.soce]].forEach(function(x){
+    if (!first) d.addPage(); first = false;
+    d.setFontSize(15); d.text(t[0], 40, 44); d.setFontSize(10); d.text(t[1], 40, 60); d.setFontSize(12); d.text(x[0], 40, 84);
+    d.autoTable({startY: 94, head: [['', $('cur').value]], body: x[1].map(function(r){ return [r[0], r[1] == null ? '' : fmt(r[1])]; }),
+      theme: 'plain', styles: {fontSize: 9, cellPadding: 3, lineWidth: {bottom: 0.3}, lineColor: [210,210,210]}, headStyles: {fillColor: [17,17,17], textColor: 255}, columnStyles: {1: {halign: 'right', cellWidth: 120}},
+      didParseCell: function(c){ if (c.section !== 'body') return; var k = x[1][c.row.index][2], v = x[1][c.row.index][1];
+        if (k) c.cell.styles.fontStyle = 'bold'; if (k === 'h') c.cell.styles.fillColor = [243,243,243]; if (c.column.index === 1 && v < 0) c.cell.styles.textColor = [200,16,46]; }});
+  });
+  d.save(fileBase() + '.pdf');
+});
+$('xl').addEventListener('click', function(){
+  var m = model(), s = stmts(m), wb = XLSX.utils.book_new(), head = [[$('ent').value],[title()[1]],['Currency: ' + $('cur').value],[]];
+  var sheet = function(rs){ return XLSX.utils.aoa_to_sheet(head.concat(rs.map(function(r){ return [r[0], r[1] == null ? '' : Math.round(r[1]*100)/100]; }))); };
+  XLSX.utils.book_append_sheet(wb, sheet(s.sofp), FW === 'ifrs' ? 'Financial position' : 'Balance sheet');
+  XLSX.utils.book_append_sheet(wb, sheet(s.pl), FW === 'ifrs' ? 'Profit or loss' : 'Income statement');
+  XLSX.utils.book_append_sheet(wb, sheet(s.soce), 'Equity');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Account','Balance (Dr +)','Statement line','Section']].concat(rows.map(function(r){ return [r.name, r.bal, L(r.line), LINES[r.line].st.toUpperCase()]; }))), 'Mapping');
+  XLSX.writeFile(wb, fileBase() + '.xlsx');
+});
+</script>
+<section class="zt-band"><div class="zt-wrap"><img src="../../assets/zainab-avatar.svg" alt="" width="140" height="146">
+<div><h2>Want us to do this for you every month?</h2><p>Zainab Accounting Services keeps books, reconciles accounts and prepares statements for businesses and CPA firms across the USA and Canada.</p>
+<p><a class="zt-btn" href="../../#shop">Shop your services</a> <a class="zt-btn ghost" href="../../#contact">Request a quote</a></p></div></div></section>
+</body>
+</html>
