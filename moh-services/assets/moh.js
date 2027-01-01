@@ -13,7 +13,7 @@
   const nav = $('#nav');
   const onScroll = () => { nav.classList.toggle('scrolled', scrollY > 30); $('#totop').classList.toggle('show', scrollY > 900); };
   addEventListener('scroll', onScroll, {passive: true}); onScroll();
-  $('#burger').addEventListener('click', () => { const o = nav.classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); });
+  $('#burger').addEventListener('click', () => { const o = nav.classList.toggle('open'); $('#burger').setAttribute('aria-expanded', o); $('#burger').setAttribute('aria-label', o ? 'Close menu' : 'Open menu'); });
   $$('.menu a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); $('#burger').setAttribute('aria-expanded', 'false'); }));
   $('#totop').addEventListener('click', () => scrollTo({top: 0, behavior: 'smooth'}));
   const links = $$('.menu a[href^="#"]');

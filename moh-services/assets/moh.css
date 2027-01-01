@@ -349,4 +349,4 @@ footer .logo img{height:40px;background:#fff;border-radius:4px;padding:6px 10px}
 .g2>*,.g3>*,.g4>*{min-width:0}
 .dash-body.wide{grid-template-columns:1fr}
 .result .ref{white-space:nowrap}
-.nav.open .burger svg{transform:rotate(90deg)}
+.dash-body.wide .chart{max-width:680px}
