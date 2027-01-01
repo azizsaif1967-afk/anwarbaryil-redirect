@@ -8,7 +8,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
 body{margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--text);background:#fff;line-height:1.6}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:var(--sky-d)}
 h1,h2,h3,h4{color:var(--ink);line-height:1.15;margin:0 0 .5em;letter-spacing:-.02em;font-weight:700}
 h2{font-size:clamp(1.9rem,3.6vw,2.8rem)}
@@ -72,7 +72,7 @@ p{margin:0 0 1em}
 .hero .bg{position:absolute;inset:0;background-size:cover;background-position:center 30%;opacity:.9}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,42,48,.96) 0%,rgba(11,42,48,.86) 45%,rgba(11,42,48,.45) 100%),linear-gradient(0deg,rgba(11,42,48,.7),transparent 40%)}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
-.hero h1{color:#fff;font-size:clamp(2.4rem,5vw,4.1rem);font-weight:700;margin-bottom:.35em;letter-spacing:-.03em}
+.hero h1{color:#fff;font-size:clamp(2.2rem,4.2vw,3.5rem);font-weight:700;margin-bottom:.35em;letter-spacing:-.03em}
 .hero h1 span{color:var(--sky)}
 .hero .tag{font-size:1.3rem;color:#cfe0f2;margin-bottom:8px;font-weight:500}
 .hero p.sub{font-size:1.15rem;color:#b8c6d9;max-width:640px}
@@ -338,6 +338,6 @@ footer .legal{border-top:1px solid rgba(255,255,255,.1);margin-top:34px;padding-
 .modal .sflow .fs p{font-size:.8rem}
 @media(max-width:900px){.modal .sflow::before{left:29px}.modal .sflow .fs{grid-template-columns:58px 1fr}}
 
-.logo img{height:44px;width:auto}
+.logo img{height:46px;width:auto}
 footer .logo img{height:40px;background:#fff;border-radius:4px;padding:6px 10px}
 .nav .cta{color:#fff}
